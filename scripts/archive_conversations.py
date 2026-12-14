@@ -90,6 +90,13 @@ def main() -> None:
         f"- Total comments: {len(comments)}",
         "- Export scope: comments explicitly saved to the issue; not all ChatGPT conversations.",
         "",
+        "## System files",
+        "",
+        "- [Operating rules](OPERATING_RULES.md)",
+        "- [Conversation memory guide](README.md)",
+        "- [YouTube research workflow](../.github/workflows/youtube-research.yml)",
+        "- [YouTube research collector](../scripts/youtube_research.py)",
+        "",
         "## Monthly exports",
         "",
     ]

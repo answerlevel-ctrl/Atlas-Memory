@@ -15,18 +15,23 @@ concurrency:
 jobs:
   research:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install tools
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Install tools and YouTube challenge support
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg tesseract-ocr
           python -m pip install --upgrade pip
-          pip install yt-dlp
+          python -m pip install --upgrade "yt-dlp[default,deno]"
+          yt-dlp --version
+          deno --version
       - name: Collect videos, captions and visual evidence
         run: python scripts/youtube_research.py
       - name: Save research log
@@ -39,10 +44,13 @@ jobs:
             git pull --rebase origin "${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
-      - name: Upload visual evidence
+      - name: Upload research diagnostics and visual evidence
         uses: actions/upload-artifact@v4
         with:
-          name: youtube-keyframes-${{ github.run_id }}
-          path: research/youtube/**/*.jpg
-          if-no-files-found: ignore
-          retention-days: 14
+          name: youtube-research-${{ github.run_id }}
+          path: |
+            research/youtube/*.md
+            research/youtube/*.json
+            research/youtube/frames/**/*.jpg
+          if-no-files-found: warn
+          retention-days: 30

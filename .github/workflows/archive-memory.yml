@@ -1,0 +1,38 @@
+name: Archive Conversation Memory
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "35 0 * * *" # 09:35 KST daily
+
+permissions:
+  contents: write
+  issues: read
+
+concurrency:
+  group: archive-conversation-memory
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Export saved archive comments
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          ARCHIVE_ISSUE_NUMBER: "1"
+        run: python scripts/archive_conversations.py
+      - name: Commit monthly archive snapshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add memory/INDEX.md memory/archive
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync conversation memory archive"
+            git push
+          fi

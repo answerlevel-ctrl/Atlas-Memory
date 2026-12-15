@@ -1,7 +1,16 @@
-# Memory Index
+# Conversation Archive Index
 
-- Primary archive: GitHub Issue titled **Conversation Archive** (날짜별 댓글로 추가)
-- Project docs: `/README.md`, `/memory/README.md`
-- YouTube research: `/.github/workflows/youtube-research.yml`, `/scripts/youtube_research.py`, `/research/youtube/README.md`
+- Source issue: https://github.com/answerlevel-ctrl/Atlas-Memory/issues/1
+- Total comments: 8
+- Export scope: comments explicitly saved to the issue; not all ChatGPT conversations.
 
-이 파일은 주요 저장 위치를 안내하는 색인이다. 실제 대화 기록은 Conversation Archive 이슈의 댓글에 누적한다.
+## System files
+
+- [Operating rules](OPERATING_RULES.md)
+- [Conversation memory guide](README.md)
+- [YouTube research workflow](../.github/workflows/youtube-research.yml)
+- [YouTube research collector](../scripts/youtube_research.py)
+
+## Monthly exports
+
+- [2026-12](archive/2026-12.md) — 8 records

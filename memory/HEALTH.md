@@ -1,6 +1,6 @@
 # Atlas Memory — Operational Verification
 
-- Checked at (UTC): 2026-12-15T15:13:28.849385+00:00
+- Checked at (UTC): 2026-12-15T15:14:16.115989+00:00
 - Repository: answerlevel-ctrl/Atlas-Memory
 - Readiness: **BLOCKED_PRIVACY**
 - Issue #1 title valid: True
@@ -8,7 +8,7 @@
 - Explicit archive comments found: 10
 - Valid structured records: 0
 - Invalid structured records: 0
-- Knowledge index exists: False
+- Knowledge index: not checked (privacy gate is closed)
 
 ## Checks
 
@@ -17,7 +17,6 @@
 - PASS — archive_issue_is_expected
 - FAIL — repository_private
 - PASS — records_jsonl_valid
-- FAIL — knowledge_index_exists
 
 ## Limits
 

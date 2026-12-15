@@ -1,11 +1,7 @@
 #!/usr/bin/env python3
-"""Diagnose Atlas Memory without exporting or printing personal conversation content.
-
-The report contains only operational metadata. Public repositories are blocked
-from storing personal memory unless the owner changes repository visibility.
-"""
+"""Diagnose Atlas Memory without exporting or printing personal conversation content."""
 from __future__ import annotations
-import json, os, sys, urllib.request
+import json, os, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -36,6 +32,7 @@ def main() -> int:
         if len(batch)<100: break
         page += 1
 
+    is_private=bool(repo.get("private"))
     records=MEM/"records.jsonl"
     valid_records=0
     invalid_records=0
@@ -51,38 +48,37 @@ def main() -> int:
             except json.JSONDecodeError:
                 invalid_records += 1
 
-    checks = {
-        "github_token_available": bool(TOKEN),
-        "repository_accessible": bool(repo.get("full_name")==REPO),
-        "archive_issue_is_expected": issue.get("title")=="Conversation Archive",
-        "repository_private": bool(repo.get("private")),
-        "records_jsonl_valid": invalid_records==0,
-        "knowledge_index_exists": (MEM/"KNOWLEDGE_INDEX.md").exists(),
+    checks={
+        "github_token_available":bool(TOKEN),
+        "repository_accessible":repo.get("full_name")==REPO,
+        "archive_issue_is_expected":issue.get("title")=="Conversation Archive",
+        "repository_private":is_private,
+        "records_jsonl_valid":invalid_records==0,
     }
-    blocked = not checks["repository_private"]
-    failed = [name for name,ok in checks.items() if not ok]
-    readiness = "BLOCKED_PRIVACY" if blocked else ("READY" if not failed else "NEEDS_REPAIR")
-    report = [
-        "# Atlas Memory — Operational Verification", "",
+    if is_private:
+        checks["knowledge_index_exists"]=(MEM/"KNOWLEDGE_INDEX.md").exists()
+    failed=[name for name,ok in checks.items() if not ok]
+    readiness="BLOCKED_PRIVACY" if not is_private else ("READY" if not failed else "NEEDS_REPAIR")
+    report=[
+        "# Atlas Memory — Operational Verification","",
         f"- Checked at (UTC): {now}",
         f"- Repository: {REPO}",
         f"- Readiness: **{readiness}**",
         f"- Issue #1 title valid: {checks['archive_issue_is_expected']}",
-        f"- Repository private: {checks['repository_private']}",
+        f"- Repository private: {is_private}",
         f"- Explicit archive comments found: {comments}",
         f"- Valid structured records: {valid_records}",
         f"- Invalid structured records: {invalid_records}",
-        f"- Knowledge index exists: {checks['knowledge_index_exists']}",
-        "", "## Checks", "",
+        f"- Knowledge index: {'checked' if is_private else 'not checked (privacy gate is closed)'}",
+        "","## Checks","",
     ]
     report += [f"- {'PASS' if ok else 'FAIL'} — {name}" for name,ok in checks.items()]
-    report += ["", "## Limits", "",
+    report += ["","## Limits","",
         "- This check does not access ChatGPT conversation history.",
         "- It does not call a paid AI API or require OPENAI_API_KEY.",
         "- It does not copy comment bodies or personal content into this report.",
         "- A public repository is not safe for personal-memory storage; make it private before enabling personal archive intake.",
-        "- A successful Actions run is not proof that ChatGPT automatically sends messages to GitHub.",
-        ""]
+        "- A successful Actions run is not proof that ChatGPT automatically sends messages to GitHub.",""]
     MEM.mkdir(exist_ok=True)
     (MEM/"HEALTH.md").write_text("\n".join(report),encoding="utf-8")
     print(json.dumps({"readiness":readiness,"checks":checks,"comments":comments,

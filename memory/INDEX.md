@@ -1,7 +1,7 @@
 # Conversation Archive Index
 
 - Source issue: https://github.com/answerlevel-ctrl/Atlas-Memory/issues/1
-- Total comments: 8
+- Total comments: 11
 - Export scope: comments explicitly saved to the issue; not all ChatGPT conversations.
 
 ## System files
@@ -13,4 +13,4 @@
 
 ## Monthly exports
 
-- [2026-12](archive/2026-12.md) — 8 records
+- [2026-12](archive/2026-12.md) — 11 records

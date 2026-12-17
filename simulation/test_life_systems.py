@@ -17,6 +17,10 @@ class LifeSystemsTests(unittest.TestCase):
         self.assertGreaterEqual(a.income, 0)
         self.assertGreaterEqual(a.deficit, 0)
         self.assertGreaterEqual(a.savings, 0)
+        out = apply_monthly_budget(self.state, a)
+        expected = max(0, self.state["cash"] + a.income - a.essential - a.housing -
+                       a.transport - a.debt_service - a.discretionary)
+        self.assertEqual(out["cash"], expected)
 
     def test_unemployment_creates_strain(self):
         b = monthly_budget(self.person, self.state, "2026-12", unemployment=True)

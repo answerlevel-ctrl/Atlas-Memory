@@ -80,7 +80,7 @@ def build(api_key: str, limit: int, market: str, out: Path, pause: float) -> dic
         result={"status":"blocked_missing_api_key","required_secret":"OPENDART_API_KEY",
                 "profiles_written":0,"message":"No API key supplied; no profile claims were fabricated."}
         STATUS.parent.mkdir(parents=True,exist_ok=True)
-        STATUS.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+        STATUS.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         return result
     with UNIVERSE.open(encoding="utf-8-sig",newline="") as f:
         companies=list(csv.DictReader(f))

@@ -1,5 +1,10 @@
 name: Daily News Company Knowledge Refresh
 on:
+  push:
+    paths:
+      - "scripts/company_profiles/build_news_profiles.py"
+      - "data/news_guests/korea_listed_equities.csv"
+      - ".github/workflows/company-profile-refresh.yml"
   schedule:
     - cron: "40 23 * * *" # 08:40 Asia/Seoul
   workflow_dispatch:
@@ -17,9 +22,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Collect public news for KOSPI companies
-        run: python scripts/company_profiles/build_news_profiles.py --limit 50 --market KOSPI
+        run: python scripts/company_profiles/build_news_profiles.py --limit 50 --market KOSPI --pause 2.0
       - name: Collect public news for KOSDAQ companies
-        run: python scripts/company_profiles/build_news_profiles.py --limit 50 --market KOSDAQ
+        run: python scripts/company_profiles/build_news_profiles.py --limit 50 --market KOSDAQ --pause 2.0
       - name: Commit news evidence
         run: |
           git config user.name "github-actions[bot]"

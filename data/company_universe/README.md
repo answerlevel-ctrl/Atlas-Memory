@@ -1,6 +1,6 @@
 # Korean listed company profile seed
 
-This is the first curated company-profile batch for the Atlas news-consumer simulation. It is intentionally a profile seed, not a claim of a complete KOSPI/KOSDAQ universe.
+This is the first curated company-profile batch for the Atlas news-consumer simulation: 114 unique records (83 KOSPI, 31 KOSDAQ). It is intentionally a profile seed, not a claim of a complete KOSPI/KOSDAQ universe.
 
 Fields: ticker, Korean name, market, industry, products/revenue activities, thematic tags, listing-status verification flag, profile status, source basis, source URL and as-of date.
 

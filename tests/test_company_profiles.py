@@ -20,12 +20,15 @@ class CompanyProfileBuilderTests(unittest.TestCase):
         self.assertIn("사업의 내용",text)
         self.assertIn("제품 제조 및 판매",text)
 
-    @patch("scripts.company_profiles.build_opendart_profiles.STATUS")
-    def test_missing_key_is_explicit_and_writes_status(self,status_path):
+    def test_missing_key_is_explicit_and_writes_status(self):
+        from unittest.mock import patch
+        import scripts.company_profiles.build_opendart_profiles as module
         with tempfile.TemporaryDirectory() as d:
-            status_path.parent=Path(d)
-            result=build("",50,"",Path(d)/"profiles.jsonl",0)
+            status=Path(d)/"build_status.json"
+            with patch.object(module,"STATUS",status):
+                result=build("",50,"",Path(d)/"profiles.jsonl",0)
             self.assertEqual(result["status"],"blocked_missing_api_key")
+            self.assertTrue(status.exists())
             self.assertFalse((Path(d)/"profiles.jsonl").exists())
 
 if __name__=="__main__": unittest.main()

@@ -87,7 +87,27 @@ def write_ledger(rows,summary,outdir,stem):
     outdir.mkdir(parents=True,exist_ok=True); cp=outdir/f"{stem}_individual_10000.csv"; jp=outdir/f"{stem}_individual_summary.json"
     with cp.open("x",newline="",encoding="utf-8-sig") as f:
         w=csv.DictWriter(f,fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
-    jp.write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    with jp.open("x",encoding="utf-8") as f: f.write(json.dumps(summary,ensure_ascii=False,indent=2)+"\\n")
+    mp=outdir/f"{stem}_individual_report.md"
+    lines=[f"# Individual News Guest Ledger — {stem}","",
+      f"- Model: {summary['model']}","- Seed: "+str(summary["seed"]),
+      f"- People: {summary['guest_count']} (unique IDs: {summary['unique_guest_ids']})",
+      f"- Positive hypothetical buy allocations: {summary['unique_buyers_with_positive_scenario_amount']:,}",
+      f"- Total hypothetical allocation: KRW {summary['hypothetical_buy_amount_krw']:,}",
+      "- Full 10,000-row ledger: ["+cp.name+"]("+cp.name+")","",
+      "## Behavioral categories","",
+      "| Behavior | People |","|---|---:|"]
+    lines += [f"| {k} | {v:,} |" for k,v in sorted(summary["actions"].items())]
+    lines += ["","## Allocation status","","| Status | People |","|---|---:|"]
+    lines += [f"| {k} | {v:,} |" for k,v in sorted(summary["allocation_status"].items())]
+    lines += ["","## Market and asset allocation","","| Market | Ticker | Asset | Buyers | Hypothetical amount (KRW) |","|---|---|---|---:|---:|"]
+    for market,detail in summary["by_market"].items():
+        for ticker,item in detail["assets"].items():
+            lines.append(f"| {market} | {ticker} | {item['name']} | {item['buyers']:,} | {item['hypothetical_amount_krw']:,} |")
+    lines += ["","## Budget assumption","",summary["assumption"],"",
+      "Amounts are hypothetical scenario allocations, not observed cash, actual orders, executions, or recommendations. Sell intentions are not priced because verified holdings are absent.","",
+      "## Limitations",""]+[f"- {x}" for x in summary["limitations"]]
+    with mp.open("x",encoding="utf-8") as f: f.write("\\n".join(lines)+"\\n")
     with cp.open(encoding="utf-8-sig",newline="") as f: reread=list(csv.DictReader(f))
     ids=[r["guest_id"] for r in reread]
     if len(reread)!=10000 or len(set(ids))!=10000 or sum(int(r["hypothetical_amount_krw_equivalent"]) for r in reread)!=summary["hypothetical_buy_amount_krw"]:

@@ -1,52 +1,59 @@
 # Korean listed company profile seed
 
-This is the growing curated company-profile seed for the Atlas news-consumer simulation: 267 curated active-profile candidates (180 KOSPI, 87 KOSDAQ; excludes two confirmed delistings and one merger-effective suspended issuer). It is intentionally a profile seed, not a claim of a complete KOSPI/KOSDAQ universe.
+Atlas의 한국 상장기업 프로필 데이터베이스다. 2026-12-18 기준 **304개 기업 후보**를 수록한다(KOSPI 200, KOSDAQ 104). 이는 검증된 전체 상장종목 수가 아니라, 뉴스·산업 분석을 위한 누적 프로필 후보군이다.
 
-Fields: ticker, Korean name, market, industry, products/revenue activities, thematic tags, listing-status verification flag, profile status, source basis, source URL and as-of date.
+## 데이터베이스 사용 원칙
 
-Source directory: Korea Exchange KIND listed-company directory (company name, industry, major products and listing metadata): https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage
+기업·주식·산업·테마·뉴스 질문에 답할 때 이 파일을 먼저 조회한다. 기업별 제품·서비스·산업·테마 정보를 초기 맥락으로 사용하되, 현재 상장 여부·종목코드·회사명·시세·재무 수치·뉴스는 질문 시점의 최신 자료로 보완하고 교차검증한다. DB에 없는 기업이나 정보는 없는 척하지 말고 외부 자료로 보충한 뒤 출처와 확인 상태를 기록한다.
 
-The public directory currently describes KOSPI and KOSDAQ companies and is the primary identity/listing cross-check. This curated seed is compiled from broadly reported company business descriptions; it is not a direct bulk export of all exchange records. Before using a row for execution or a simulated trade, validate the six-digit ticker, active listing status, security type, and current corporate name against KRX. A thematic tag is a classification hint, not a revenue exposure estimate or investment recommendation.
+## 주요 필드
 
-Known cleanup needed: verify every ticker and current listing status, split multiple share classes, remove any duplicated corporate profiles and distinguish ordinary shares from preferred shares/ETFs/SPACs. The profile seed excludes live prices, financial statements, valuations and news catalysts.
+- `ticker`: 6자리 종목코드 후보
+- `name`, `market`: 회사명 및 시장 분류 후보
+- `industry`, `products`: 주요 산업과 제품·서비스 설명
+- `themes`: 뉴스·산업 분류용 태그(매출 노출도나 투자 추천을 뜻하지 않음)
+- `listing_status`: 상장 상태 검증 단계
+- `profile_status`: 프로필 추가·정비 이력
+- `source_basis`, `source_url`, `as_of`: 출처 근거와 관찰일
 
-## Listing-status cross-check (2026-12-18)
+## 출처 우선순위
 
-A preliminary comparison was made against the KRX KIND current listed-corporation directory and the KRX delisted-securities status pages. The current profile file contains 114 unique six-digit tickers (83 KOSPI, 31 KOSDAQ), with no duplicate ticker strings or malformed codes. The available page extraction did not expose a complete machine-readable ticker join for all 114 records, so this pass found **no confirmed delisted or nonexistent ticker to delete**, but it is not a final ticker-by-ticker certification. Do not treat this preliminary audit as proof that every ticker is active.
+1. **KRX/KIND 및 KRX Data Marketplace:** 종목코드·ISIN·시장·증권 종류·상장/폐지 상태의 기준.
+2. **금융위원회 KRX 상장종목 API:** 일별 상장증권 식별자와 시장 구분 보완.
+3. **Investing.com 등 금융정보 사이트:** 종목 스크리너, 업종 분류, 가격·재무 데이터와 시장 비교의 보조 출처.
+4. **DART·기업 IR·공식 홈페이지:** 사업 내용, 제품, 매출 부문, 고객·공급망·위험요인.
+5. **산업·언론 자료:** 경쟁사, 공급망 연결, 뉴스 촉매와 간접 수혜·피해 추적.
 
-Audit details and official source URLs: `krx_listing_audit_2026-12-18.json`.
+금융정보 사이트의 종목 목록을 거래소 마스터로 간주하지 않는다. 이름 유사성만으로 상장 상태를 판단하지 않으며, 종목코드와 가능하면 ISIN을 기준으로 대조한다.
 
-Important: Asiana Airlines (020560) is not in the current 114-record profile file. Korean Air's merger notice states the merger effective date was 2026-12-16, but the KRX directory snapshot checked on 2026-12-18 still displayed Asiana Airlines. Its exact exchange delisting date should be checked in the KRX delisted-securities dataset before classifying it as delisted.
+## 현재 데이터 상태 — 2026-12-18
 
-## Expansion batch — 2026-12-18
+- 프로필 후보: **304개** (KOSPI 200, KOSDAQ 104)
+- 중복 티커 문자열: 0개
+- 6자리 형식 오류: 0개
+- 확인된 상장폐지·흡수합병 기업: 2개 별도 보관
+- 합병 효력 발생 후 최종 상장폐지 확인 대기: 020560 아시아나항공 별도 추적
+- **공식 KRX 전체 종목코드/ISIN 대조: 미완료.** 따라서 후보 304개 전부를 거래 가능한 현행 상장종목으로 단정하지 않는다.
 
-Added 96 curated company candidates in sectors including finance, power utilities, defense, robotics, biotech, semiconductor materials/equipment, shipbuilding supply chain, construction, food, travel, gaming, pharma, chemicals, auto parts and battery materials. New records are explicitly marked `candidate_current_listing_verify_exact_ticker`: company profile research and candidate ticker assignment are not a substitute for an exact join against the KRX active-security master. Do not enable these records for trading until that join and the delisted-security exclusion are complete.
+## 상장폐지 및 기업행위
 
-Current curated file size: 210 unique ticker strings. The file contains company-level common-share candidates only; it is not the complete exchange instrument universe and excludes ETFs/ETNs/preferred-share classes as a systematic universe.
+- `delisted_archive.jsonl`: 확인된 상장폐지·흡수합병 기업 보관.
+- `corporate_actions_pending.jsonl`: 합병 효력일, 거래정지, 상장폐지 예정일, 승계 종목 등 진행 중 기업행위.
+- 확인되지 않은 종목은 임의 삭제하지 않고 검증 대기 또는 격리 상태로 둔다.
 
-## Confirmed delisting removed
+## 검증 실행
 
-Removed `010620 HD현대미포` from the active profile seed and archived it in `delisted_archive.jsonl`. HD Hyundai Mipo was absorbed by HD Hyundai Heavy Industries, with merger effective 2025-12-01 and delisting on 2025-12-15. Evidence: HD Hyundai's merger IR material and KRX delisted-security status. The surviving listed company is HD Hyundai Heavy Industries (329180).
+`python scripts/company_universe/validate_krx_universe.py`로 KIND의 KOSPI·KOSDAQ 기업 마스터를 내려받아 정확한 종목코드 대조를 수행한다. 일치하지 않는 항목은 격리하며, 공식 상장폐지 자료와 대조하기 전에는 상장폐지로 확정하지 않는다. 현재 이 환경에서는 실시간 KRX 파일을 내려받아 검증 스크립트를 실행한 결과가 아직 없다.
 
-## Live KRX validator
+## 다음 확장 방향
 
-Run `python scripts/company_universe/validate_krx_universe.py` to download current KOSPI and KOSDAQ company-code masters from KIND and compare exact ticker codes. Unmatched profiles are quarantined rather than silently deleted. To classify confirmed delistings, also supply an official KRX delisted export using `--delisted-file`. The script has been committed but has not been executed against the live KRX download in this environment; therefore the remaining 209 records are candidates pending exact-code reconciliation.
+단순 기업 수 증가보다 아래 관계 데이터를 우선 확장한다.
 
-## Multi-source discovery and status handling (2026-12-18)
+- 사업 부문별 제품·서비스와 매출 비중
+- 주요 고객·공급사·경쟁사 및 국내외 대체재
+- 원재료·부품·장비·완제품 공급망
+- 뉴스 이벤트별 직접 수혜·간접 수혜·경쟁 피해·비용 상승 위험
+- 상장·합병·분할·사명 변경·거래정지·상장폐지 이력
+- 재무·밸류에이션·가격 데이터의 관찰 시점과 출처
 
-Profile discovery uses Investing.com as a secondary market-data/screener source; StocksKorea and KoreaStockCheck as secondary company-directory/profile sources; KRX KIND and KRX Data Marketplace as authoritative identity, security-code and listing-status sources; and DART/issuer IR materials for products, business segments, customers, risks and revenue composition. See `source_registry.json`.
-
-Confirmed delisted/absorbed issuers excluded from active profiles:
-- 010620 HD현대미포 — delisted 2025-12-15; archived.
-- 028150 GS홈쇼핑 — delisted 2021-07-16 after absorption by GS리테일; archived.
-
-Merger-effective but pending final deregistration as of this snapshot:
-- 020560 아시아나항공 — merger effective 2026-12-16; trading suspension 2026-12-14 through 2027-01-03; merger shares of Korean Air planned to list 2027-01-04. Removed from active tradable profiles and recorded in `corporate_actions_pending.jsonl`, not falsely labelled already delisted.
-
-Coverage note: Investing.com offers South Korea stock pages and screener fields, but its public landing page is not itself proof of a complete official KRX security master. KRX KIND is the primary universe anchor. The 233-record profile seed remains a curated sample, not a full bulk import of every KRX issuer.
-
-## Additional company discovery batch — 2026-12-18
-
-Added another 34 company profiles spanning petrochemicals, industrial materials, automotive components, telecom equipment, payments, gaming, pharma/biotech, insurance and environmental services. The profile count is now 267. Every newly curated record is still marked as a candidate pending exact active KRX ticker/ISIN reconciliation; a six-digit format check is not proof of a live listing.
-
-Integrity snapshot: 267 unique ticker strings; 0 duplicate ticker strings; 0 malformed ticker strings. KOSPI/KOSDAQ labels are curated market tags pending official master join.
+ETF·ETN·우선주·SPAC 및 기타 상장증권은 일반 기업 프로필과 별도 instrument master로 분리한다.

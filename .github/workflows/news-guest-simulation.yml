@@ -43,6 +43,11 @@ jobs:
           python scripts/news_guests/simulate_virtual_markets.py
           --event data/news_events/kr_market_mix_2026-12-17.json
           --seed 20261217
+      - name: Build and validate 10,000-person individual ledger
+        run: >-
+          python scripts/news_guests/simulate_individual_ledger.py
+          --event data/news_events/kr_market_mix_2026-12-17.json
+          --seed 20261217
       - name: Run 10,000-agent virtual KOSPI KOSDAQ NASDAQ market simulation
         run: python scripts/news_guests/simulate_virtual_markets.py --seed 20261217
       - name: Upload simulation outputs

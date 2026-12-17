@@ -50,7 +50,7 @@ def build(limit=50, market="", out=DEFAULT_OUT, pause=1.0):
     companies=[c for c in companies if not market or c["market"]==market]
     existing=load_existing(out)
     pending=[c for c in companies if (c["market"],c["ticker"]) not in existing or
-             existing[(c["market"],c["ticker"])].get("evidence_count",0)<2]
+             not existing[(c["market"],c["ticker"])].get("understanding_eligible",False)]
     pending=pending[:limit]
     stats={"queried":0,"with_news":0,"awareness_only":0,"understanding_eligible":0,"errors":0}
     errors=[]
@@ -102,7 +102,7 @@ def build(limit=50, market="", out=DEFAULT_OUT, pause=1.0):
             "stats_this_run":stats,"total_profiles_saved":len(existing),
             "profiles_with_news":sum(1 for p in existing.values() if p.get("evidence_count",0)>=1),
             "profiles_understanding_eligible":sum(1 for p in existing.values() if p.get("understanding_eligible")),
-            "remaining_without_two_articles":sum(1 for c in companies if (c["market"],c["ticker"]) not in existing or not existing[(c["market"],c["ticker"])].get("understanding_eligible")),
+            "remaining_without_two_independent_publishers":sum(1 for c in companies if (c["market"],c["ticker"]) not in existing or not existing[(c["market"],c["ticker"])].get("understanding_eligible")),
             "as_of":datetime.now(timezone.utc).isoformat(),"errors":errors[:30]}
     STATUS.parent.mkdir(parents=True,exist_ok=True); STATUS.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     return result

@@ -1,0 +1,197 @@
+{
+  "simulation": "atlas_virtual_markets_v1",
+  "news_id": "KR-SEMICON-20261217-SAMSUNG-TEXAS-181T",
+  "seed": 20261217,
+  "guest_population": 10000,
+  "hypothetical_orders": 7123,
+  "unique_buyers": 5485,
+  "buyers_by_market": {
+    "KOSPI": 2306,
+    "KOSDAQ": 2216,
+    "NASDAQ": 2601
+  },
+  "order_value_krw_by_market": {
+    "KOSPI": 4949380899,
+    "KOSDAQ": 4771260825,
+    "NASDAQ": 5563405206
+  },
+  "total_simulated_order_value_krw": 15284046930,
+  "stocks": [
+    {
+      "market": "KOSPI",
+      "company": "SK하이닉스",
+      "ticker": "000660",
+      "buyers": 345,
+      "simulated_order_krw": 775754202
+    },
+    {
+      "market": "KOSPI",
+      "company": "삼성전자",
+      "ticker": "005930",
+      "buyers": 341,
+      "simulated_order_krw": 657578725
+    },
+    {
+      "market": "KOSPI",
+      "company": "NAVER",
+      "ticker": "035420",
+      "buyers": 302,
+      "simulated_order_krw": 691641205
+    },
+    {
+      "market": "KOSPI",
+      "company": "LG에너지솔루션",
+      "ticker": "373220",
+      "buyers": 300,
+      "simulated_order_krw": 612459978
+    },
+    {
+      "market": "KOSPI",
+      "company": "POSCO홀딩스",
+      "ticker": "005490",
+      "buyers": 281,
+      "simulated_order_krw": 660070439
+    },
+    {
+      "market": "KOSPI",
+      "company": "한화에어로스페이스",
+      "ticker": "012450",
+      "buyers": 259,
+      "simulated_order_krw": 571869384
+    },
+    {
+      "market": "KOSPI",
+      "company": "현대차",
+      "ticker": "005380",
+      "buyers": 240,
+      "simulated_order_krw": 501615289
+    },
+    {
+      "market": "KOSPI",
+      "company": "KB금융",
+      "ticker": "105560",
+      "buyers": 238,
+      "simulated_order_krw": 478391677
+    },
+    {
+      "market": "KOSDAQ",
+      "company": "한미반도체",
+      "ticker": "042700",
+      "buyers": 327,
+      "simulated_order_krw": 701992465
+    },
+    {
+      "market": "KOSDAQ",
+      "company": "HPSP",
+      "ticker": "403870",
+      "buyers": 317,
+      "simulated_order_krw": 655096014
+    },
+    {
+      "market": "KOSDAQ",
+      "company": "리노공업",
+      "ticker": "058470",
+      "buyers": 310,
+      "simulated_order_krw": 602887524
+    },
+    {
+      "market": "KOSDAQ",
+      "company": "이오테크닉스",
+      "ticker": "039030",
+      "buyers": 310,
+      "simulated_order_krw": 719072954
+    },
+    {
+      "market": "KOSDAQ",
+      "company": "에코프로비엠",
+      "ticker": "247540",
+      "buyers": 285,
+      "simulated_order_krw": 573796852
+    },
+    {
+      "market": "KOSDAQ",
+      "company": "레인보우로보틱스",
+      "ticker": "277810",
+      "buyers": 250,
+      "simulated_order_krw": 552260651
+    },
+    {
+      "market": "KOSDAQ",
+      "company": "JYP Ent.",
+      "ticker": "035900",
+      "buyers": 221,
+      "simulated_order_krw": 499012589
+    },
+    {
+      "market": "KOSDAQ",
+      "company": "알테오젠",
+      "ticker": "196170",
+      "buyers": 196,
+      "simulated_order_krw": 467141776
+    },
+    {
+      "market": "NASDAQ",
+      "company": "Alphabet",
+      "ticker": "GOOGL",
+      "buyers": 360,
+      "simulated_order_krw": 734472199
+    },
+    {
+      "market": "NASDAQ",
+      "company": "NVIDIA",
+      "ticker": "NVDA",
+      "buyers": 354,
+      "simulated_order_krw": 713518182
+    },
+    {
+      "market": "NASDAQ",
+      "company": "Microsoft",
+      "ticker": "MSFT",
+      "buyers": 351,
+      "simulated_order_krw": 782365281
+    },
+    {
+      "market": "NASDAQ",
+      "company": "AMD",
+      "ticker": "AMD",
+      "buyers": 350,
+      "simulated_order_krw": 740039897
+    },
+    {
+      "market": "NASDAQ",
+      "company": "Broadcom",
+      "ticker": "AVGO",
+      "buyers": 347,
+      "simulated_order_krw": 808421673
+    },
+    {
+      "market": "NASDAQ",
+      "company": "Micron",
+      "ticker": "MU",
+      "buyers": 319,
+      "simulated_order_krw": 708816467
+    },
+    {
+      "market": "NASDAQ",
+      "company": "Amazon",
+      "ticker": "AMZN",
+      "buyers": 281,
+      "simulated_order_krw": 607099849
+    },
+    {
+      "market": "NASDAQ",
+      "company": "Tesla",
+      "ticker": "TSLA",
+      "buyers": 239,
+      "simulated_order_krw": 468671658
+    }
+  ],
+  "assumptions": [
+    "All 10,000 personas are synthetic, not a representative sample of actual investors.",
+    "Each order is a hypothetical allocation, not a real trade or recommendation.",
+    "One stock at most per eligible market per persona; the same persona may appear in multiple markets.",
+    "Order budget is a bounded fraction of modeled financial assets, not verified available cash.",
+    "Stock universe and sector tags are illustrative; no live prices, valuations, fundamentals or trading costs are used.",
+    "The event signal modestly tilts AI/semiconductor names; results are model-dependent and not forecasts."
+  ]
+}

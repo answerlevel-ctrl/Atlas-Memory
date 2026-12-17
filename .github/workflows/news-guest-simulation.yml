@@ -56,20 +56,6 @@ jobs:
         env:
           DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
         run: python scripts/news_guests/build_open_world_universe.py --output reports/open_world/input
-      - name: Build company knowledge from public news (incremental)
-        run: |
-          python scripts/company_profiles/build_news_profiles.py --limit 50 --market KOSPI
-          python scripts/company_profiles/build_news_profiles.py --limit 50 --market KOSDAQ
-      - name: Commit news-evidenced company profiles
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A data/company_profiles/news_profiles.jsonl data/company_profiles/news_build_status.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Update news-evidenced company knowledge"
-            git pull --rebase origin "${GITHUB_REF_NAME}"
-            git push
-          fi
       - name: Simulate 10,000 residents in the text-only open world
         run: |
           python scripts/news_guests/simulate_open_world.py --universe reports/open_world/input/open_world_universe.csv --days 30 --seed 20261217 --profiles data/company_profiles/news_profiles.jsonl --output reports/open_world/2026-12-17

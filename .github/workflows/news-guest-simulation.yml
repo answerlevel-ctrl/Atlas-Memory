@@ -7,6 +7,7 @@ on:
       - "tests/test_news_simulation.py"
       - "tests/test_open_world.py"
       - "tests/test_company_profiles.py"
+      - "tests/test_news_company_profiles.py"
       - "data/news_events/**"
       - ".github/workflows/news-guest-simulation.yml"
   pull_request:

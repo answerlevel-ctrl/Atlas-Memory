@@ -1,11 +1,11 @@
 {
   "audit_date": "2026-12-18",
-  "active_profile_records": 304,
+  "active_profile_records": 399,
   "markets": {
-    "KOSPI": 200,
-    "KOSDAQ": 104
+    "KOSPI": 245,
+    "KOSDAQ": 154
   },
-  "unique_tickers": 304,
+  "unique_tickers": 399,
   "duplicate_tickers": [],
   "malformed_tickers": 0,
   "confirmed_delisted_removed": [
@@ -24,7 +24,7 @@
       "reason": "absorbed merger"
     }
   ],
-  "unresolved_full_universe_join": 304,
+  "unresolved_full_universe_join": 399,
   "method": "Curated company profile candidate expansion plus targeted evidence-backed corporate action exclusions. Full official KRX exact-code/ISIN reconciliation remains pending.",
   "official_sources": [
     {
@@ -51,12 +51,12 @@
     "The validator script downloads KRX KOSPI and KOSDAQ active company masters, quarantines unmatched codes, and only labels a security delisted when an official KRX delisted export is supplied.",
     "This curated profile sample is not yet a complete KOSPI/KOSDAQ issuer database; ETFs, ETNs, preferred shares, SPACs and some instrument classes are not systematically included."
   ],
-  "active_profile_candidates": 304,
+  "active_profile_candidates": 399,
   "market_tags": {
-    "KOSPI": 200,
-    "KOSDAQ": 104
+    "KOSPI": 245,
+    "KOSDAQ": 154
   },
-  "unique_ticker_strings": 368,
+  "unique_ticker_strings": 399,
   "duplicate_ticker_strings": 0,
   "malformed_ticker_strings": 0,
   "merger_effective_pending": [
@@ -69,11 +69,17 @@
       "successor": "대한항공(003490)"
     }
   ],
-  "active_profile_candidate_records": 368,
+  "active_profile_candidate_records": 399,
   "market_candidate_counts": {
     "KOSPI": 245,
-    "KOSDAQ": 123
+    "KOSDAQ": 154
   },
   "malformed_or_missing_core_fields": [],
-  "note": "Profile candidates expanded; exact live KRX security-master reconciliation has not yet been executed. Do not treat candidate count as confirmed active listing count."
+  "note": "Profile candidates expanded to 399; exact live KRX security-master reconciliation has not yet been executed. Do not treat candidate count as confirmed active listing count.",
+  "last_profile_expansion": {
+    "date": "2026-12-18",
+    "added": 31,
+    "commit": "01a056f48e683baf0b21f7bd412a45af326c3539",
+    "scope": "qualitative investment dossier fields and business/risk profiles"
+  }
 }

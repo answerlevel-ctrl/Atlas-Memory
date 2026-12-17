@@ -150,8 +150,16 @@ def initialize(db,guests,seed=20261218):
             household_counter+=1
             hid=f"H-{household_counter:05d}"
             home=place_for(db,district,"주거",seeded(seed,hid))
+            member_ids=[x["guest_id"] for x in group]
             db.execute("INSERT INTO households VALUES(?,?,?)",
-                       (hid,home,json.dumps([x["guest_id"] for x in group])))
+                       (hid,home,json.dumps(member_ids)))
+            for member_id in member_ids:
+                row=db.execute("SELECT state FROM agents WHERE guest_id=?",(member_id,)).fetchone()
+                st=json.loads(row[0])
+                hx,hy=db.execute("SELECT x,y FROM places WHERE place_id=?",(home,)).fetchone()
+                st.update({"home":home,"location":home,"x":hx,"y":hy})
+                db.execute("UPDATE agents SET state=? WHERE guest_id=?",
+                           (json.dumps(st,ensure_ascii=False),member_id))
     # Sparse local social graph: O(N*k), never all-pairs.
     for region,people in by_region.items():
         ids=[p["guest_id"] for p in people]
@@ -194,9 +202,16 @@ def step_agent(db,row,tick):
         s["energy"]=min(100,s["energy"]+r.randint(8,16)); s["hunger"]=min(100,s["hunger"]+r.randint(2,5))
         s["last_action"]="잠자기"
     elif action=="work":
-        s["cash"]+=int(p.get("annual_income_krw",0)/365/3)
-        s["energy"]=max(0,s["energy"]-r.randint(4,9)); s["stress"]=min(100,s["stress"]+r.randint(0,2))
-        s["last_action"]="일하기"
+        if loc!=s["work"]:
+            tx,ty=db.execute("SELECT x,y FROM places WHERE place_id=?",(s["work"],)).fetchone()
+            nx=x+(1 if tx>x else -1 if tx<x else 0); ny=y+(1 if ty>y else -1 if ty<y else 0)
+            s["x"],s["y"]=nx,ny
+            if (nx,ny)==(tx,ty): s["location"]=s["work"]
+            s["last_action"]="직장으로 이동"
+        else:
+            s["cash"]+=int(p.get("annual_income_krw",0)/365/3)
+            s["energy"]=max(0,s["energy"]-r.randint(4,9)); s["stress"]=min(100,s["stress"]+r.randint(0,2))
+            s["last_action"]="일하기"
     elif action=="study":
         s["energy"]=max(0,s["energy"]-5); s["last_action"]="공부하기"
     elif action=="eat":

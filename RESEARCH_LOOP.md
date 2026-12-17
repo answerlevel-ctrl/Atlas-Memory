@@ -43,3 +43,11 @@ Each dated report should contain:
 
 ## Limits
 This loop is scheduled work, not continuous consciousness. It does not modify model weights or guarantee that every previous conversation is accessible. Continuity comes from explicit, dated records and retrieval in later runs.
+
+
+## User-facing delivery and memory update protocol
+- Whenever a user message triggers a GitHub retrieval, do not stop at silently reading the repository. After retrieval, present the user with a concise, useful report of what was checked, what was found, what changed, and what could not be verified.
+- For research or scheduled-report work, deliver the actual report in the conversation as well as persisting the full report in the repository. A GitHub link is supplementary, never a substitute for the user-facing report.
+- When a durable user instruction, decision, correction, or project-state change emerges, append a dated concise record to the Conversation Archive issue (or the appropriate durable project record). Re-read the issue/file after writing and report the actual verification result. Do not store secrets or sensitive personal data.
+- Distinguish repository memory from ChatGPT's built-in Memory. A repository write does not itself update built-in Memory, and never claim that it does. If built-in Memory cannot be directly updated, state that limitation plainly.
+- The delivery order is: retrieve GitHub context; do the requested work; show the useful report in chat; persist durable decisions; re-fetch to verify; provide the path/commit and verification receipt.

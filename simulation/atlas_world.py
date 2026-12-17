@@ -62,6 +62,23 @@ def add_event(db, day, gid, kind, payload):
     db.execute("INSERT INTO events(day,guest_id,kind,payload,simulated) VALUES(?,?,?,?,1)",
                (day, gid, kind, json.dumps(payload, ensure_ascii=False, sort_keys=True)))
 
+def ensure_social_graph(db):
+    """Create a sparse, deterministic regional network (about 3 ties per guest)."""
+    groups = {}
+    for gid, traits_raw in db.execute("SELECT guest_id,traits FROM agents"):
+        region = json.loads(traits_raw).get("region", "미상")
+        groups.setdefault(region, []).append(gid)
+    for region, ids in groups.items():
+        ids.sort()
+        for i, gid in enumerate(ids):
+            # Ring neighbors guarantee connectivity within each sufficiently large region.
+            for offset in (1, 2):
+                if len(ids) > offset:
+                    other = ids[(i + offset) % len(ids)]
+                    a, b = sorted((gid, other))
+                    db.execute("INSERT OR IGNORE INTO ties VALUES(?,?,?,?)",
+                               (a, b, 0.25 + offset * 0.1, "지역생활권"))
+
 def initialize(db, guests, start_day):
     count = 0
     for p in guests:
@@ -93,6 +110,19 @@ def simulate_day(db, row, day: date, news: dict | None = None):
     s["last_meal"] = {"day": day.isoformat(), "meals": meals, "simulated": True}
     add_event(db, day.isoformat(), gid, "daily_routine",
               {"occupation": occupation, "meals": meals, "simulated": True})
+
+    # Sparse social contact: only the guest's few persistent ties are considered.
+    ties = db.execute(
+        "SELECT guest_b,strength FROM ties WHERE guest_a=? UNION ALL "
+        "SELECT guest_a,strength FROM ties WHERE guest_b=?",
+        (gid, gid)).fetchall()
+    if ties and r.random() < (0.18 + s["social_energy"] / 500):
+        contact, strength = r.choice(ties)
+        s["social_energy"] = max(0, min(100, s["social_energy"] - r.randint(1, 5)))
+        add_event(db, day.isoformat(), gid, "social_contact",
+                  {"other_guest": contact, "tie_strength": strength,
+                   "interaction": r.choice(["안부 연락", "식사 약속", "생활 정보 교환"]),
+                   "simulated": True})
 
     # Cash-flow model: deliberately conservative and explicitly illustrative.
     monthly_income = s["annual_income_krw"] / 12

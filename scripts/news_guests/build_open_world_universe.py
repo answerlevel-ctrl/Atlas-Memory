@@ -49,11 +49,14 @@ def build(service_key: str):
     missing=sorted({"KOSPI","KOSDAQ","NASDAQ"}-set(counts))
     if not rows:
         raise RuntimeError("No official exchange listings could be collected")
-    return rows, {"source":"FSC KRX Listed Information API + Nasdaq Trader symbol directory",
+    korean_source = ("FSC KRX Listed Information API" if service_key and krx_status.startswith("official_api_success")
+        else "DART/KRX-derived attributed snapshot extracted 2026-12-14")
+    return rows, {"source":korean_source + " + Nasdaq Trader symbol directory",
+        "korean_snapshot_date":"2026-12-14" if "snapshot" in krx_status else None,
         "market_counts":counts,"missing_markets":missing,
         "complete_three_market_universe":not missing,"krx_status":krx_status,
         "nasdaq_status":"success" if nasdaq else "empty",
-        "limitations":["If KRX credentials are unavailable, Korean markets are omitted rather than fabricated.",
+        "limitations":["If KRX credentials are unavailable, use the committed DART/KRX-derived KOSPI/KOSDAQ snapshot (2026-12-14); this is not a live feed.",
         "NASDAQ Trader directory is not a substitute for NYSE listings.",
         "Listing universe does not contain verified company fundamentals, sectors, prices or valuations."]}
 

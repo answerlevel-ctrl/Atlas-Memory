@@ -23,7 +23,7 @@ class OpenWorldTests(unittest.TestCase):
         self.assertGreater(summary["agents_with_company_awareness"],0)
 
     def test_verified_profiles_can_be_learned(self):
-        profiles={("NASDAQ","NVDA"):{"business_description":"GPU and accelerated computing",
+        profiles={("NASDAQ","NVDA"):{"business_description":"GPU and accelerated computing from a primary filing.",
             "key_facts":["GPU products"],"source_url":"https://example.com","as_of":"2026-12-01",
             "verification_status":"verified"}}
         _,knowledge,summary=simulate(self.guests,self.universe,profiles,{},days=20,seed=99)

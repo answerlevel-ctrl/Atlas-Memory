@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - "scripts/company_profiles/build_news_profiles.py"
+      - "scripts/company_profiles/build_company_catalog.py"
       - "data/news_guests/korea_listed_equities.csv"
       - ".github/workflows/company-profile-refresh.yml"
   schedule:
@@ -25,11 +26,13 @@ jobs:
         run: python scripts/company_profiles/build_news_profiles.py --limit 50 --market KOSPI --pause 2.0
       - name: Collect public news for KOSDAQ companies
         run: python scripts/company_profiles/build_news_profiles.py --limit 50 --market KOSDAQ --pause 2.0
+      - name: Build readable company catalog
+        run: python scripts/company_profiles/build_company_catalog.py
       - name: Commit news evidence
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A data/company_profiles/news_profiles.jsonl data/company_profiles/news_build_status.json
+          git add -A data/company_profiles/news_profiles.jsonl data/company_profiles/news_build_status.json data/company_profiles/company_catalog.csv
           if ! git diff --cached --quiet; then
             git commit -m "Refresh news-evidenced company knowledge"
             git pull --rebase origin "${GITHUB_REF_NAME}"

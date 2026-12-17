@@ -15,4 +15,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run simulation smoke tests
-        run: python -m unittest simulation.test_open_world -v
+        run: python -m unittest simulation.test_open_world simulation.test_life_systems -v

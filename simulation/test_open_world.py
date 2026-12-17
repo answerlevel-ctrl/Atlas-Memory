@@ -5,6 +5,17 @@ from pathlib import Path
 from simulation import open_world as ow
 
 class OpenWorldTests(unittest.TestCase):
+    def test_place_configuration_rejects_unknown_occupation_destination(self):
+        self.assertTrue(ow.validate_place_configuration())
+        with self.assertRaisesRegex(ValueError, "unknown place kind"):
+            ow.validate_place_configuration(
+                {"주거": ["집"]}, {"학생": "학교"}
+            )
+        with self.assertRaisesRegex(ValueError, "empty or duplicate"):
+            ow.validate_place_configuration(
+                {"주거": ["집", "집"]}, {}
+            )
+
     def test_world_initializes_and_advances(self):
         with tempfile.TemporaryDirectory() as tmp:
             db=ow.connect(Path(tmp)/"world.sqlite")

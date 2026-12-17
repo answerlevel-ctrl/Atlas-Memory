@@ -15,10 +15,17 @@
       "delisting_date": "2025-12-15",
       "survivor": "HD현대중공업(329180)",
       "reason": "absorbed merger"
+    },
+    {
+      "ticker": "028150",
+      "name": "GS홈쇼핑",
+      "delisting_date": "2021-07-16",
+      "successor": "GS리테일(007070)",
+      "reason": "absorbed merger"
     }
   ],
   "unresolved_full_universe_join": 209,
-  "method": "Curated profile candidates plus targeted public evidence checks. This is not yet a full automated exact-code reconciliation of every row against the live KRX active master.",
+  "method": "Curated company profile candidate expansion plus targeted evidence-backed corporate action exclusions. Full official KRX exact-code/ISIN reconciliation remains pending.",
   "official_sources": [
     {
       "name": "KRX KIND listed corporation directory",
@@ -43,5 +50,23 @@
     "The live KRX corpList download has not yet been executed in this environment, so remaining 209 profiles are not certified active ticker-by-ticker.",
     "The validator script downloads KRX KOSPI and KOSDAQ active company masters, quarantines unmatched codes, and only labels a security delisted when an official KRX delisted export is supplied.",
     "Do not treat this curated 209-company sample as a complete KOSPI/KOSDAQ database."
+  ],
+  "active_profile_candidates": 267,
+  "market_tags": {
+    "KOSPI": 180,
+    "KOSDAQ": 87
+  },
+  "unique_ticker_strings": 267,
+  "duplicate_ticker_strings": 0,
+  "malformed_ticker_strings": 0,
+  "merger_effective_pending": [
+    {
+      "ticker": "020560",
+      "name": "아시아나항공",
+      "merger_effective_date": "2026-12-16",
+      "trading_suspension": "2026-12-14 through 2027-01-03",
+      "planned_successor_share_listing": "2027-01-04",
+      "successor": "대한항공(003490)"
+    }
   ]
 }

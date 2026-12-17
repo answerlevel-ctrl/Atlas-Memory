@@ -43,6 +43,10 @@ jobs:
           python scripts/news_guests/simulate_virtual_markets.py
           --event data/news_events/kr_market_retest_2026-12-17.json
           --seed 20261217
+      - name: Build full KOSPI KOSDAQ NASDAQ equity universe and 10,000 guest portfolios
+        env:
+          DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
+        run: python scripts/news_guests/simulate_full_universe.py --seed 20261217 --event data/news_events/kr_market_retest_2026-12-17.json
       - name: Build and validate 10,000-person individual ledger
         run: >-
           python scripts/news_guests/simulate_individual_ledger.py

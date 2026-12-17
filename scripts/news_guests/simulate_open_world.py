@@ -50,9 +50,10 @@ def load_profiles(path):
         for line in f:
             if not line.strip(): continue
             p=json.loads(line)
-            if p.get("verification_status") != "verified": continue
+            if p.get("verification_status") not in {"verified", "news_evidenced"}: continue
             if not p.get("source_url") or not p.get("as_of"): continue
             if not p.get("business_description"): continue
+            if p.get("verification_status") == "news_evidenced" and int(p.get("evidence_count", 0)) < 1: continue
             profiles[(p["market"],p["ticker"])]=p
     return profiles
 
@@ -72,7 +73,9 @@ def learn(state, company, profile, day, rng, source):
     record["last_seen_day"]=day
     if source not in record["source_types"]: record["source_types"].append(source)
     if profile:
-        record["understanding"]=min(100,record["understanding"]+rng.randint(12,28))
+        news_eligible = profile.get("verification_status") != "news_evidenced" or profile.get("understanding_eligible", False)
+        if news_eligible:
+            record["understanding"]=min(100,record["understanding"]+rng.randint(12,28))
         for fact in profile.get("key_facts",[]):
             if fact not in record["facts"]: record["facts"].append(fact)
         # Give residents a traceable fragment of the actual filing, not an invented summary.
@@ -173,15 +176,15 @@ def simulate(guests, universe, profiles, event, days=30, seed=20261217):
         "rules":["Agents occupy a connected text-only world and move one map edge per tick.",
             "Work, consumption, rest, travel, information search and socializing compete for time.",
             "Company awareness and business understanding are separate variables.",
-            "Only verified company profiles with source_url and as_of can teach business facts.",
-            "Unprofiled companies are not assigned invented products, industries or financials.",
+            "News-evidenced company profiles teach awareness; at least two articles are required before business understanding increases.",
+            "Unprofiled companies are not assigned invented products, industries or financials; news evidence is linked to article URLs.",
             "Investment orders are not placed in this world version; knowledge and social behavior are built first."]}
     return agent_rows,knowledge_rows,summary
 
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--universe",required=True,type=Path)
-    ap.add_argument("--profiles",default=ROOT/"data"/"company_profiles"/"verified_profiles.jsonl",type=Path)
+    ap.add_argument("--profiles",default=ROOT/"data"/"company_profiles"/"news_profiles.jsonl",type=Path)
     ap.add_argument("--event",default=None,type=Path)
     ap.add_argument("--days",type=int,default=30)
     ap.add_argument("--seed",type=int,default=20261217)

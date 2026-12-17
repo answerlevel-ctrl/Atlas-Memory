@@ -6,7 +6,7 @@
     "KOSDAQ": 104
   },
   "unique_tickers": 304,
-  "duplicate_tickers": 0,
+  "duplicate_tickers": [],
   "malformed_tickers": 0,
   "confirmed_delisted_removed": [
     {
@@ -56,7 +56,7 @@
     "KOSPI": 200,
     "KOSDAQ": 104
   },
-  "unique_ticker_strings": 304,
+  "unique_ticker_strings": 368,
   "duplicate_ticker_strings": 0,
   "malformed_ticker_strings": 0,
   "merger_effective_pending": [
@@ -68,5 +68,12 @@
       "planned_successor_share_listing": "2027-01-04",
       "successor": "대한항공(003490)"
     }
-  ]
+  ],
+  "active_profile_candidate_records": 368,
+  "market_candidate_counts": {
+    "KOSPI": 245,
+    "KOSDAQ": 123
+  },
+  "malformed_or_missing_core_fields": [],
+  "note": "Profile candidates expanded; exact live KRX security-master reconciliation has not yet been executed. Do not treat candidate count as confirmed active listing count."
 }

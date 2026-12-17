@@ -144,9 +144,17 @@ def simulate(guests, universe, profiles, event, days=30, seed=20261217):
             pool=[]
             for sector in interests: pool.extend(by_sector.get(sector,[]))
             if mentions:
-                pool.extend(by_ticker[t] for t in mentions if t in by_ticker)
-            if not pool: pool=universe
-            company=rng.choice(pool)
+                pool.extend(by_ticker[t] for t in mentions if t in by_ticker and (by_ticker[t]["market"],by_ticker[t]["ticker"]) in profiles)
+            # A resident can only learn a company through an actual news-evidence profile.
+            pool=[c for c in pool if (c["market"],c["ticker"]) in profiles]
+            if not pool:
+                pool=list(profiles.values())
+                if not pool: continue
+                company_profile=rng.choice(pool)
+                company=by_ticker.get(company_profile["ticker"])
+                if not company: continue
+            else:
+                company=rng.choice(pool)
             profile=profiles.get((company["market"],company["ticker"]))
             source="뉴스" if target in {"광장","온라인광장"} else "조사·대화"
             learn(state,company,profile,day,rng,source)

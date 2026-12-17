@@ -1,11 +1,11 @@
 {
   "audit_date": "2026-12-18",
-  "active_profile_records": 209,
+  "active_profile_records": 304,
   "markets": {
-    "KOSPI": 139,
-    "KOSDAQ": 70
+    "KOSPI": 200,
+    "KOSDAQ": 104
   },
-  "unique_tickers": 209,
+  "unique_tickers": 304,
   "duplicate_tickers": 0,
   "malformed_tickers": 0,
   "confirmed_delisted_removed": [
@@ -24,7 +24,7 @@
       "reason": "absorbed merger"
     }
   ],
-  "unresolved_full_universe_join": 209,
+  "unresolved_full_universe_join": 304,
   "method": "Curated company profile candidate expansion plus targeted evidence-backed corporate action exclusions. Full official KRX exact-code/ISIN reconciliation remains pending.",
   "official_sources": [
     {
@@ -47,16 +47,16 @@
     }
   ],
   "limitations": [
-    "The live KRX corpList download has not yet been executed in this environment, so remaining 209 profiles are not certified active ticker-by-ticker.",
+    "The live KRX corpList download has not yet been executed in this environment; curated candidates are not certified active ticker-by-ticker.",
     "The validator script downloads KRX KOSPI and KOSDAQ active company masters, quarantines unmatched codes, and only labels a security delisted when an official KRX delisted export is supplied.",
-    "Do not treat this curated 209-company sample as a complete KOSPI/KOSDAQ database."
+    "This curated profile sample is not yet a complete KOSPI/KOSDAQ issuer database; ETFs, ETNs, preferred shares, SPACs and some instrument classes are not systematically included."
   ],
-  "active_profile_candidates": 267,
+  "active_profile_candidates": 304,
   "market_tags": {
-    "KOSPI": 180,
-    "KOSDAQ": 87
+    "KOSPI": 200,
+    "KOSDAQ": 104
   },
-  "unique_ticker_strings": 267,
+  "unique_ticker_strings": 304,
   "duplicate_ticker_strings": 0,
   "malformed_ticker_strings": 0,
   "merger_effective_pending": [

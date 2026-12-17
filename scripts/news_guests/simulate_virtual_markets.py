@@ -68,26 +68,20 @@ def simulate(guests, event, seed):
     rng=random.Random(seed); rows=[]
     for g in guests:
         risk=g.get("risk_tolerance",50)/100
-        assets=max(0,int(g.get("financial_assets_krw",0)))
+        # Financial assets are not verified available cash; do not infer order budgets from wealth.
         debt_stress=g.get("debt_stress",50)/100
         attention=g.get("news_attention",50)/100
         literacy=g.get("financial_literacy",50)/100
         cash=g.get("base_cash_preference",.5)
-        # Small, bounded hypothetical new-money budget; not the agent's full portfolio.
-        total_budget=int(assets * max(0,min(.12,(.025+.075*risk)*(1-.55*cash)*(1-.45*debt_stress))))
+        # Cash, holdings, FX, and exchange lot-size data are not modeled; only intentions are emitted.
         eligible=[]
         for m in UNIVERSE:
             access=market_access(g,m)
             propensity=access*(.30+.40*attention+.20*literacy+.10*risk)*(1-.55*debt_stress)
             if rng.random()<propensity: eligible.append(m)
-        if not eligible or total_budget<10000:
+        if not eligible:
             continue
-        weights={"KOSPI":1.0,"KOSDAQ":.55+.65*risk,"NASDAQ":.85}
-        weight_sum=sum(weights[m] for m in eligible)
-        allocated=0
         for m in eligible:
-            budget=int(total_budget*weights[m]/weight_sum)
-            if budget<10000: continue
             candidates=[]
             for name,ticker,sector,news_beta,vol in UNIVERSE[m]:
                 fit=theme_fit(g,sector)
@@ -98,25 +92,26 @@ def simulate(guests, event, seed):
                 candidates.append((max(.02,score),name,ticker,sector,vol))
             # Weighted random choice preserves heterogeneity; not simply top-score sorting.
             chosen=rng.choices(candidates,weights=[x[0] for x in candidates],k=1)[0]
-            amount=max(10000,budget)
-            allocated+=amount
             rows.append({"guest_id":g["guest_id"],"market":m,"company":chosen[1],"ticker":chosen[2],
-                         "sector":chosen[3],"simulated_order_krw":amount,
+                         "sector":chosen[3],"action":"buy_intent",
+                         "simulated_order_krw":None,
+                         "order_status":"intent_only_missing_verified_cash_holdings_fx_and_lot_rules",
                          "risk_label":g.get("risk_label"),"age":g.get("age"),
                          "occupation":g.get("occupation"),"synthetic":True})
     counts=Counter((r["market"],r["company"],r["ticker"]) for r in rows)
     summary={"simulation":"atlas_virtual_markets_v1","news_id":event.get("news_id"),
-      "seed":seed,"guest_population":len(guests),"hypothetical_orders":len(rows),
+      "seed":seed,"guest_population":len(guests),"buy_intent_rows":len(rows),
       "unique_buyers":len({r["guest_id"] for r in rows}),
       "buyers_by_market":dict(Counter(r["market"] for r in rows)),
-      "order_value_krw_by_market":{m:sum(r["simulated_order_krw"] for r in rows if r["market"]==m) for m in UNIVERSE},
+      "order_value_krw_by_market":{m:None for m in UNIVERSE},
+      "order_amounts_computed":False,
       "stocks":[{"market":m,"company":n,"ticker":t,"buyers":c,
-                 "simulated_order_krw":sum(r["simulated_order_krw"] for r in rows if r["market"]==m and r["ticker"]==t)}
+                 "simulated_order_krw":None}
                 for (m,n,t),c in sorted(counts.items(),key=lambda x:(x[0][0],-x[1]))],
       "assumptions":["All 10,000 personas are synthetic, not a representative sample of actual investors.",
-       "Each order is a hypothetical allocation, not a real trade or recommendation.",
+       "Rows are buy intentions only, not orders, executions, or recommendations.",
        "One stock at most per eligible market per persona; the same persona may appear in multiple markets.",
-       "Order budget is a bounded fraction of modeled financial assets, not verified available cash.",
+       "No order amounts are calculated because verified cash, holdings, FX, lot sizes, and market-specific execution constraints are unavailable.",
        "Stock universe and sector tags are illustrative; no live prices, valuations, fundamentals or trading costs are used.",
        "The event signal modestly tilts AI/semiconductor names; results are model-dependent and not forecasts."]}
     return rows,summary
@@ -127,7 +122,7 @@ def main():
     a=ap.parse_args(); guests=load_guests(); event=json.loads(a.event.read_text(encoding="utf-8"))
     rows,s=simulate(guests,event,a.seed); a.output.mkdir(parents=True,exist_ok=True)
     stem="virtual_markets_"+event.get("news_id","event")
-    with (a.output/(stem+"_orders.csv")).open("w",newline="",encoding="utf-8-sig") as f:
+    with (a.output/(stem+"_intents.csv")).open("w",newline="",encoding="utf-8-sig") as f:
       w=csv.DictWriter(f,fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
     (a.output/(stem+"_summary.json")).write_text(json.dumps(s,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(s,ensure_ascii=False,indent=2))

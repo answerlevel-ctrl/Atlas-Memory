@@ -43,7 +43,7 @@ KOSDAQ,004590,한국가구,,,,,news_only_business_unverified,2,2,"한국가구, 
 KOSDAQ,004650,창해에탄올,,,,,news_only_business_unverified,1,1,"적십자 전북지사-(주)창해에탄올, 따뜻한 식사 김장김치 나눔 활동 - 전라일보",Google News RSS headlines/snippets,unverified
 KOSDAQ,004780,대륙제관,,,,,news_only_business_unverified,1,1,대륙제관 투자분석 2026. 12. 12 - 주달,Google News RSS headlines/snippets,unverified
 KOSDAQ,005160,동국산업,,,,전력/에너지,news_only_business_unverified,2,2,"(산단 리부트, AX 대전환)⑫동국산업, 철강공장 AX 속도…숙련공 노하우 데이터화 도전 - 뉴스토마토 | 철강 상장기업 2026년 12월 브랜드평판...포스코홀딩스, 현대제철, 동국산업 順 - 에너지신문",Google News RSS headlines/snippets,unverified
-KOSDAQ,005290,동진쎄미켐,동진쎄미켐,반도체·디스플레이 공정용 포토레지스트와 각종 전자재료·발포제를 제조한다.,반도체·디스플레이 제조사에 공정 소재를 공급한다.,반도체,business_reviewed_seed,5,3,"특징주, 동진쎄미켐-반도체 재료/부품 테마 상승세에 6.71% ↑ - 매일경제 마켓 | ""반도체 끌고 中 매각 밀었다""…동진쎄미켐, 3분기 호실적 [실적why] - 뉴스1 | 특징주, 동진쎄미켐-반도체 재료/부품 테마 상승세에 5.05% ↑ - 매일경제 마켓 | 동진쎄미켐, 반도체가 끌고 中 매각 밀었다…상반기 순익 급증 이유 [실적why] - 뉴스1",curated_initial_company_knowledge,medium
+KOSDAQ,005290,동진쎄미켐,반도체·디스플레이 공정용 포토레지스트와 각종 전자재료·발포제를 제조한다.,반도체·디스플레이 제조사에 공정 소재를 공급한다.,반도체소재·포토레지스트·디스플레이,반도체,business_reviewed_seed,5,3,"특징주, 동진쎄미켐-반도체 재료/부품 테마 상승세에 6.71% ↑ - 매일경제 마켓 | ""반도체 끌고 中 매각 밀었다""…동진쎄미켐, 3분기 호실적 [실적why] - 뉴스1 | 특징주, 동진쎄미켐-반도체 재료/부품 테마 상승세에 5.05% ↑ - 매일경제 마켓 | 동진쎄미켐, 반도체가 끌고 中 매각 밀었다…상반기 순익 급증 이유 [실적why] - 뉴스1",curated_initial_company_knowledge,medium
 KOSDAQ,0053F0,티앤이코리아,,,,로봇/자동화;전력/에너지,news_only_business_unverified,10,7,"[공시] KH바텍·두산로보틱스·파라택시스이더리움 '공매도 금지', 휴림로봇 '투자경고' 등...24건 - 뉴스티앤티 | 티앤이코리아((0053F0)밀릴때마다 물량 모아둘 기회로 보이며 이후 전망 및 대응전략. - ThinkPool | 특징주, 티앤이코리아-고체산화물 연료전지(SOFC) 테마 상승세에 14.83% ↑ - 매일경제 마켓 | [공시] CJ ENM·휴림로봇 '공매도 금지', 대한광통신·썸에이지 '투자경고' 등...52건 - 뉴스티앤티",Google News RSS headlines/snippets,unverified
 KOSDAQ,0054V0,엔에이치스팩32호,,,,,news_only_business_unverified,1,1,"엔에이치스팩32호, 이제휘 외 2인 지분 7.14% 신규 보고… 장내매수로 444,037주 보유 - 파이낸스투데이",Google News RSS headlines/snippets,unverified
 KOSDAQ,005670,푸드웰,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -301,7 +301,7 @@ KOSDAQ,036800,나이스정보통신,,,,,identity_only_unresearched,0,0,,KRX/DART
 KOSDAQ,036810,에프에스티,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,036830,솔브레인홀딩스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,036890,진성티이씨,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSDAQ,036930,주성엔지니어링,주성엔지니어링,반도체·디스플레이·태양광 제조공정에 쓰이는 증착 장비를 개발·생산한다.,반도체 및 디스플레이 제조업체에 공정 장비를 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSDAQ,036930,주성엔지니어링,반도체·디스플레이·태양광 제조공정에 쓰이는 증착 장비를 개발·생산한다.,반도체 및 디스플레이 제조업체에 공정 장비를 공급한다.,반도체장비·증착·디스플레이·태양광,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSDAQ,037030,파워넷,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,037070,파세코,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,037230,한국팩키지,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -330,7 +330,7 @@ KOSDAQ,038880,아이에이,,,,,identity_only_unresearched,0,0,,KRX/DART listed-e
 KOSDAQ,038950,파인디지털,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,039010,현대에이치티,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,039020,이건홀딩스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSDAQ,039030,이오테크닉스,이오테크닉스,레이저 마킹·절단·가공·어닐링 등 반도체·전자 제조용 레이저 장비를 만든다.,반도체·디스플레이·전자부품 제조사에 레이저 공정 장비를 판매한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSDAQ,039030,이오테크닉스,레이저 마킹·절단·가공·어닐링 등 반도체·전자 제조용 레이저 장비를 만든다.,반도체·디스플레이·전자부품 제조사에 레이저 공정 장비를 판매한다.,반도체장비·레이저·후공정,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSDAQ,039200,오스코텍,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,039240,경남스틸,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,039290,인포뱅크,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -518,7 +518,7 @@ KOSDAQ,057680,티사이언티픽,,,,,identity_only_unresearched,0,0,,KRX/DART li
 KOSDAQ,058110,멕아이씨에스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,058400,KNN,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,058450,한주에이알티,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSDAQ,058470,리노공업,리노공업,반도체 검사에 쓰이는 테스트 소켓과 테스트 핀 등 정밀 부품을 제조한다.,반도체 설계·제조 기업에 검사 부품과 관련 제품을 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSDAQ,058470,리노공업,반도체 검사에 쓰이는 테스트 소켓과 테스트 핀 등 정밀 부품을 제조한다.,반도체 설계·제조 기업에 검사 부품과 관련 제품을 공급한다.,반도체부품·테스트소켓·AI반도체,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSDAQ,058610,에스피지,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,058630,엠게임,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,058820,CMG제약,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -721,7 +721,7 @@ KOSDAQ,086040,바이오톡스텍,,,,,identity_only_unresearched,0,0,,KRX/DART li
 KOSDAQ,086060,진바이오텍,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,086390,유니테스트,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,086450,동국제약,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSDAQ,086520,에코프로,에코프로,환경사업과 이차전지 소재 관련 자회사들을 보유·관리하는 지주 성격의 사업을 영위한다.,자회사 사업을 통해 환경·배터리 소재 관련 제품과 서비스를 제공한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSDAQ,086520,에코프로,환경사업과 이차전지 소재 관련 자회사들을 보유·관리하는 지주 성격의 사업을 영위한다.,자회사 사업을 통해 환경·배터리 소재 관련 제품과 서비스를 제공한다.,2차전지·양극재·환경·지주,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSDAQ,086670,비엠티,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,086710,선진뷰티사이언스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,086820,바이오솔루션,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -789,7 +789,7 @@ KOSDAQ,094940,푸른로보틱스,,,,,identity_only_unresearched,0,0,,KRX/DART li
 KOSDAQ,094970,제이엠티,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,095190,신화프리텍,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,095270,웨이브일렉트로,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSDAQ,095340,ISC,ISC,반도체 테스트용 실리콘 러버 소켓과 테스트 인터페이스 부품을 제조한다.,반도체 설계·제조 기업에 테스트 소켓 및 관련 부품을 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSDAQ,095340,ISC,반도체 테스트용 실리콘 러버 소켓과 테스트 인터페이스 부품을 제조한다.,반도체 설계·제조 기업에 테스트 소켓 및 관련 부품을 공급한다.,반도체부품·테스트소켓·AI반도체,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSDAQ,095500,미래나노텍,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,095610,테스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,095660,네오위즈,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -1078,7 +1078,7 @@ KOSDAQ,194700,노바렉스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-e
 KOSDAQ,195500,마니커에프앤지,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,195940,HK이노엔,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,195990,루트K,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSDAQ,196170,알테오젠,알테오젠,바이오의약품 제형 변경 및 약물전달 관련 플랫폼 기술과 바이오의약품을 개발한다.,기술이전·공동개발 계약과 제품·기술 관련 사업화를 추진한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSDAQ,196170,알테오젠,바이오의약품 제형 변경 및 약물전달 관련 플랫폼 기술과 바이오의약품을 개발한다.,기술이전·공동개발 계약과 제품·기술 관련 사업화를 추진한다.,바이오플랫폼·SC제형·기술이전,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSDAQ,196300,HLB펩,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,196450,코아시아씨엠,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,196700,웹스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -1240,7 +1240,7 @@ KOSDAQ,246690,TS인베스트먼트,,,,,identity_only_unresearched,0,0,,KRX/DART 
 KOSDAQ,246710,티앤알바이오팹,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,246720,아스타,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,246960,SCL사이언스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSDAQ,247540,에코프로비엠,에코프로비엠,전기차·ESS 배터리용 하이니켈 양극재 등 이차전지 소재를 제조한다.,배터리 제조사에 양극재를 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSDAQ,247540,에코프로비엠,전기차·ESS 배터리용 하이니켈 양극재 등 이차전지 소재를 제조한다.,배터리 제조사에 양극재를 공급한다.,2차전지·양극재·전기차·ESS,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSDAQ,247660,나노씨엠에스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,250000,보라티알,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,250030,진코스텍,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -1315,7 +1315,7 @@ KOSDAQ,276040,스코넥,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equi
 KOSDAQ,276730,한울앤제주,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,277070,린드먼아시아,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,277410,인산가,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSDAQ,277810,레인보우로보틱스,레인보우로보틱스,협동로봇·이족보행 로봇·휴머노이드 등 로봇 플랫폼을 개발·제조한다.,연구기관·기업·산업 고객에 로봇 시스템과 관련 솔루션을 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSDAQ,277810,레인보우로보틱스,협동로봇·이족보행 로봇·휴머노이드 등 로봇 플랫폼을 개발·제조한다.,연구기관·기업·산업 고객에 로봇 시스템과 관련 솔루션을 공급한다.,로봇·휴머노이드·협동로봇·피지컬AI,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSDAQ,277880,티에스아이,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,278280,천보,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSDAQ,278650,HLB바이오스텝,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -1842,7 +1842,7 @@ KOSPI,000040,다이나맥,,,,,news_only_business_unverified,1,1,"다이나맥 1,
 KOSPI,000050,경방,,,,조선/해운,news_only_business_unverified,2,2,"타임스퀘어, 18일 '테라로사' 신규 오픈…연말 미식·문화 수요 공략 - 뉴스1 | 70년 상장사 막 내리는 유수홀딩스는 어떤 곳… 韓 해운업 격랑의 축 - Chosunbiz",Google News RSS headlines/snippets,unverified
 KOSPI,000070,삼양홀딩스,,,,,news_only_business_unverified,5,5,"삼양홀딩스, 배당기준일 '주총 이후'로 변경 [공시] - 파이낸셜뉴스 | 삼양홀딩스, 결산 배당기준일 이사회 결정 방식으로 변경 - 디지털투데이 | 삼양홀딩스, 주식소각에 따른 변경상장 실시 - 톱스타뉴스 | [장중수급포착] 삼양홀딩스, 외국인/기관 동시 순매수… 주가 +5.37% - 뉴스핌",Google News RSS headlines/snippets,unverified
 KOSPI,000080,하이트진로,,,,,news_only_business_unverified,8,4,"하이트진로, 장인섭 대표 체제 첫 정기인사…7명 승진 ‘안정’에 방점 - 이데일리 | 하이트진로, 비용 부담 완화에 수익성 개선 기대…목표가↑-현대차 - 인포스탁데일리 | 하이트진로, 국내 시장 침체 장기화…해외 사업 확대 기대-NH - 이데일리 | [신상잇슈] 하이트진로 '일품진로 겨울 에디션'·파리바게뜨 '베리밤' - 연합뉴스",Google News RSS headlines/snippets,unverified
-KOSPI,000100,유한양행,유한양행,전문의약품·일반의약품·건강 관련 제품을 개발·제조·판매한다.,병원·약국·도매상과 해외 제약 파트너에 의약품 및 관련 제품을 공급한다.,바이오/제약,business_reviewed_seed,7,4,"유한양행, 순혈주의 경영 깨지나…'김열홍·강대식 체제' 유력 - 연합뉴스 | 유한양행, 3분기 영업익 51% 증가…목표가 13만원 유지-교보 - 이데일리 | 유한양행 차기 경영체제 확정…외부 영입 김열홍·강대식 공동부대표로 - 이데일리 | 유한양행, 원료약 수출·렉라자 로열티 확대…내년 영업익 43% 증가 전망 [Why 바이오] - 서울경제",curated_initial_company_knowledge,medium
+KOSPI,000100,유한양행,전문의약품·일반의약품·건강 관련 제품을 개발·제조·판매한다.,병원·약국·도매상과 해외 제약 파트너에 의약품 및 관련 제품을 공급한다.,제약·바이오·신약,바이오/제약,business_reviewed_seed,7,4,"유한양행, 순혈주의 경영 깨지나…'김열홍·강대식 체제' 유력 - 연합뉴스 | 유한양행, 3분기 영업익 51% 증가…목표가 13만원 유지-교보 - 이데일리 | 유한양행 차기 경영체제 확정…외부 영입 김열홍·강대식 공동부대표로 - 이데일리 | 유한양행, 원료약 수출·렉라자 로열티 확대…내년 영업익 43% 증가 전망 [Why 바이오] - 서울경제",curated_initial_company_knowledge,medium
 KOSPI,000120,CJ대한통운,,,,,news_only_business_unverified,9,7,"[장중수급포착] CJ대한통운, 외국인 10일 연속 순매수행진... 주가 +2.03% - 뉴스핌 | CJ대한통운 ‘오네’ 챗봇 해킹 의심…개인정보 유출 우려 - 이데일리 | CJ대한통운, 자사주 114만주 현물배당안 12월 주총 표결 - 비건뉴스 | CJ대한통운, 택배 수익성 둔화에…차입금 4조 돌파 - IB토마토",Google News RSS headlines/snippets,unverified
 KOSPI,000140,하이트진로홀딩스,,,,,news_only_business_unverified,3,3,"초록우산·하이트진로홀딩스, 경기·인천 아동·청소년 4797명에 식품 키트 지원 - 기독일보 | 초록우산-하이트진로홀딩스, 취약계층 아동·청소년 식품 지원 - 바끄로뉴스 | [저PBR기업 톺아보기] 하이트진로홀딩스, 곳간 빈 ‘빚진 지주’ - 한스경제",Google News RSS headlines/snippets,unverified
 KOSPI,000150,두산,,,,전력/에너지,news_only_business_unverified,12,12,"[거버넌스 리포트] 두산 '5세 경영' 포석…키워드는 '미래 성장' - 블로터 | 두산에너빌리티, 체코 원전 기자재 공급망 구축 ‘잰걸음’ - 인사이트N파워 | [장중수급포착] 두산에너빌리티, 외국인/기관 동시 순매수… 주가 +5.75% - 뉴스핌 | ‘두산 오너 5세’ 박상수-박상우 나란히 상무 승진 - 동아일보",Google News RSS headlines/snippets,unverified
@@ -1851,7 +1851,7 @@ KOSPI,000210,DL,,,,,news_only_business_unverified,9,6,"[특징주] 자본시장�
 KOSPI,000220,유유제약,,,,로봇/자동화;바이오/제약,news_only_business_unverified,9,7,"유유제약, 2026사업연도 결산 배당기준일 내년 1분기 이사회서 확정 - 코메디닷컴 | 유유제약, 2026사업연도 배당기준일 2027년 1분기 이사회서 확정…12월 31일 보유만으론 배당 못 받아 - 파이낸스투데이 | 유유제약 오너家 건기식 사업 흔들…해외 시장 경쟁력 불확실성↑ - 팜이데일리 | 유원상 유유제약 대표, 재한 컬럼비아대 총동문회장 선임 - 뉴스1",Google News RSS headlines/snippets,unverified
 KOSPI,000230,일동홀딩스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,000240,한국앤컴퍼니,,,,2차전지/전기차,news_only_business_unverified,10,8,"한국앤컴퍼니, 박종호 대표 사임으로 김준현 대표 1인 체제 전환 - 디지털투데이 | 한국앤컴퍼니, 연구개발·생산 조직 통합…조직 개편 통해 효율성↑ - 뉴스1 | 한국앤컴퍼니, 美 '슬레이트 오토'에 12V 배터리 공급 - 뉴스1 | 한국앤컴퍼니, 美 슬레이트 오토 첫 12V 배터리 공급사 선정 - 인포스탁데일리",Google News RSS headlines/snippets,unverified
-KOSPI,000270,기아,기아,승용차·SUV·상용차와 전기차를 개발·생산한다.,글로벌 소비자와 법인 고객에게 완성차 및 관련 서비스를 판매한다.,,business_reviewed_seed,12,6,"기아 셀토스, 인도서 ‘2027 올해의 차’ 수상 - 미주한국일보 | 기아 슬로바키아 공장 생산 20주년…누적 570만대 돌파 - 연합뉴스 | 기아, 멕시코 진출 11년여 만···누적 판매 100만대 돌파 - 증권경제신문 | 다올증권 ""현대차·기아, 로보택시 상용화로 수혜 기대"" - 연합뉴스",curated_initial_company_knowledge,medium
+KOSPI,000270,기아,승용차·SUV·상용차와 전기차를 개발·생산한다.,글로벌 소비자와 법인 고객에게 완성차 및 관련 서비스를 판매한다.,자동차·전기차·모빌리티,,business_reviewed_seed,12,6,"기아 셀토스, 인도서 ‘2027 올해의 차’ 수상 - 미주한국일보 | 기아 슬로바키아 공장 생산 20주년…누적 570만대 돌파 - 연합뉴스 | 기아, 멕시코 진출 11년여 만···누적 판매 100만대 돌파 - 증권경제신문 | 다올증권 ""현대차·기아, 로보택시 상용화로 수혜 기대"" - 연합뉴스",curated_initial_company_knowledge,medium
 KOSPI,000300,DH오토넥스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,000320,노루홀딩스,,,,,news_only_business_unverified,4,4,"노루홀딩스, 2026년 결산 배당기준일 이사회서 추후 결정 - 데이터투자 | 노루홀딩스, 2026년 배당기준일 이사회서 결정…2027년 공시 예정 - 파이낸스투데이 | 특징주, 노루홀딩스-페인트 테마 상승세에 6.15% ↑ - 매일경제 마켓 | 노루홀딩스 주가 3.47% 상승…코스피·코스닥 동반 반등 - CBC뉴스",Google News RSS headlines/snippets,unverified
 KOSPI,000370,한화손해보험,,,,,news_only_business_unverified,7,5,"[들어보니]한화손보, 글로벌 보안기업 SSC와 업무협약…“데이터 기반 사이버보험 심사 고도화” - NSP통신 | [장중수급포착] 한화손해보험, 기관 12일 연속 순매수행진... 주가 +3.18% - 뉴스핌 | 한화손해보험 김종곤 상무, 소유 주식 수량 1810주 증가 - 디지털투데이 | [장중수급포착] 한화손해보험, 외국인/기관 동시 순매수… 주가 +13.09% - 뉴스핌",Google News RSS headlines/snippets,unverified
@@ -1866,7 +1866,7 @@ KOSPI,000540,흥국화재,,,,,news_only_business_unverified,9,7,"[업앤다운]�
 KOSPI,000590,CS홀딩스,,,,,news_only_business_unverified,1,1,"장원영 대표이사, CS홀딩스 주식 979주 ↑…지분율 54.21% - 데이터투자",Google News RSS headlines/snippets,unverified
 KOSPI,000640,동아제약,,,,바이오/제약,news_only_business_unverified,10,6,"동아제약, 흡수합병으로 '국내 일반의약품 1위' 굳건…""사업지주회사로써 투자 매력 증가"" - 프라임경제 | 동아제약, 에코바디스 ESG 평가서 실버 메달 획득 - 부산파이낸셜뉴스 | 동아제약, 에코바디스 ESG 평가서 실버 메달 획득…상위 15% - 뉴스1 | 동아제약, 디지털 콘텐츠 경쟁력 입증…올해 관련 시상식 4관왕 - 뉴스1",Google News RSS headlines/snippets,unverified
 KOSPI,000650,천일고속,,,,,news_only_business_unverified,2,2,"오후 이슈 [토지 자산주] : 천일고속, 동양고속, 삼표시멘트, 대성산업, 한신공영 - 파이낸셜뉴스 | 동양고속·천일고속, ‘고터 재개발’ 기대감 다시 꿈틀하나 [코주부] - 서울경제",Google News RSS headlines/snippets,unverified
-KOSPI,000660,SK하이닉스,SK하이닉스,DRAM·HBM·NAND 등 메모리 반도체를 설계·제조한다.,서버·AI 가속기·PC·모바일 기기용 메모리 반도체를 판매한다.,반도체,business_reviewed_seed,12,5,"외국인·기관 매도 1위 SK하이닉스, 이틀간 1조5507억원 - 비건뉴스 | SK하이닉스, 장중 132만9000원 찍고 126만원 마감 - 비건뉴스 | 삼성전자, HBM 점유율 35%…SK하이닉스와 격차 9%p - 뉴스통 | 로이터 “SK하이닉스, 뉴욕주 60조 낸드 공장 계획 철회” - 뉴스통",curated_initial_company_knowledge,medium
+KOSPI,000660,SK하이닉스,DRAM·HBM·NAND 등 메모리 반도체를 설계·제조한다.,서버·AI 가속기·PC·모바일 기기용 메모리 반도체를 판매한다.,AI 반도체·HBM·메모리·데이터센터,반도체,business_reviewed_seed,12,5,"외국인·기관 매도 1위 SK하이닉스, 이틀간 1조5507억원 - 비건뉴스 | SK하이닉스, 장중 132만9000원 찍고 126만원 마감 - 비건뉴스 | 삼성전자, HBM 점유율 35%…SK하이닉스와 격차 9%p - 뉴스통 | 로이터 “SK하이닉스, 뉴욕주 60조 낸드 공장 계획 철회” - 뉴스통",curated_initial_company_knowledge,medium
 KOSPI,000670,영풍,,,,,news_only_business_unverified,5,4,"고려아연 증자 변수 걷어낸 영풍, 이사 가처분에 촉각 [시그널] - 서울경제 | 공정위, 고려아연 현장조사…영풍, 황산취급 계약갱신 거절 신고(종합) - 매일경제 마켓 | 영풍, 고려아연 의결권 되찾은 대가…배당 끊기고 빚 늘었다 - IB토마토 | 공정위, 고려아연 현장조사…영풍 '황산 대행 계약' 갱신 거절 혐의 - KB Think",Google News RSS headlines/snippets,unverified
 KOSPI,000680,LS네트웍스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,000700,유수홀딩스,,,,AI/데이터센터,news_only_business_unverified,11,5,"[ET특징주] 유수홀딩스, 경영권 매각에 주가 사흘째 강세…20%↑ - 전자신문 | 공개매수가 턱밑까지 오른 유수홀딩스… ‘막차 탑승’ 주의보 [줍줍리포트] - 서울경제 | [특징주] 유수홀딩스, 스틱인베 경영권 인수에 이틀째 상한가(종합) - 연합뉴스 | [ET특징주]유수홀딩스, 스틱인베 경영권 인수에 상승세 - 전자신문",Google News RSS headlines/snippets,unverified
@@ -1880,7 +1880,7 @@ KOSPI,000890,보해양조,,,,,news_only_business_unverified,6,2,"[공시] 11월 
 KOSPI,000910,유니온,,,,AI/데이터센터,news_only_business_unverified,12,8,"솔라나 현금 인출망 40만곳 가동 주장…웨스턴유니온 사이트엔 '출시 예정' - 토큰포스트 | 헤지펀드의 매수세가 유니온 퍼시픽(UNP) 주식의 강세 전망에 변화를 가져올까? - Simply Wall St | 미국 유니온 스튜디오, 2027년 미디어·문화콘텐츠·AI 3개 중점 투자 시작 - 파이낸셜리더스 | 뉴잉글랜드 레볼루션 대 필라델피아 유니온 경기 생중계: 경기가 진행 중입니다. - Vietnam.vn",Google News RSS headlines/snippets,unverified
 KOSPI,000950,전방,,,,조선/해운,news_only_business_unverified,12,12,"‘첫 통합 우승’ 수원FC 박길영 “전방부터 압박”vs ‘4전5기 첫 우승’ 경주한수원 박남열 “도전자 입장”[현장인터뷰] - 스포츠서울 | 최현욱 왜이렇게 귀여움 전방에 고함 개지를거임 너무 귀여워서 | SpinSpin 리퀘박스 - Howl.Link | 세븐틴 호시, 전역 3개월 앞두고 의병전역…전방십자인대 완전 파열 - 스포츠조선 | 세븐틴 호시, 의병전역 ""전방십자인대 완전 파열, 재활 전념"" [공식] - iMBC 연예",Google News RSS headlines/snippets,unverified
 KOSPI,000970,한국주철관공업,,,,,news_only_business_unverified,2,2,"김길출(회장), 한국주철관공업 지분 2억5,600만원 ↓ - 데일리인베스트 | 한국주철관공업 사실상지배주주 김길출 회장, 소유 주식 수량 4만주 감소…소유 지분율 0.18%p 하락 - 디지털투데이",Google News RSS headlines/snippets,unverified
-KOSPI,000990,DB하이텍,DB하이텍,전력반도체·아날로그 반도체 등 특화 파운드리 서비스를 제공한다.,팹리스와 전자제품 업체의 반도체 설계를 웨이퍼로 위탁 생산한다.,AI/데이터센터;반도체,business_reviewed_seed,8,7,"DB하이텍, 429억 규모 자사주 소각…1473억 들여 AIDC 추진 - 뉴스1 | DB하이텍, 신사동 부지 펀드 투자액 1600억원 - 비건뉴스 | DB하이텍, 보통주 59만2000주 25일 소각 예정 - 비건뉴스 | DB하이텍, 주식소각에 따른 변경상장 실시 - 톱스타뉴스",curated_initial_company_knowledge,medium
+KOSPI,000990,DB하이텍,전력반도체·아날로그 반도체 등 특화 파운드리 서비스를 제공한다.,팹리스와 전자제품 업체의 반도체 설계를 웨이퍼로 위탁 생산한다.,반도체·파운드리·전력반도체,AI/데이터센터;반도체,business_reviewed_seed,8,7,"DB하이텍, 429억 규모 자사주 소각…1473억 들여 AIDC 추진 - 뉴스1 | DB하이텍, 신사동 부지 펀드 투자액 1600억원 - 비건뉴스 | DB하이텍, 보통주 59만2000주 25일 소각 예정 - 비건뉴스 | DB하이텍, 주식소각에 따른 변경상장 실시 - 톱스타뉴스",curated_initial_company_knowledge,medium
 KOSPI,001020,페이퍼코리아,,,,,news_only_business_unverified,1,1,"개발이익 51% 환수 미정, 군산시 페이퍼코리아 상가 부지 신설 - 한국신용신문",Google News RSS headlines/snippets,unverified
 KOSPI,001040,CJ,,,,AI/데이터센터,news_only_business_unverified,11,8,"삼성증권, CJ 목표가↓…""올리브영 기업가치 전망 하향 조정"" - 연합뉴스 | 삼성證 ""CJ, 목표가 11% 하향…올리브영 수익성 개선이 관건"" - 뉴스1 | 세계 무대 선 올영, 분기 연결기준 매출액 첫 공개 - 이데일리 | CJ, 올리브영 성장세 둔화…목표가↓-키움 - 인포스탁데일리",Google News RSS headlines/snippets,unverified
 KOSPI,001060,JW중외제약,,,,AI/데이터센터;로봇/자동화;방산/우주;바이오/제약,news_only_business_unverified,11,7,"JW중외제약, 호산구성 식도염 신약 비임상 국가지원 과제 선정 - 뉴스1 | 스페이스린텍, 230억 규모 우주의약 국책과제 선정…JW중외제약과 CRO 계약 - 팜이데일리 | JW홀딩스, 신약개발 자동화 경험 앞세워 ‘피지컬 AI’ 사업 진출 - 팜이데일리 | JW홀딩스, AI·로봇 자율실험실 국내 독점 사업권 확보 - 파이낸셜뉴스",Google News RSS headlines/snippets,unverified
@@ -1988,13 +1988,13 @@ KOSPI,003490,대한항공,,,,,identity_only_unresearched,0,0,,KRX/DART listed-eq
 KOSPI,003520,영진약품,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,003530,한화투자증권,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,003540,대신증권,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,003550,LG,LG,전자·화학·통신 등 계열사를 보유한 지주회사다.,자체 사업보다 주요 자회사 지분 보유와 배당·브랜드 관리 등을 통해 수익을 얻는다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,003550,LG,전자·화학·통신 등 계열사를 보유한 지주회사다.,자체 사업보다 주요 자회사 지분 보유와 배당·브랜드 관리 등을 통해 수익을 얻는다.,지주회사·배당·그룹,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,003570,SNT다이내믹스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,003580,HLB글로벌,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,003610,방림,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,003620,KG모빌리티,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,003650,미창석유공업,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,003670,포스코퓨처엠,포스코퓨처엠,배터리용 양극재·음극재와 내화물·생석회 등 기초소재를 생산한다.,배터리 제조사와 철강·산업 고객에 이차전지 소재와 기초소재를 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,003670,포스코퓨처엠,배터리용 양극재·음극재와 내화물·생석회 등 기초소재를 생산한다.,배터리 제조사와 철강·산업 고객에 이차전지 소재와 기초소재를 공급한다.,2차전지·양극재·음극재·철강소재,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,003680,한성기업,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,003690,코리안리,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,003720,삼영,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -2049,11 +2049,11 @@ KOSPI,005250,녹십자홀딩스,,,,,identity_only_unresearched,0,0,,KRX/DART lis
 KOSPI,005300,롯데칠성음료,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,005320,온타이드,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,005360,모나미,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,005380,현대자동차,현대자동차,승용차·SUV·상용차와 차량용 소프트웨어·모빌리티 서비스를 개발·생산한다.,국내외 소비자와 법인 고객에게 완성차 및 관련 서비스를 판매한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,005380,현대자동차,승용차·SUV·상용차와 차량용 소프트웨어·모빌리티 서비스를 개발·생산한다.,국내외 소비자와 법인 고객에게 완성차 및 관련 서비스를 판매한다.,자동차·전기차·수소차·모빌리티,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,005420,코스모화학,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,005430,한국공항,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,005440,현대지에프홀딩스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,005490,POSCO홀딩스,POSCO홀딩스,철강·이차전지 소재 등 그룹 사업을 지주회사 차원에서 관리하며 자원·리튬 사업도 추진한다.,철강 제품과 배터리 원료·소재 사업을 통해 산업 고객에 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,005490,POSCO홀딩스,철강·이차전지 소재 등 그룹 사업을 지주회사 차원에서 관리하며 자원·리튬 사업도 추진한다.,철강 제품과 배터리 원료·소재 사업을 통해 산업 고객에 공급한다.,철강·리튬·2차전지소재·자원,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,005500,삼진제약,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,005610,삼립,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,005680,삼영전자공업,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -2068,7 +2068,7 @@ KOSPI,005830,DB손해보험,,,,,identity_only_unresearched,0,0,,KRX/DART listed-
 KOSPI,005850,에스엘,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,005870,휴니드테크놀러지스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,005880,대한해운,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,005930,삼성전자,삼성전자,"메모리·시스템 반도체, 스마트폰, TV·가전, 디스플레이 패널 등을 제조한다.","반도체 칩, 스마트폰·태블릿, TV·가전, 디스플레이 부품을 글로벌 고객과 소비자에게 판매한다.",,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,005930,삼성전자,"메모리·시스템 반도체, 스마트폰, TV·가전, 디스플레이 패널 등을 제조한다.","반도체 칩, 스마트폰·태블릿, TV·가전, 디스플레이 부품을 글로벌 고객과 소비자에게 판매한다.",반도체·AI 인프라·스마트폰·전자제품·디스플레이,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,005940,NH투자증권,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,005950,이수화학,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,005960,동부건설,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -2084,7 +2084,7 @@ KOSPI,006280,녹십자,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equit
 KOSPI,006340,대원전선,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,006360,GS건설,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,006370,대구백화점,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,006400,삼성SDI,삼성SDI,"전기차·ESS용 배터리와 전자기기용 소형전지, 전자재료를 제조한다.",완성차·에너지 기업과 전자업체에 배터리 및 소재를 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,006400,삼성SDI,"전기차·ESS용 배터리와 전자기기용 소형전지, 전자재료를 제조한다.",완성차·에너지 기업과 전자업체에 배터리 및 소재를 공급한다.,2차전지·전기차·ESS·전자재료,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,006490,프리티,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,006570,대림통상,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,006650,대한유화,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -2130,7 +2130,7 @@ KOSPI,008930,한미사이언스,,,,,identity_only_unresearched,0,0,,KRX/DART lis
 KOSPI,008970,KBI동양철관,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,009070,케이씨티시,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,009140,케이아이이,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,009150,삼성전기,삼성전기,MLCC·카메라 모듈·반도체 패키지 기판 등 전자부품을 제조한다.,스마트폰·자동차·IT·반도체 업체에 전자부품을 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,009150,삼성전기,MLCC·카메라 모듈·반도체 패키지 기판 등 전자부품을 제조한다.,스마트폰·자동차·IT·반도체 업체에 전자부품을 공급한다.,전자부품·MLCC·카메라모듈·패키지기판,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,009160,SIMPAC,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,009180,한솔로지스틱스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,009190,대양금속,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -2157,9 +2157,9 @@ KOSPI,009970,영원무역홀딩스,,,,,identity_only_unresearched,0,0,,KRX/DART 
 KOSPI,010040,한국내화,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,010060,OCI홀딩스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,010100,한국무브넥스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,010120,엘에스일렉트릭,LS ELECTRIC,전력기기·배전반·자동화 시스템과 전력·산업 인프라 솔루션을 제조한다.,전력회사·공장·빌딩·데이터센터 등에 차단기·변압기·자동화 솔루션을 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
-KOSPI,010130,고려아연,고려아연,아연·연·금·은 등 비철금속 제련과 자원순환·배터리 소재 사업을 영위한다.,산업 고객에 비철금속·귀금속 및 관련 소재를 판매한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
-KOSPI,010140,삼성중공업,삼성중공업,LNG 운반선·컨테이너선·유조선 등 선박과 해양플랜트를 설계·건조한다.,글로벌 선주와 에너지 기업에 선박·해양플랜트 및 관련 서비스를 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,010120,엘에스일렉트릭,전력기기·배전반·자동화 시스템과 전력·산업 인프라 솔루션을 제조한다.,전력회사·공장·빌딩·데이터센터 등에 차단기·변압기·자동화 솔루션을 공급한다.,전력망·전력기기·데이터센터·자동화,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,010130,고려아연,아연·연·금·은 등 비철금속 제련과 자원순환·배터리 소재 사업을 영위한다.,산업 고객에 비철금속·귀금속 및 관련 소재를 판매한다.,비철금속·제련·배터리소재·자원순환,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,010140,삼성중공업,LNG 운반선·컨테이너선·유조선 등 선박과 해양플랜트를 설계·건조한다.,글로벌 선주와 에너지 기업에 선박·해양플랜트 및 관련 서비스를 공급한다.,조선·LNG·해양플랜트,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,010400,우진아이엔에스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,010580,에스엠벡셀,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,010640,진양폴리우레탄,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -2171,7 +2171,7 @@ KOSPI,010820,퍼스텍,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equit
 KOSPI,010950,S-Oil,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,010960,삼호개발,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,011000,진원생명과학,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,011070,LG이노텍,LG이노텍,카메라 모듈·기판소재·전장부품 등 전자·자동차 부품을 제조한다.,스마트폰·전자기기·자동차 업체에 카메라·기판·전장 부품을 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,011070,LG이노텍,카메라 모듈·기판소재·전장부품 등 전자·자동차 부품을 제조한다.,스마트폰·전자기기·자동차 업체에 카메라·기판·전장 부품을 공급한다.,전자부품·카메라모듈·기판·전장,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,011090,에넥스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,011150,CJ씨푸드,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,011170,롯데케미칼,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -2198,8 +2198,8 @@ KOSPI,012170,아센디오,,,,,identity_only_unresearched,0,0,,KRX/DART listed-eq
 KOSPI,012200,계양전기,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,012280,영화금속,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,012320,경동인베스트,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,012330,현대모비스,현대모비스,자동차 모듈·전장부품·제동·조향·안전 시스템과 A/S 부품을 제조·공급한다.,완성차 업체와 정비시장에 자동차 부품·모듈·서비스 부품을 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
-KOSPI,012450,한화에어로스페이스,한화에어로스페이스,"항공기 엔진·부품, 지상방산 체계, 우주 발사체·위성 관련 사업을 수행한다.",국내외 정부·군·항공우주 기업에 엔진·방산 장비와 시스템을 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,012330,현대모비스,자동차 모듈·전장부품·제동·조향·안전 시스템과 A/S 부품을 제조·공급한다.,완성차 업체와 정비시장에 자동차 부품·모듈·서비스 부품을 공급한다.,자동차부품·전장·자율주행·전기차,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,012450,한화에어로스페이스,"항공기 엔진·부품, 지상방산 체계, 우주 발사체·위성 관련 사업을 수행한다.",국내외 정부·군·항공우주 기업에 엔진·방산 장비와 시스템을 공급한다.,방산·항공우주·우주·엔진,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,012610,경인양행,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,012630,HDC,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,012690,모나리자,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -2259,7 +2259,7 @@ KOSPI,017900,광전자,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equit
 KOSPI,017940,E1,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,017960,한국카본,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,018250,애경산업,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,018260,삼성에스디에스,삼성에스디에스,기업용 IT 서비스·클라우드·물류 플랫폼과 디지털 전환 서비스를 제공한다.,"기업 고객에 IT 시스템 구축·운영, 클라우드 및 물류 서비스를 판매한다.",,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,018260,삼성에스디에스,기업용 IT 서비스·클라우드·물류 플랫폼과 디지털 전환 서비스를 제공한다.,"기업 고객에 IT 시스템 구축·운영, 클라우드 및 물류 서비스를 판매한다.",클라우드·AI·IT서비스·물류,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,018470,조일알미늄,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,018500,동원모빌리티,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,018670,SK가스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -2310,7 +2310,7 @@ KOSPI,027740,마니커,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equit
 KOSPI,027970,한국제지,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,028050,삼성E&A,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,028100,동아지질,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,028260,삼성물산,삼성물산,건설·상사·패션·리조트 사업을 영위하고 그룹 지배구조의 핵심 역할도 수행한다.,"건설 프로젝트, 산업재·원자재 트레이딩, 의류·리조트 서비스를 고객에 제공한다.",,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,028260,삼성물산,건설·상사·패션·리조트 사업을 영위하고 그룹 지배구조의 핵심 역할도 수행한다.,"건설 프로젝트, 산업재·원자재 트레이딩, 의류·리조트 서비스를 고객에 제공한다.",건설·상사·패션·리조트·태양광,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,028670,팬오션,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,029460,케이씨,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,029530,신도리코,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -2334,7 +2334,7 @@ KOSPI,033270,유나이티드,,,,,identity_only_unresearched,0,0,,KRX/DART listed
 KOSPI,033530,SJG세종,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,033780,케이티앤지,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,033920,무학,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,034020,두산에너빌리티,두산에너빌리티,"발전용 대형 가스터빈·증기터빈, 원자력 주기기, 발전 플랜트와 주조·단조품을 제작한다.",발전사업자와 EPC 기업에 발전 설비·원전 기자재·서비스를 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,034020,두산에너빌리티,"발전용 대형 가스터빈·증기터빈, 원자력 주기기, 발전 플랜트와 주조·단조품을 제작한다.",발전사업자와 EPC 기업에 발전 설비·원전 기자재·서비스를 공급한다.,원전·SMR·전력설비·가스터빈,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,034120,SBS,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,034220,LG디스플레이,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,034230,파라다이스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -2345,9 +2345,9 @@ KOSPI,034830,한국토지신탁,,,,,identity_only_unresearched,0,0,,KRX/DART lis
 KOSPI,035000,HS애드,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,035150,백산,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,035250,강원랜드,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,035420,NAVER,NAVER,검색·광고·커머스·콘텐츠·클라우드·AI 플랫폼과 서비스를 운영한다.,광고주·판매자·콘텐츠 이용자·기업 고객에 플랫폼 및 클라우드 서비스를 제공한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,035420,NAVER,검색·광고·커머스·콘텐츠·클라우드·AI 플랫폼과 서비스를 운영한다.,광고주·판매자·콘텐츠 이용자·기업 고객에 플랫폼 및 클라우드 서비스를 제공한다.,인터넷플랫폼·AI·클라우드·커머스·콘텐츠,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,035510,신세계I&C,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,035720,카카오,카카오,메신저·콘텐츠·모빌리티·결제 등 디지털 플랫폼과 관련 서비스를 운영한다.,이용자와 광고주·판매자·기업 고객에 플랫폼·광고·결제·모빌리티 서비스를 제공한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,035720,카카오,메신저·콘텐츠·모빌리티·결제 등 디지털 플랫폼과 관련 서비스를 운영한다.,이용자와 광고주·판매자·기업 고객에 플랫폼·광고·결제·모빌리티 서비스를 제공한다.,인터넷플랫폼·AI·콘텐츠·핀테크·모빌리티,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,036420,콘텐트리중앙,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,036460,한국가스공사,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,036530,SNT홀딩스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -2361,24 +2361,24 @@ KOSPI,039490,키움증권,,,,,identity_only_unresearched,0,0,,KRX/DART listed-eq
 KOSPI,039570,HDC랩스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,041650,상신브레이크,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,042660,한화오션,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,042700,한미반도체,한미반도체,"반도체 후공정용 장비, 특히 고대역폭메모리 적층 관련 장비를 제조한다.",반도체 제조사와 패키징 업체에 본딩·검사 등 공정 장비를 판매한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,042700,한미반도체,"반도체 후공정용 장비, 특히 고대역폭메모리 적층 관련 장비를 제조한다.",반도체 제조사와 패키징 업체에 본딩·검사 등 공정 장비를 판매한다.,반도체장비·HBM·후공정·AI반도체,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,044380,주연테크,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,044450,KSS해운,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,044820,코스맥스비티아이,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,047040,대우건설,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,047050,포스코인터내셔널,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,047400,유니온머티리얼,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,047810,한국항공우주,한국항공우주,군용기·민항기 기체구조물·헬기와 항공우주 체계를 개발·생산한다.,정부·군·항공기 제조사에 항공기와 부품·정비 서비스를 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,047810,한국항공우주,군용기·민항기 기체구조물·헬기와 항공우주 체계를 개발·생산한다.,정부·군·항공기 제조사에 항공기와 부품·정비 서비스를 공급한다.,항공우주·방산·항공기,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,049800,우진플라임,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,051600,한전KPS,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,051630,진양화학,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,051900,LG생활건강,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,051910,LG화학,LG화학,"석유화학 기초소재, 첨단소재, 생명과학 제품을 생산하며 배터리 소재 사업도 영위한다.",화학소재·양극재 등 산업용 소재와 의약품을 기업 고객에 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,051910,LG화학,"석유화학 기초소재, 첨단소재, 생명과학 제품을 생산하며 배터리 소재 사업도 영위한다.",화학소재·양극재 등 산업용 소재와 의약품을 기업 고객에 공급한다.,석유화학·배터리소재·양극재·바이오,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,052690,한전기술,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,053210,케이티스카이라이프,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,053690,한미글로벌,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,055490,테이팩스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,055550,신한지주,신한지주,은행·카드·증권·보험·자산운용 등 금융 계열사를 보유한 금융지주회사다.,개인·기업 고객에게 예금·대출·결제·투자·보험 등 금융서비스를 제공한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,055550,신한지주,은행·카드·증권·보험·자산운용 등 금융 계열사를 보유한 금융지주회사다.,개인·기업 고객에게 예금·대출·결제·투자·보험 등 금융서비스를 제공한다.,은행·금융지주·배당,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,058430,포스코스틸리온,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,058650,세아홀딩스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,058730,다스코,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -2387,13 +2387,13 @@ KOSPI,058860,KTis,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity cro
 KOSPI,060980,HL홀딩스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,062040,산일전기,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,063160,종근당바이오,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,064350,현대로템,현대로템,"전차·장갑차 등 방산 제품과 철도차량·철도 시스템, 플랜트 설비를 제작한다.",정부·군·철도 운영기관에 방산 장비와 철도차량·시스템을 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,064350,현대로템,"전차·장갑차 등 방산 제품과 철도차량·철도 시스템, 플랜트 설비를 제작한다.",정부·군·철도 운영기관에 방산 장비와 철도차량·시스템을 공급한다.,방산·철도·전차·수소,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,064400,LG씨엔에스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,064960,SNT모티브,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,066570,LG전자,LG전자,"TV·생활가전, 전장부품, 냉난방공조 및 관련 전자제품을 개발·제조한다.",소비자와 자동차·산업 고객에 가전·TV·전장부품·공조 솔루션을 판매한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
-KOSPI,066970,엘앤에프,엘앤에프,리튬이온 배터리용 양극활물질을 개발·제조한다.,배터리 셀 제조사 등에 양극재를 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,066570,LG전자,"TV·생활가전, 전장부품, 냉난방공조 및 관련 전자제품을 개발·제조한다.",소비자와 자동차·산업 고객에 가전·TV·전장부품·공조 솔루션을 판매한다.,가전·전장·로봇·냉난방공조,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,066970,엘앤에프,리튬이온 배터리용 양극활물질을 개발·제조한다.,배터리 셀 제조사 등에 양극재를 공급한다.,2차전지·양극재·전기차,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,067830,세이브존I&C,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,068270,셀트리온,셀트리온,항체 바이오의약품과 바이오시밀러를 개발·생산한다.,글로벌 제약 유통망과 의료시장에 바이오의약품을 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,068270,셀트리온,항체 바이오의약품과 바이오시밀러를 개발·생산한다.,글로벌 제약 유통망과 의료시장에 바이오의약품을 공급한다.,바이오시밀러·항체의약품·바이오,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,068290,삼성출판사,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,069260,티케이지휴켐스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,069460,대호에이엘,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -2421,7 +2421,7 @@ KOSPI,078520,에이블씨엔씨,,,,,identity_only_unresearched,0,0,,KRX/DART lis
 KOSPI,078930,GS,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,079160,CJ CGV,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,079430,현대리바트,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,079550,LIG디펜스앤에어로스페이스,LIG넥스원,유도무기·감시정찰·지휘통제·항공전자 등 방위산업 시스템을 개발·생산한다.,국내외 정부·군에 정밀 유도무기와 방산 전자 시스템을 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,079550,LIG디펜스앤에어로스페이스,유도무기·감시정찰·지휘통제·항공전자 등 방위산업 시스템을 개발·생산한다.,국내외 정부·군에 정밀 유도무기와 방산 전자 시스템을 공급한다.,방산·미사일·레이더·항공전자,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,079900,전진건설로봇,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,079980,휴비스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,081000,일진다이아,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -2479,11 +2479,11 @@ KOSPI,102460,이연제약,,,,,identity_only_unresearched,0,0,,KRX/DART listed-eq
 KOSPI,103140,풍산,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,103590,일진전기,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,104700,한국철강,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,105560,KB금융,KB금융,은행·카드·증권·보험·자산운용 등 금융 계열사를 보유한 금융지주회사다.,개인·기업 고객에게 예금·대출·결제·투자·보험 등 금융서비스를 제공한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,105560,KB금융,은행·카드·증권·보험·자산운용 등 금융 계열사를 보유한 금융지주회사다.,개인·기업 고객에게 예금·대출·결제·투자·보험 등 금융서비스를 제공한다.,은행·금융지주·배당,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,105630,한세실업,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,105840,우진,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,107590,미원홀딩스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,108320,LX세미콘,LX세미콘,디스플레이 구동칩(DDI)과 전력관리 반도체 등 시스템 반도체를 설계한다.,TV·모바일·디스플레이 패널 업체에 반도체 칩을 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,108320,LX세미콘,디스플레이 구동칩(DDI)과 전력관리 반도체 등 시스템 반도체를 설계한다.,TV·모바일·디스플레이 패널 업체에 반도체 칩을 공급한다.,팹리스·디스플레이·시스템반도체,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,108670,LX하우시스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,109070,주성코퍼레이션,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,111110,호전실업,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -2541,7 +2541,7 @@ KOSPI,194370,제이에스코퍼레이션,,,,,identity_only_unresearched,0,0,,KRX
 KOSPI,195870,해성디에스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,200880,서연이화,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,204320,HL만도,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,207940,삼성바이오로직스,삼성바이오로직스,바이오의약품 위탁개발·생산(CDMO) 서비스를 제공한다.,글로벌 제약·바이오 기업의 의약품 개발·생산을 수탁한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,207940,삼성바이오로직스,바이오의약품 위탁개발·생산(CDMO) 서비스를 제공한다.,글로벌 제약·바이오 기업의 의약품 개발·생산을 수탁한다.,바이오CDMO·바이오의약품·위탁생산,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,210540,디와이파워,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,210980,SK디앤디,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,213500,한솔제지,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -2564,7 +2564,7 @@ KOSPI,251270,넷마블,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equit
 KOSPI,259960,크래프톤,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,264900,크라운제과,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,267250,HD현대,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,267260,HD현대일렉트릭,HD현대일렉트릭,초고압 변압기·차단기 등 전력기기와 회전기를 제조한다.,전력회사·산업시설·데이터센터 등에 송배전 장비를 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,267260,HD현대일렉트릭,초고압 변압기·차단기 등 전력기기와 회전기를 제조한다.,전력회사·산업시설·데이터센터 등에 송배전 장비를 공급한다.,전력망·변압기·전력인프라·데이터센터,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,267270,HD건설기계,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,267290,경동도시가스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,267850,아시아나IDT,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -2572,7 +2572,7 @@ KOSPI,268280,미원에스씨,,,,,identity_only_unresearched,0,0,,KRX/DART listed
 KOSPI,271560,오리온,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,271940,일진하이솔루스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,271980,제일약품,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,272210,한화시스템,한화시스템,"방산 전자·레이더·전투체계와 ICT 서비스, 우주·항공 관련 사업을 수행한다.",군·정부·기업 고객에 방산 전자 시스템과 ICT 솔루션을 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,272210,한화시스템,"방산 전자·레이더·전투체계와 ICT 서비스, 우주·항공 관련 사업을 수행한다.",군·정부·기업 고객에 방산 전자 시스템과 ICT 솔루션을 공급한다.,방산전자·레이더·우주·ICT,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,272450,진에어,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,272550,삼양패키징,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,278470,에이피알,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -2588,7 +2588,7 @@ KOSPI,293940,신한알파리츠,,,,,identity_only_unresearched,0,0,,KRX/DART lis
 KOSPI,294870,IPARK현대산업개발,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,298000,효성화학,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,298020,효성티앤씨,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,298040,효성중공업,효성중공업,"변압기·차단기 등 전력기기와 전동기, 건설 사업을 영위한다.",전력회사와 산업 고객에 전력설비·전동기·건설 서비스를 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,298040,효성중공업,"변압기·차단기 등 전력기기와 전동기, 건설 사업을 영위한다.",전력회사와 산업 고객에 전력설비·전동기·건설 서비스를 공급한다.,전력망·변압기·전력기기·건설,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,298050,HS효성첨단소재,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,298690,에어부산,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,300720,한일시멘트,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -2602,7 +2602,7 @@ KOSPI,317450,명인제약,,,,,identity_only_unresearched,0,0,,KRX/DART listed-eq
 KOSPI,322000,HD현대에너지솔루션,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,323410,카카오뱅크,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,326030,에스케이바이오팜,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,329180,HD현대중공업,HD현대중공업,상선·특수선·해양플랜트와 선박용 엔진·기계를 설계·건조한다.,선주·해운사·정부 및 해양산업 고객에 선박과 엔진·해양 설비를 판매한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,329180,HD현대중공업,상선·특수선·해양플랜트와 선박용 엔진·기계를 설계·건조한다.,선주·해운사·정부 및 해양산업 고객에 선박과 엔진·해양 설비를 판매한다.,조선·방산·선박엔진·해양플랜트,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,330590,롯데리츠,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,334890,이지스밸류플러스리츠,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,336260,두산퓨얼셀,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
@@ -2621,7 +2621,7 @@ KOSPI,361610,SK아이이테크놀로지,,,,,identity_only_unresearched,0,0,,KRX/
 KOSPI,363280,티와이홀딩스,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,365550,ESR켄달스퀘어리츠,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,372910,한컴라이프케어,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
-KOSPI,373220,LG에너지솔루션,LG에너지솔루션,전기차·에너지저장장치용 리튬이온 배터리 셀과 모듈·팩을 제조한다.,완성차 업체와 ESS 사업자에 배터리 및 관련 솔루션을 공급한다.,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
+KOSPI,373220,LG에너지솔루션,전기차·에너지저장장치용 리튬이온 배터리 셀과 모듈·팩을 제조한다.,완성차 업체와 ESS 사업자에 배터리 및 관련 솔루션을 공급한다.,2차전지·전기차·ESS·배터리,,business_reviewed_seed,0,0,,curated_initial_company_knowledge,medium
 KOSPI,375500,DL이앤씨,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,377190,디앤디플랫폼리츠,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified
 KOSPI,377300,카카오페이,,,,,identity_only_unresearched,0,0,,KRX/DART listed-equity crosswalk,unverified

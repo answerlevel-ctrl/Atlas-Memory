@@ -25,9 +25,11 @@ def get_bytes(url: str, timeout: int = 45) -> bytes:
     with urlopen(req, timeout=timeout) as response:
         return response.read()
 
-def api_json(endpoint: str, params: dict, api_key: str) -> dict:
+def api_json(endpoint: str, params: dict, api_key: str, allow_empty: bool = False) -> dict:
     query = urlencode({"crtfc_key": api_key, **params})
     payload = json.loads(get_bytes(f"{BASE}/{endpoint}?{query}").decode("utf-8"))
+    if payload.get("status") == "013" and allow_empty:
+        return payload
     if payload.get("status") != "000":
         raise RuntimeError(f"OpenDART {endpoint}: {payload.get('status')} {payload.get('message')}")
     return payload
@@ -55,10 +57,11 @@ def extract_business_section(text: str) -> str:
     patterns=[r"사업의\s*내용", r"II\.\s*사업의\s*내용", r"Ⅱ\.\s*사업의\s*내용"]
     starts=[]
     for pat in patterns:
-        m=re.search(pat,text)
-        if m: starts.append(m.start())
+        starts.extend(m.start() for m in re.finditer(pat,text))
     if not starts: return ""
-    start=min(starts)
+    # The first occurrence is often the table of contents; prefer the final
+    # full section heading in the filing text.
+    start=max(starts)
     tail=text[start:]
     # Cap raw excerpt; do not synthesize a paraphrase or silently merge unrelated sections.
     return tail[:18000].strip()
@@ -98,7 +101,7 @@ def build(api_key: str, limit: int, market: str, out: Path, pause: float) -> dic
             disclosures=api_json("list.json",{"corp_code":c["corp_code"],"bgn_de":begin,
                 "end_de":end,"pblntf_ty":"A","pblntf_detail_ty":"A001",
                 "last_reprt_at":"Y","sort":"date","sort_mth":"desc",
-                "page_no":"1","page_count":"5"},api_key).get("list",[])
+                "page_no":"1","page_count":"5"},api_key,allow_empty=True).get("list",[])
             reports=[d for d in disclosures if d.get("rcept_no")]
             if not reports:
                 counts["no_business_report"]+=1

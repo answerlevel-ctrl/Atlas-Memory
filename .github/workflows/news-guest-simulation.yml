@@ -6,6 +6,7 @@ on:
       - "scripts/company_profiles/**"
       - "data/company_profiles/**"
       - "tests/test_news_simulation.py"
+      - "tests/test_open_world.py"
       - "tests/test_company_profiles.py"
       - "data/news_events/**"
       - ".github/workflows/news-guest-simulation.yml"

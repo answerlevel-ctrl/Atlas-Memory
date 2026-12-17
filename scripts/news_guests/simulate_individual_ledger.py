@@ -85,9 +85,9 @@ def build_ledger(guests,event,seed=20261217):
 
 def write_ledger(rows,summary,outdir,stem):
     outdir.mkdir(parents=True,exist_ok=True); cp=outdir/f"{stem}_individual_10000.csv"; jp=outdir/f"{stem}_individual_summary.json"
-    with cp.open("x",newline="",encoding="utf-8-sig") as f:
+    with cp.open("w",newline="",encoding="utf-8-sig") as f:
         w=csv.DictWriter(f,fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
-    with jp.open("x",encoding="utf-8") as f: f.write(json.dumps(summary,ensure_ascii=False,indent=2)+"\n")
+    with jp.open("w",encoding="utf-8") as f: f.write(json.dumps(summary,ensure_ascii=False,indent=2)+"\n")
     mp=outdir/f"{stem}_individual_report.md"
     lines=[f"# Individual News Guest Ledger — {stem}","",
       f"- Model: {summary['model']}","- Seed: "+str(summary["seed"]),
@@ -107,7 +107,7 @@ def write_ledger(rows,summary,outdir,stem):
     lines += ["","## Budget assumption","",summary["assumption"],"",
       "Amounts are hypothetical scenario allocations, not observed cash, actual orders, executions, or recommendations. Sell intentions are not priced because verified holdings are absent.","",
       "## Limitations",""]+[f"- {x}" for x in summary["limitations"]]
-    with mp.open("x",encoding="utf-8") as f: f.write("\n".join(lines)+"\n")
+    with mp.open("w",encoding="utf-8") as f: f.write("\n".join(lines)+"\n")
     with cp.open(encoding="utf-8-sig",newline="") as f: reread=list(csv.DictReader(f))
     ids=[r["guest_id"] for r in reread]
     if len(reread)!=10000 or len(set(ids))!=10000 or sum(int(r["hypothetical_amount_krw_equivalent"]) for r in reread)!=summary["hypothetical_buy_amount_krw"]:

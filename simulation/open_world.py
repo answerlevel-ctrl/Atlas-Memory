@@ -98,15 +98,29 @@ def place_for(db,district,kind,seed):
         rows=db.execute("SELECT place_id FROM places WHERE kind=? ORDER BY place_id",(kind,)).fetchall()
     return rows[seed.randrange(len(rows))][0]
 
-def make_appearance(r):
-    # A fictional visual identity, not a claim about a real person's appearance.
+def make_appearance(r, age=None):
+    # Persistent fictional visual identity. Generated once at world initialization,
+    # then stored in agent state so appearance does not reroll on each simulation tick.
+    age = max(18, min(85, int(age or 30)))
     return {
-      "hair":r.choice(["짧은 검은 머리","어깨 길이의 검은 머리","갈색 웨이브","단정한 단발","자연스러운 곱슬"]),
-      "style":r.choice(["미니멀 캐주얼","단정한 셔츠","스트리트 캐주얼","편안한 니트","실용적인 옷차림"]),
-      "impression":r.choice(["차분한 인상","밝은 인상","지적인 분위기","부드러운 분위기","개성 있는 분위기"]),
-      "grooming":r.randint(55,95),
-      "aesthetic_index":r.randint(35,90),
-      "provenance":"synthetic_generated"
+      "presentation": r.choice(["여성적 표현","중성적 표현","남성적 표현"]),
+      "face_shape": r.choice(["타원형","둥근형","계란형","각진형","긴 얼굴형","하트형"]),
+      "eyes": r.choice(["가늘고 긴 눈매","둥근 눈매","쌍꺼풀이 얕은 눈","선명한 쌍꺼풀","살짝 처진 눈꼬리","올라간 눈꼬리"]),
+      "eyebrows": r.choice(["자연스러운 일자 눈썹","완만한 아치형 눈썹","짙고 뚜렷한 눈썹","가늘고 정돈된 눈썹"]),
+      "nose": r.choice(["곧은 콧대","부드러운 콧대","작고 둥근 코끝","또렷한 코끝","낮고 자연스러운 콧대"]),
+      "lips": r.choice(["얇은 입술","도톰한 입술","선이 또렷한 입술","자연스러운 입매"]),
+      "skin_tone": r.choice(["밝은 피부톤","중간 피부톤","따뜻한 피부톤","올리브빛 피부톤"]),
+      "hair": r.choice(["짧은 검은 머리","어깨 길이의 검은 머리","갈색 웨이브","단정한 단발","자연스러운 곱슬","긴 생머리","짧은 레이어드 컷"]),
+      "hair_color": r.choice(["자연 흑발","짙은 갈색","부드러운 흑갈색"]),
+      "body_build": r.choice(["마른 체형","보통 체형","탄탄한 체형","둥근 체형","큰 체격"]),
+      "height_band": r.choice(["작은 키","평균 키","큰 키"]),
+      "style": r.choice(["미니멀 캐주얼","단정한 셔츠","스트리트 캐주얼","편안한 니트","실용적인 옷차림","차분한 오피스룩"]),
+      "impression": r.choice(["차분한 인상","밝은 인상","지적인 분위기","부드러운 분위기","개성 있는 분위기","도회적인 인상"]),
+      "distinctive_feature": r.choice(["왼쪽 볼의 작은 점","웃을 때 생기는 보조개","살짝 비대칭인 눈썹","웃을 때 접히는 눈가","목소리와 어울리는 단정한 표정","눈에 띄지 않는 특징"]),
+      "grooming": r.randint(55,95),
+      "aesthetic_index": r.randint(35,90),
+      "age_at_creation": age,
+      "provenance": "synthetic_generated"
     }
 
 def initialize(db,guests,seed=20261218):
@@ -136,7 +150,7 @@ def initialize(db,guests,seed=20261218):
               "mood":r.randint(40,75),"stress":int(p.get("debt_stress",25)),
               "energy":r.randint(55,95),"hunger":r.randint(5,35),
               "social_need":r.randint(25,70),"goal":r.choice(["저축하기","건강관리","관계유지","경력개발","여가즐기기"]),
-              "appearance":make_appearance(r),"relationships":[],
+              "appearance":make_appearance(r,p.get("age")),"relationships":[],
               "schedule":{"work_start":9,"work_end":18,"sleep_start":23},
               "inventory":["휴대전화","지갑"],"last_action":"집에서 하루 시작",
               "last_meal":None,"simulated":True

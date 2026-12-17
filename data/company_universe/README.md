@@ -1,6 +1,6 @@
 # Korean listed company profile seed
 
-This is the first curated company-profile batch for the Atlas news-consumer simulation: 114 unique records (83 KOSPI, 31 KOSDAQ). It is intentionally a profile seed, not a claim of a complete KOSPI/KOSDAQ universe.
+This is the growing curated company-profile seed for the Atlas news-consumer simulation: 210 records (140 KOSPI, 70 KOSDAQ). It is intentionally a profile seed, not a claim of a complete KOSPI/KOSDAQ universe.
 
 Fields: ticker, Korean name, market, industry, products/revenue activities, thematic tags, listing-status verification flag, profile status, source basis, source URL and as-of date.
 
@@ -17,3 +17,9 @@ A preliminary comparison was made against the KRX KIND current listed-corporatio
 Audit details and official source URLs: `krx_listing_audit_2026-12-18.json`.
 
 Important: Asiana Airlines (020560) is not in the current 114-record profile file. Korean Air's merger notice states the merger effective date was 2026-12-16, but the KRX directory snapshot checked on 2026-12-18 still displayed Asiana Airlines. Its exact exchange delisting date should be checked in the KRX delisted-securities dataset before classifying it as delisted.
+
+## Expansion batch — 2026-12-18
+
+Added 96 curated company candidates in sectors including finance, power utilities, defense, robotics, biotech, semiconductor materials/equipment, shipbuilding supply chain, construction, food, travel, gaming, pharma, chemicals, auto parts and battery materials. New records are explicitly marked `candidate_current_listing_verify_exact_ticker`: company profile research and candidate ticker assignment are not a substitute for an exact join against the KRX active-security master. Do not enable these records for trading until that join and the delisted-security exclusion are complete.
+
+Current curated file size: 210 unique ticker strings. The file contains company-level common-share candidates only; it is not the complete exchange instrument universe and excludes ETFs/ETNs/preferred-share classes as a systematic universe.

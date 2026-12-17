@@ -1,0 +1,61 @@
+{
+  "audit_date": "2026-12-18",
+  "universe_path": "data/company_universe/krx_company_profiles_seed.jsonl",
+  "input_records": 114,
+  "unique_tickers": 114,
+  "ticker_format_errors": 0,
+  "duplicate_tickers": 0,
+  "confirmed_delisted_in_input": [],
+  "confirmed_nonexistent_tickers": [],
+  "removed_records": [],
+  "status": "preliminary_name_level_crosscheck_not_full_ticker_level_reconciliation",
+  "official_sources": [
+    {
+      "name": "KRX KIND current listed corporation directory",
+      "url": "https://kind.krx.co.kr/corpgeneral/corpList.do?currentPageSize=3000&fiscalYearEnd=all&location=all&method=searchCorpList&orderMode=3&orderStat=D&pageIndex=1&searchType=13"
+    },
+    {
+      "name": "KRX delisted securities status",
+      "url": "https://data.krx.co.kr/contents/MDC/STAT/issue/MDCSTAT238.jsp"
+    },
+    {
+      "name": "KIND delisting status",
+      "url": "https://kind.krx.co.kr/investwarn/delcompany.do?method=searchDelCompanyMain"
+    }
+  ],
+  "verified_name_matches": [
+    "삼성전자",
+    "SK하이닉스",
+    "현대자동차",
+    "기아",
+    "POSCO홀딩스",
+    "LG화학",
+    "LG에너지솔루션",
+    "삼성SDI",
+    "LG생활건강",
+    "아모레퍼시픽",
+    "NAVER",
+    "카카오",
+    "KB금융",
+    "신한지주",
+    "하나금융지주",
+    "우리금융지주",
+    "디앤디파마텍",
+    "오비고",
+    "현대지에프홀딩스",
+    "알테오젠"
+  ],
+  "exclusions_or_notes": [
+    {
+      "ticker": "020560",
+      "name": "아시아나항공",
+      "status": "not_in_current_114_record_file",
+      "note": "Absorption merger with Korean Air took effect 2026-12-16; KRX directory still displayed the corporation in the current directory snapshot checked on 2026-12-18. Do not label delisted until KRX delisting date is confirmed."
+    }
+  ],
+  "caveats": [
+    "A six-digit ticker format check is not proof that a security is currently listed.",
+    "KRX KIND current company directory and KRX delisted securities status are authoritative cross-check endpoints, but the available page extraction did not expose a machine-readable ticker-code join for all 114 records.",
+    "Therefore no records were deleted solely on an unverified suspicion. Full cleanup requires exporting the KRX active-list and delisted-list datasets and exact-joining ticker codes, not company-name search alone."
+  ]
+}

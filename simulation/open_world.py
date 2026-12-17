@@ -187,7 +187,8 @@ def choose_action(p,s,hour,r):
     if 9<=hour<16 and occ=="학생": return "study"
     if s["hunger"]>65: return "eat"
     if s["social_need"]>78 and r.random()<0.6: return "socialize"
-    if hour in (7,8): return "commute"\n    if hour in (18,19): return "go_home"
+    if hour in (7,8): return "commute"
+    if hour in (18,19): return "go_home"
     return r.choice(["shop","leisure","go_home","work" if occ not in ("은퇴","구직·휴직") else "leisure"])
 
 def step_agent(db,row,tick):

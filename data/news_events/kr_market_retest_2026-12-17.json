@@ -1,0 +1,90 @@
+{
+  "news_id": "KR-MARKET-RETEST-20261217",
+  "published_at": "2026-12-17",
+  "headline": "AI·반도체 투자 낙관론과 고금리·소비 둔화·유가 리스크가 공존",
+  "sources": [
+    {
+      "publisher": "Yonhap",
+      "published_at": "2026-12-17 16:31 KST",
+      "type": "reported_market_data",
+      "url": "https://en.yna.co.kr/view/AEN20261217006752320?section=economy-finance%2Feconomy",
+      "fact": "KOSPI 5,153.66(+2.26%); 외국인·개인 합산 859bn KRW 순매도, 기관 837.4bn KRW 순매수. KOSDAQ 743.46(+1.49%) reported in same session close coverage."
+    },
+    {
+      "publisher": "Yonhap",
+      "published_at": "2026-12-17 10:00 KST",
+      "type": "official_ministry_assessment_reported_by_press",
+      "url": "https://en.yna.co.kr/view/AEN20261217002000320",
+      "fact": "기획재정부 12월 그린북은 수출과 투자가 견조하나 소비 회복은 다소 둔화했다고 평가. 12월 첫 10일 수출은 전년 동기 대비 83.4% 증가."
+    },
+    {
+      "publisher": "Reuters",
+      "published_at": "2026-12-16",
+      "type": "market_report",
+      "url": "https://www.reuters.com/world/china/global-markets-global-markets-2026-12-16/",
+      "fact": "미국 기술 섹터 +2.5%, 반도체 지수 +6%, 미 10년물 4.891%로 5.2bp 상승, 달러지수 21개월 고점 보도."
+    },
+    {
+      "publisher": "Reuters",
+      "published_at": "2026-12-17",
+      "type": "central_bank_market_report",
+      "url": "https://www.reuters.com/world/china/global-markets-wrapup-1-2026-12-17/",
+      "fact": "영란은행 금리 동결, ECB 추가 인상 기대, 유가 상승과 유로·파운드 반응 보도. 원유 가격의 정확한 장중 수치는 이벤트에 고정하지 않음."
+    },
+    {
+      "publisher": "Reuters",
+      "published_at": "2026-12-16",
+      "type": "corporate_deal_report",
+      "url": "https://www.reuters.com/business/us-stock-futures-rise-ai-trade-recovers-data-tap-2026-12-16/",
+      "fact": "Apple의 Micron 메모리 구매 관련 85억 달러 약정과 미국 기술주 반등 보도."
+    },
+    {
+      "publisher": "Business Recorder / Reuters",
+      "published_at": "2026-12-17",
+      "type": "corporate_capex_report",
+      "url": "https://www.brecorder.com/news/amp/40454072",
+      "fact": "삼성전자의 텍사스 반도체 투자 확대 및 추가 공장 건설 계획 보도. 투자 계획은 실제 집행·가동과 구분."
+    }
+  ],
+  "tags": [
+    "경제",
+    "수출",
+    "반도체",
+    "AI",
+    "소비",
+    "가계",
+    "금리",
+    "환율",
+    "유가",
+    "시장",
+    "국제정세",
+    "정책"
+  ],
+  "source_quality": 0.88,
+  "novelty": 0.75,
+  "signals": {
+    "export_industry": 0.9,
+    "household_consumption": -0.5,
+    "inflation": 0.25,
+    "employment": -0.1,
+    "market_risk": 0.25
+  },
+  "signal_note": "수작업 방향성 코딩. 수출·AI 반도체 긍정과 내수·금리·달러·에너지 위험을 동시에 반영한 실험 입력이며, 인과효과나 수익률 전망이 아님.",
+  "market_snapshot": {
+    "date": "2026-12-17",
+    "kospi_close": 5153.66,
+    "kospi_change_pct": 2.26,
+    "kosdaq_close": 743.46,
+    "kosdaq_change_pct": 1.49,
+    "usd_krw_close": 1344.8,
+    "usd_krw_reference_time": "2026-12-17 15:30 KST",
+    "us_10y_yield_pct": 4.891,
+    "us_10y_reference_date": "2026-12-16 US close"
+  },
+  "limitations": [
+    "뉴스는 실제 사실·기관/기업 주장·언론 보도를 분리해 검토해야 한다.",
+    "Anthropic의 Nvidia 칩 구매 관련 자금조달 보도는 확인되지 않은 협상 보도이므로 핵심 신호에 직접 반영하지 않음.",
+    "모든 이벤트 신호는 연구자 판단값이며 실측 인과계수 아님.",
+    "시장 snapshot은 12월 17일 한국 종가와 12월 16일 미국 종가로 기준일이 다름."
+  ]
+}

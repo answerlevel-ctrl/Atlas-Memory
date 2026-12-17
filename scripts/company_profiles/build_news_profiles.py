@@ -7,7 +7,7 @@ creates awareness evidence; two or more distinct publishers/articles are needed
 before the profile can teach business understanding.
 """
 from __future__ import annotations
-import argparse, csv, html, json, re, time, urllib.parse, urllib.request, xml.etree.ElementTree as ET
+import argparse, csv, html, json, re, time, urllib.parse, urllib.request, urllib.error, xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -21,7 +21,15 @@ def fetch_feed(company, timeout=20):
     query=f'"{company["name"]}" when:30d'
     url=FEED+"?"+urllib.parse.urlencode({"q":query,"hl":"ko","gl":"KR","ceid":"KR:ko"})
     req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0 Atlas-Memory public news research"})
-    with urllib.request.urlopen(req,timeout=timeout) as response: raw=response.read()
+    raw=None
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req,timeout=timeout) as response: raw=response.read()
+            break
+        except urllib.error.HTTPError as exc:
+            if exc.code != 429 or attempt == 3: raise
+            time.sleep((5,15,30)[attempt])
+    if raw is None: return []
     root=ET.fromstring(raw)
     rows=[]
     for item in root.findall(".//item"):

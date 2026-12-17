@@ -107,10 +107,17 @@ def make_appearance(r, age=None, gender_presentation=None):
         hair = r.choice(["짧은 검은 머리","짧은 레이어드 컷","자연스러운 곱슬","가르마가 있는 단정한 머리","어깨 길이의 머리"])
     else:
         hair = r.choice(["짧은 레이어드 컷","어깨 길이의 검은 머리","자연스러운 곱슬","단정한 단발","가르마가 있는 단정한 머리"])
-    styles = ["미니멀 캐주얼","단정한 셔츠","스트리트 캐주얼","편안한 니트","실용적인 옷차림","차분한 오피스룩"]
-    if age < 30: style = r.choice(styles + ["캠퍼스 캐주얼","스포츠 캐주얼"])
-    elif age < 60: style = r.choice(styles + ["출근용 캐주얼","생활형 오피스룩"])
-    else: style = r.choice(styles + ["편안한 외출복","단정한 생활복"])
+    if age < 30:
+        style = r.choice(["캠퍼스 캐주얼","스트리트 캐주얼","미니멀 캐주얼","후드·데님 중심의 편한 옷차림","초년생다운 실용복"])
+    elif age < 45:
+        style = r.choice(["단정한 캐주얼","셔츠와 슬랙스","출근용 캐주얼","편안한 니트","실용적인 오피스룩"])
+    elif age < 60:
+        style = r.choice(["차분한 일상복","단정한 셔츠와 재킷","생활형 오피스룩","실용적인 외출복","편안한 니트"])
+    else:
+        style = r.choice(["편안하고 단정한 일상복","가벼운 재킷과 셔츠","실용적인 외출복","차분한 니트","단정한 생활복"])
+    hair_color = (r.choice(["자연 흑발","짙은 갈색","부드러운 흑갈색"])
+                  if age < 45 else
+                  r.choice(["자연 흑발","짙은 갈색","흑갈색에 흰머리가 조금 섞임","부분적인 새치"]))
     return {
       "presentation": presentation,
       "face_shape": r.choice(["타원형","둥근형","계란형","각진형","긴 얼굴형","하트형"]),
@@ -120,14 +127,16 @@ def make_appearance(r, age=None, gender_presentation=None):
       "lips": r.choice(["얇은 입술","도톰한 입술","선이 또렷한 입술","자연스러운 입매"]),
       "skin_tone": r.choice(["밝은 피부톤","중간 피부톤","따뜻한 피부톤","올리브빛 피부톤"]),
       "hair": hair,
-      "hair_color": r.choice(["자연 흑발","짙은 갈색","부드러운 흑갈색"]),
+      "hair_color": hair_color,
       "body_build": r.choice(["마른 체형","보통 체형","탄탄한 체형","둥근 체형","큰 체격"]),
       "height_band": r.choice(["작은 키","평균 키","큰 키"]),
       "style": style,
       "impression": r.choice(["차분한 인상","밝은 인상","지적인 분위기","부드러운 분위기","개성 있는 분위기","도회적인 인상"]),
       "distinctive_feature": r.choice(["왼쪽 볼의 작은 점","웃을 때 생기는 보조개","살짝 비대칭인 눈썹","웃을 때 접히는 눈가","목소리와 어울리는 단정한 표정","눈에 띄지 않는 특징"]),
       "grooming": r.randint(55,95), "aesthetic_index": r.randint(35,90),
-      "age_at_creation": age, "provenance": "synthetic_generated"
+      "age_at_creation": age,
+      "age_cohort": ("young" if age < 30 else "adult" if age < 45 else "mid" if age < 60 else "senior"),
+      "provenance": "synthetic_generated"
     }
 
 def initialize(db,guests,seed=20261218):
@@ -141,7 +150,7 @@ def initialize(db,guests,seed=20261218):
         # Upgrade older worlds in place: enrich incomplete appearances without
         # changing an agent's mood, location, relationships, finances, or identity.
         required_appearance={"face_shape","eyes","eyebrows","nose","lips","skin_tone",
-                             "body_build","height_band","distinctive_feature"}
+                             "body_build","height_band","distinctive_feature","age_cohort"}
         rows=db.execute("SELECT guest_id,traits,state FROM agents").fetchall()
         for gid,traits_raw,state_raw in rows:
             p=json.loads(traits_raw); st=json.loads(state_raw)
@@ -150,7 +159,8 @@ def initialize(db,guests,seed=20261218):
                 if key in roster_person: p[key]=roster_person[key]
             appearance=st.get("appearance",{})
             expected_presentation=p.get("gender_presentation")
-            if (not required_appearance.issubset(appearance) or appearance.get("presentation") != expected_presentation or appearance.get("age_at_creation") != p.get("age")):
+            if (not required_appearance.issubset(appearance) or appearance.get("presentation") != expected_presentation or appearance.get("age_at_creation") != p.get("age")
+                or appearance.get("age_cohort") != ("young" if int(p.get("age",30)) < 30 else "adult" if int(p.get("age",30)) < 45 else "mid" if int(p.get("age",30)) < 60 else "senior")):
                 appearance_rng=seeded(seed,gid,"appearance-v3")
                 st["appearance"]=make_appearance(appearance_rng,p.get("age"),expected_presentation)
             db.execute("UPDATE agents SET traits=?,state=? WHERE guest_id=?",

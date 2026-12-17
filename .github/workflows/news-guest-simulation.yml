@@ -13,7 +13,6 @@ on:
     paths:
       - "scripts/news_guests/**"
       - "scripts/company_profiles/**"
-      - "data/company_profiles/**"
       - "tests/test_news_simulation.py"
       - "tests/test_company_profiles.py"
       - ".github/workflows/news-guest-simulation.yml"
@@ -56,25 +55,23 @@ jobs:
         env:
           DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
         run: python scripts/news_guests/build_open_world_universe.py --output reports/open_world/input
-      - name: Build verified KOSPI company profiles from OpenDART (incremental)
-        env:
-          OPENDART_API_KEY: ${{ secrets.OPENDART_API_KEY }}
+      - name: Build company knowledge from public news (incremental)
         run: |
-          python scripts/company_profiles/build_opendart_profiles.py --limit 50 --market KOSPI
-          python scripts/company_profiles/build_opendart_profiles.py --limit 50 --market KOSDAQ
-      - name: Commit verified company profiles and collection status
+          python scripts/company_profiles/build_news_profiles.py --limit 50 --market KOSPI
+          python scripts/company_profiles/build_news_profiles.py --limit 50 --market KOSDAQ
+      - name: Commit news-evidenced company profiles
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A data/company_profiles/
+          git add -A data/company_profiles/news_profiles.jsonl data/company_profiles/news_build_status.json
           if ! git diff --cached --quiet; then
-            git commit -m "Update evidence-backed company profiles"
+            git commit -m "Update news-evidenced company knowledge"
             git pull --rebase origin "${GITHUB_REF_NAME}"
             git push
           fi
       - name: Simulate 10,000 residents in the text-only open world
         run: |
-          python scripts/news_guests/simulate_open_world.py --universe reports/open_world/input/open_world_universe.csv --days 30 --seed 20261217 --output reports/open_world/2026-12-17
+          python scripts/news_guests/simulate_open_world.py --universe reports/open_world/input/open_world_universe.csv --days 30 --seed 20261217 --profiles data/company_profiles/news_profiles.jsonl --output reports/open_world/2026-12-17
       - name: Build and validate 10,000-person individual ledger
         run: >-
           python scripts/news_guests/simulate_individual_ledger.py

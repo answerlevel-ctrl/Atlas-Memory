@@ -40,3 +40,31 @@ full spatial game world. It does not claim real-time GPS, real people, actual pu
 or observed meals. Future modules can add a map, employers/households, supply chains,
 housing, transport, institutions, and multi-agent dialogue without changing persona
 provenance.
+
+## Open World v2 (spatial simulation)
+
+The v2 engine is `open_world.py`. It adds a persistent city map, districts, places,
+households, agent locations, movement, daily schedules, needs, sparse social ties,
+conversations, purchases/transactions, and inspectable per-agent event histories.
+Each agent also receives a fictional visual profile with explicit
+`synthetic_generated` provenance; it is not an observed photograph or objective
+beauty measurement.
+
+Initialize and advance 24 simulated hours:
+```bash
+python simulation/open_world.py --guests data/news_guests --db atlas_open_world.sqlite --hours 24 --report
+```
+
+Inspect a guest (example):
+```bash
+python simulation/open_world.py --guests data/news_guests --db atlas_open_world.sqlite --guest NG-09769
+```
+
+Run tests:
+```bash
+python -m unittest simulation.test_open_world -v
+```
+
+The world is persistent and spatial, but this is still an early simulation kernel:
+it does not yet model realistic road networks, pathfinding, individual household
+economics, full conversational language, or calibrated real-world behavior.

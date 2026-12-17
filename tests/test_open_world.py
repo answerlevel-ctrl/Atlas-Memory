@@ -14,6 +14,7 @@ class OpenWorldTests(unittest.TestCase):
     def test_unverified_profile_teaches_no_business_facts(self):
         profiles={("NASDAQ","NVDA"):{"business_description":"GPU and accelerated computing",
             "key_facts":["GPU products"],"source_url":"https://example.com","as_of":"2026-12-01",
+            "business_description":"GPU and accelerated computing from a primary filing.",
             "verification_status":"verified"}}
         agents,knowledge,summary=simulate(self.guests,self.universe,profiles,{},days=5,seed=7)
         self.assertEqual(len(agents),100)
@@ -26,7 +27,10 @@ class OpenWorldTests(unittest.TestCase):
             "key_facts":["GPU products"],"source_url":"https://example.com","as_of":"2026-12-01",
             "verification_status":"verified"}}
         _,knowledge,summary=simulate(self.guests,self.universe,profiles,{},days=20,seed=99)
-        self.assertTrue(any(x["ticker"]=="NVDA" and x["understanding"]>0 for x in knowledge))
+        learned=[x for x in knowledge if x["ticker"]=="NVDA" and x["understanding"]>0]
+        self.assertTrue(learned)
+        self.assertIn("primary filing",learned[0]["business_excerpt"])
+        self.assertEqual(learned[0]["profile_source_url"],"https://example.com")
 
     def test_profile_requires_source_and_date(self):
         with tempfile.TemporaryDirectory() as d:

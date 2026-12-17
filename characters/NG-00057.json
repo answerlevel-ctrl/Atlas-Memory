@@ -1,0 +1,58 @@
+{
+  "guest_id": "NG-00057",
+  "display_name": "서민준",
+  "profile_version": "open_world_person_v1",
+  "synthetic": true,
+  "identity": {
+    "age": 29,
+    "gender_presentation": "남성적 표현",
+    "home_region": "농어촌",
+    "occupation": "전문직",
+    "annual_income_krw": 89000000,
+    "financial_assets_krw": 48000000,
+    "debt_krw": 27000000
+  },
+  "appearance": {
+    "description": "단정한 셔츠와 낡은 운동화를 함께 신는다. 말할 때 상대의 눈을 오래 바라보지만 불편한 질문을 받으면 손목시계를 만진다.",
+    "visual_provenance": "synthetic_text_description_not_a_photograph"
+  },
+  "life_history": "지역 출신으로 수도권 대학에서 전문 분야를 공부한 뒤 고향 인근의 공공·산업 프로젝트를 맡는 전문직이 됐다. 높은 소득은 성과급 비중이 크고, 집을 마련하며 대출을 받았다.",
+  "personality": "배우는 속도가 빠르고 설득력이 있지만, 자신을 신뢰해 주는 사람의 판단을 과도하게 믿는다. 지역에 기여하고 싶다는 마음과 떠나고 싶은 욕망이 공존한다.",
+  "relationships": "부모는 아들이 고향에 남아 안정적으로 살길 바라지만 민준은 해외 프로젝트를 경험하고 싶다. 대학 친구들과는 경쟁심이 남아 있다.",
+  "economy_and_beliefs": {
+    "news_interests": [
+      "정치",
+      "국제정세",
+      "기업실적"
+    ],
+    "financial_position": "기존 합성 페르소나의 소득·자산·부채를 유지하며, 실제 유동성과 생활비 부담은 서사 안에서 별도로 구분한다."
+  },
+  "habits_and_routine": {
+    "daily_pattern": "출근·구직·가사 등 현재 직업과 생활 조건에 따라 하루의 리듬이 달라진다.",
+    "private_ritual": "하루가 끝나면 오늘 미룬 일 하나를 작은 수첩에 적는다."
+  },
+  "agency": {
+    "wants": [
+      "경제적 독립을 유지하고 싶다",
+      "자신이 선택한 삶의 방향을 타인의 기대와 구분하고 싶다"
+    ],
+    "fears": [
+      "자신의 선택이 타인에게 돌이킬 수 없는 피해를 주는 일"
+    ],
+    "red_lines": [
+      "자신의 책임을 다른 사람에게 떠넘기지 않는다"
+    ],
+    "decision_trigger": "가까운 사람이 자신의 결정으로 피해를 볼 때 행동한다.",
+    "likely_conflict": "지역 개발 사업의 문제를 발견하고도 프로젝트 책임자인 선배를 믿고 덮을지, 공개적으로 이의를 제기할지 결정해야 한다."
+  },
+  "narrative_hooks": [
+    "지역 개발 사업의 문제를 발견하고도 프로젝트 책임자인 선배를 믿고 덮을지, 공개적으로 이의를 제기할지 결정해야 한다.",
+    "과거에 미뤄 둔 약속이 현재의 일자리와 돈 문제로 되돌아온다."
+  ],
+  "provenance": {
+    "base_persona_source": "data/news_guests/guests_01.jsonl",
+    "biography_status": "fictional_expansion",
+    "appearance_status": "fictional_textual_design",
+    "not_observed_real_person": true
+  }
+}

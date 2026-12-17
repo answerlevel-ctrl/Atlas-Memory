@@ -1,0 +1,13 @@
+{
+  "dataset": "atlas_news_guests",
+  "version": "1.0.0",
+  "created_utc": "2026-12-17",
+  "count": 10000,
+  "shards": 10,
+  "records_per_shard": 1000,
+  "format": "jsonl",
+  "encoding": "utf-8",
+  "synthetic_only": true,
+  "seed": 20261217,
+  "model_version": "news_guest_v1"
+}

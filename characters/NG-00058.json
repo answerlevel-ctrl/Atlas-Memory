@@ -1,0 +1,58 @@
+{
+  "guest_id": "NG-00058",
+  "display_name": "황은지",
+  "profile_version": "open_world_person_v1",
+  "synthetic": true,
+  "identity": {
+    "age": 35,
+    "gender_presentation": "여성적 표현",
+    "home_region": "수도권",
+    "occupation": "정규직",
+    "annual_income_krw": 42000000,
+    "financial_assets_krw": 238000000,
+    "debt_krw": 51000000
+  },
+  "appearance": {
+    "description": "짙은 남색 코트와 낮은 굽 구두를 즐겨 신는다. 책상 서랍에 계약 종료 통지서 양식을 여러 버전으로 정리해 둔다.",
+    "visual_provenance": "synthetic_text_description_not_a_photograph"
+  },
+  "life_history": "부모가 오래전 마련해 준 소형 상가 지분과 예금이 있어 자산 규모는 크지만, 실제 현금흐름은 넉넉하지 않다. 회사에서는 인사·노무 실무를 맡고 있으며, 조직 개편 때마다 동료들의 계약 종료를 통보하는 역할을 한다.",
+  "personality": "일을 빠르고 정확하게 처리하지만 갈등을 감정이 아닌 절차로 해결하려 한다. 타인의 고통을 이해하면서도 자신의 역할 뒤에 숨는다.",
+  "relationships": "어머니는 상가를 팔지 말라고 하고 은지는 관리 부담 때문에 처분하고 싶다. 직장 동료들은 은지가 회사 편인지 직원 편인지 알기 어렵다고 느낀다.",
+  "economy_and_beliefs": {
+    "news_interests": [
+      "환율",
+      "정치",
+      "고용"
+    ],
+    "financial_position": "기존 합성 페르소나의 소득·자산·부채를 유지하며, 실제 유동성과 생활비 부담은 서사 안에서 별도로 구분한다."
+  },
+  "habits_and_routine": {
+    "daily_pattern": "출근·구직·가사 등 현재 직업과 생활 조건에 따라 하루의 리듬이 달라진다.",
+    "private_ritual": "하루가 끝나면 오늘 미룬 일 하나를 작은 수첩에 적는다."
+  },
+  "agency": {
+    "wants": [
+      "경제적 독립을 유지하고 싶다",
+      "자신이 선택한 삶의 방향을 타인의 기대와 구분하고 싶다"
+    ],
+    "fears": [
+      "자신의 선택이 타인에게 돌이킬 수 없는 피해를 주는 일"
+    ],
+    "red_lines": [
+      "자신의 책임을 다른 사람에게 떠넘기지 않는다"
+    ],
+    "decision_trigger": "가까운 사람이 자신의 결정으로 피해를 볼 때 행동한다.",
+    "likely_conflict": "자신이 작성한 구조조정 문서가 오래 함께 일한 동료에게 전달될 때, 회사의 지시와 개인적 양심 사이에서 선택해야 한다."
+  },
+  "narrative_hooks": [
+    "자신이 작성한 구조조정 문서가 오래 함께 일한 동료에게 전달될 때, 회사의 지시와 개인적 양심 사이에서 선택해야 한다.",
+    "과거에 미뤄 둔 약속이 현재의 일자리와 돈 문제로 되돌아온다."
+  ],
+  "provenance": {
+    "base_persona_source": "data/news_guests/guests_01.jsonl",
+    "biography_status": "fictional_expansion",
+    "appearance_status": "fictional_textual_design",
+    "not_observed_real_person": true
+  }
+}

@@ -6,6 +6,7 @@ This directory is intended to let a reader identify a listed company, understand
 
 ## Main files
 
+- **`COMPANY_DIRECTORY.md`**: readable table of the initial 48 companies with product, sales and business-theme summaries.
 - **`company_catalog.csv`**: human-readable master catalog for all 2,666 KOSPI/KOSDAQ listings. It contains company name, ticker, market, products/services, what the company sells, business themes, news-theme signals, recent relevant headlines, evidence counts and confidence.
 - `news_profiles.jsonl`: detailed news evidence by company, including article title, short publisher-provided snippet, publisher, publication date and URL.
 - `news_build_status.json`: latest news collection run status and counts.

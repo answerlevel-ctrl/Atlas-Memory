@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: atlas-memory-data-writers-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -28,5 +31,6 @@ jobs:
           git add -A data/company_profiles/
           if ! git diff --cached --quiet; then
             git commit -m "Refresh verified Korean listed-company profiles"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
             git push
           fi

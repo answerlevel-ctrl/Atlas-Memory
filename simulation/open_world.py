@@ -59,6 +59,18 @@ PLACE_TYPES = {
 OCCUPATION_PLACE = {"학생":"학교","공공부문":"직장","자영업":"직장","비정규직":"직장",
                     "프리랜서":"문화","전문직":"직장","구직·휴직":"문화","은퇴":"공원"}
 
+def validate_place_configuration(place_types=PLACE_TYPES, occupation_place=OCCUPATION_PLACE):
+    """Validate that every configured occupation resolves to a usable place kind."""
+    if not place_types:
+        raise ValueError("Place types must not be empty")
+    for kind, names in place_types.items():
+        if not names or len(names) != len(set(names)):
+            raise ValueError(f"Place kind {kind!r} has empty or duplicate places")
+    for occupation, kind in occupation_place.items():
+        if kind not in place_types:
+            raise ValueError(f"Occupation {occupation!r} references unknown place kind {kind!r}")
+    return True
+
 def seeded(*parts):
     raw="|".join(map(str,parts)).encode()
     return random.Random(int.from_bytes(hashlib.sha256(raw).digest()[:8],"big"))
@@ -72,6 +84,7 @@ def load_guests(root):
                     if p.get("synthetic") is True: yield p
 
 def connect(path):
+    validate_place_configuration()
     db=sqlite3.connect(path)
     db.executescript(SCHEMA)
     return db

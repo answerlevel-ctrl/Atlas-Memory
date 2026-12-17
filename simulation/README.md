@@ -17,7 +17,7 @@ conversation, and daily event must be labeled as simulated.
 
 ## Run
 ```bash
-python -m atlas_world --guests data/news_guests --db atlas_world.sqlite --days 1
+python simulation/atlas_world.py --guests data/news_guests --db atlas_world.sqlite --days 1 --report
 ```
 
 The first run initializes state. Later runs advance the world by the requested number

@@ -13,7 +13,7 @@ The primary source for resident/company knowledge is public news exposure, not r
 
 ## Learning model
 - One article creates company awareness only.
-- At least two distinct article records are required before the profile can increase business understanding.
+- At least two relevant articles from at least two distinct publishers are required before the profile can increase business understanding. Articles must mention the company name in the headline or snippet; broad market stories and ticker-number collisions are rejected.
 - Residents learn only companies they encounter through the news/social-information simulation; no unsupported products, customers, suppliers, financials or market-share claims are invented.
 - Each learned fact retains article URL evidence. Awareness and understanding remain separate.
 - Different residents can have different exposure histories and therefore different company knowledge.

@@ -26,7 +26,8 @@ class NewsCompanyProfileTests(unittest.TestCase):
             out=root/"news_profiles.jsonl"
             status=root/"status.json"
             articles=[{"title":"Example Corp product launch","snippet":"New product","url":"https://a.example/1","publisher":"A","published_at":"2026-12-17"},
-                      {"title":"Example Corp sales growth","snippet":"Sales update","url":"https://b.example/2","publisher":"B","published_at":"2026-12-16"}]
+                      {"title":"Example Corp sales growth","snippet":"Sales update","url":"https://b.example/2","publisher":"B","published_at":"2026-12-16"},
+                      {"title":"KOSDAQ closes lower","snippet":"Broad market update","url":"https://c.example/3","publisher":"C","published_at":"2026-12-15"}]
             with patch.object(module,"UNIVERSE",universe), patch.object(module,"STATUS",status), patch.object(module,"fetch_feed",return_value=articles):
                 result=module.build(limit=1,market="KOSPI",out=out,pause=0)
             profile=json.loads(out.read_text(encoding="utf-8").splitlines()[0])

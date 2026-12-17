@@ -25,4 +25,5 @@ class IndividualLedgerTests(unittest.TestCase):
    cp,jp=write_ledger(rows,summary,Path(d),"TEST")
    self.assertEqual(sum(1 for _ in cp.open(encoding="utf-8-sig"))-1,10000)
    self.assertTrue(jp.exists())
+   self.assertTrue((Path(d)/"TEST_individual_report.md").exists())
 if __name__=="__main__": unittest.main()

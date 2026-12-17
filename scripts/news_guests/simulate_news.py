@@ -75,7 +75,10 @@ def initial_reaction(guest: dict, event: dict) -> tuple[float, float]:
     literacy = guest.get("financial_literacy", 50) / 100
     confidence = clamp((0.25 + 0.45 * trust + 0.30 * literacy) * event.get("source_quality", 0.7), 0, 1)
     # Low attention attenuates the signal; trust/confidence affects its strength, not its sign.
-    return stance * attention * (0.55 + 0.45 * confidence), attention
+    # Attention gates exposure; it should not mechanically erase the opinion of
+    # someone who did read the story. Confidence moderates reaction magnitude.
+    stance = clamp(stance * 2.2 * (0.65 + 0.35 * attention) * (0.65 + 0.35 * confidence))
+    return stance, attention
 
 
 def choose_action(guest: dict, stance: float, attention: float) -> str:
@@ -87,9 +90,9 @@ def choose_action(guest: dict, stance: float, attention: float) -> str:
     income = max(1, guest.get("annual_income_krw", 1))
     if attention < 0.12:
         return "ignore"
-    if stance >= 0.20 and risk > 0.35 and assets > 0:
+    if stance >= 0.18 and risk > 0.35 and assets > 0:
         return "buy"
-    if stance <= -0.20 and (loss > 0.45 or risk < 0.45):
+    if stance <= -0.18 and (loss > 0.45 or risk < 0.45):
         return "sell"
     if debt_stress > 0.65 or debt / income > 2.0:
         return "save"
@@ -137,10 +140,13 @@ def simulate(guests: list[dict], event: dict, seed: int = 20261217,
             "debt_stress": guest.get("debt_stress"), "attention": round(state["attention"], 4),
             "initial_stance": round(state["initial_stance"], 4),
             "final_stance": round(state["stance"], 4), "action": action,
+            "share_news": bool(state["attention"] > 0.32 and guest.get("source_trust", 0) >= 55
+                               and guest.get("news_attention", 0) >= 45),
             "synthetic": True,
         })
 
     actions = Counter(row["action"] for row in rows)
+    share_count = sum(1 for row in rows if row["share_news"])
     initial_avg = sum(s["initial_stance"] for s in states) / count
     final_avg = sum(s["stance"] for s in states) / count
     by_risk = defaultdict(Counter)
@@ -155,6 +161,8 @@ def simulate(guests: list[dict], event: dict, seed: int = 20261217,
         "guest_count": count, "seed": seed, "social_rounds": rounds,
         "network_degree": min(degree, max(0, count - 1)),
         "actions": dict(sorted(actions.items())),
+        "share_news_count": share_count,
+        "share_news_rate": round(share_count / count, 5),
         "initial_mean_stance": round(initial_avg, 5),
         "final_mean_stance": round(final_avg, 5),
         "mean_social_shift": round(final_avg - initial_avg, 5),

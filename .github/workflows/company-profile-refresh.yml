@@ -1,4 +1,4 @@
-name: Daily Company Profile Refresh
+name: Daily News Company Knowledge Refresh
 on:
   schedule:
     - cron: "40 23 * * *" # 08:40 Asia/Seoul
@@ -16,21 +16,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Build up to 50 KOSPI profiles
-        env:
-          OPENDART_API_KEY: ${{ secrets.OPENDART_API_KEY }}
-        run: python scripts/company_profiles/build_opendart_profiles.py --limit 50 --market KOSPI
-      - name: Build up to 50 KOSDAQ profiles
-        env:
-          OPENDART_API_KEY: ${{ secrets.OPENDART_API_KEY }}
-        run: python scripts/company_profiles/build_opendart_profiles.py --limit 50 --market KOSDAQ
-      - name: Commit profiles and collection status
+      - name: Collect public news for KOSPI companies
+        run: python scripts/company_profiles/build_news_profiles.py --limit 50 --market KOSPI
+      - name: Collect public news for KOSDAQ companies
+        run: python scripts/company_profiles/build_news_profiles.py --limit 50 --market KOSDAQ
+      - name: Commit news evidence
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A data/company_profiles/
+          git add -A data/company_profiles/news_profiles.jsonl data/company_profiles/news_build_status.json
           if ! git diff --cached --quiet; then
-            git commit -m "Refresh verified Korean listed-company profiles"
+            git commit -m "Refresh news-evidenced company knowledge"
             git pull --rebase origin "${GITHUB_REF_NAME}"
             git push
           fi

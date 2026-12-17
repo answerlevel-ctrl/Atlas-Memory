@@ -1,0 +1,85 @@
+{
+  "guest_id": "NG-00042",
+  "display_name": "유진수",
+  "profile_version": "open_world_person_v1",
+  "synthetic": true,
+  "identity": {
+    "age": 54,
+    "gender_presentation": "남성적 표현",
+    "birth_cohort": "1972년생 세대",
+    "home_region": "농어촌",
+    "occupation": "프리랜서",
+    "annual_income_krw": 31000000,
+    "financial_assets_krw": 48000000,
+    "debt_krw": 27000000
+  },
+  "appearance": {
+    "height_cm": 171,
+    "build": "어깨가 조금 굽고 허리둘레가 늘어난 보통 체형",
+    "hair": "검은 머리에 관자놀이부터 희끗한 새치",
+    "face": "눈썹이 짙고 왼쪽 눈 밑에 작은 점이 있다",
+    "clothing": "낡았지만 깨끗한 바람막이, 작업 바지, 밑창을 한 번 수선한 운동화",
+    "distinguishing_detail": "휴대전화 액정 오른쪽 아래에 금이 가 있지만 교체하지 않았다",
+    "visual_provenance": "synthetic_text_description_not_a_photograph"
+  },
+  "life_history": {
+    "childhood": "읍내에서 멀지 않은 농촌 마을에서 자랐다. 집안 형편이 넉넉하지 않아 중학교 때부터 농번기에는 부모 일을 거들었다. 어른들이 돈 이야기를 할 때 아이들은 방에서 나가라는 말을 자주 들었고, 그때부터 숫자를 입 밖에 내지 않고 속으로 계산하는 버릇이 생겼다.",
+    "early_adulthood": "군 복무 뒤 수도권 공장에 취업했지만 오래 버티지 못했다. 기계 고장보다 납기와 사람 사이의 책임 떠넘기기가 더 힘들었다. 고향으로 돌아와 여러 일을 옮겨 다녔다.",
+    "middle_years": "한동안 소규모 납품업체의 외주 일을 맡아 거래처를 관리했다. 거래처 하나가 부도나면서 보증금과 빌린 돈을 함께 잃었다. 그 뒤 정규직을 구하기보다 여러 업체의 문서 정리와 현장 연결을 건별로 맡는 프리랜서가 됐다.",
+    "present": "일감은 달마다 들쭉날쭉하다. 소득이 끊기는 달을 대비해 현금과 예금을 남겨두지만, 과거 손실을 만회하려는 마음 때문에 국내 주식도 조금씩 사고판다."
+  },
+  "personality": {
+    "public_face": "말수가 적고 상대가 먼저 묻기 전에는 자기 사정을 설명하지 않는다. 부탁을 받으면 투덜거리면서도 당장 가능한 일은 해준다.",
+    "private_self": "자신이 남에게 짐이 되는 상황을 견디지 못한다. 도움을 받으면 고마움보다 갚을 방법부터 생각한다.",
+    "strengths": ["현장 사정을 빨리 파악한다", "약속한 날짜를 웬만하면 지킨다", "위험한 거래의 냄새를 경험적으로 알아챈다"],
+    "flaws": ["손실을 인정하는 데 오래 걸린다", "모르는 분야에서도 아는 척하며 질문을 미룬다", "불편한 대화를 피하다가 관계를 더 어렵게 만든다"],
+    "contradiction": "위험을 싫어한다고 말하지만, 손실을 만회할 수 있다는 이야기가 나오면 평소보다 큰 위험을 감수한다.",
+    "speech_pattern": "짧게 말하고 문장 끝을 흐린다. 확신이 없을 때는 '글쎄', '두고 봐야지'라고 말하며, 화가 나면 오히려 존댓말을 쓴다."
+  },
+  "habits_and_routine": {
+    "morning": "해가 뜨기 전에 일어나 날씨와 환율을 확인한다. 일감이 없는 날에도 작업복을 입고 동네를 한 바퀴 걷는다.",
+    "daytime": "오전에는 견적서와 거래명세서를 정리하고, 오후에는 전화로 일감을 찾거나 현장에 다녀온다.",
+    "evening": "저녁을 먹은 뒤 경제 뉴스와 국제정세 영상을 틀어놓지만 끝까지 집중해서 보지는 않는다.",
+    "small_habits": ["영수증을 날짜순으로 접어 지갑 안쪽에 넣는다", "통화 중 메모할 종이가 없으면 손바닥에 숫자를 쓴다", "불안할 때 휴대전화 액정의 금을 엄지로 문지른다"],
+    "private_ritual": "매달 마지막 날 통장 잔액과 빚을 종이에 따로 적는다. 숫자가 줄어들지 않아도 기록은 빼먹지 않는다."
+  },
+  "relationships": {
+    "family": "이혼한 지 8년 됐다. 성인 아들과는 명절 전후로 짧게 연락한다. 아들에게 돈을 보내려 하지만 아들은 필요할 때만 연락하라고 말한다.",
+    "friendship": "예전 납품업체에서 알게 된 동갑내기 한 명과 가끔 국밥을 먹는다. 서로의 실패를 자세히 묻지 않는 것이 오래된 우정의 규칙이다.",
+    "romance": "새로운 관계를 원하지 않는다고 말하지만, 아플 때 혼자 병원에 가는 일이 서럽다는 생각을 가끔 한다.",
+    "social_reputation": "동네에서는 손재주 있고 성실하지만 속을 알기 어려운 사람으로 통한다."
+  },
+  "economy_and_beliefs": {
+    "financial_position": "자산보다 부채와 불규칙한 현금흐름을 더 크게 의식한다. 당장 쓸 수 있는 현금이 줄어들면 실제 순자산과 무관하게 가난해졌다고 느낀다.",
+    "news_interests": ["환율·무역", "에너지·원자재", "국제정세"],
+    "investing_experience": "초보",
+    "risk_tolerance": 69,
+    "financial_literacy": 57,
+    "source_trust": 38,
+    "loss_aversion": 48,
+    "herding_susceptibility": 54,
+    "decision_latency_hours": 47,
+    "impulse_buy_probability": 0.323,
+    "core_belief": "세상일은 결국 물건값과 운송비로 돌아온다고 믿는다. 멀리서 벌어진 전쟁도 기름값과 비료값으로 자기 생활에 도착한다고 생각한다.",
+    "misconception": "환율과 원자재 가격의 방향을 몇 번 맞힌 경험을 실력으로 과대평가할 때가 있다."
+  },
+  "agency": {
+    "wants": ["빚을 줄이고 일감이 끊겨도 여섯 달은 버틸 현금을 마련하고 싶다", "아들과 어색하지 않게 한 끼 식사를 하고 싶다"],
+    "fears": ["다시 누군가의 보증을 서는 일", "몸이 아파 일을 못 하게 되는 일", "자신이 모은 돈을 한 번의 판단으로 잃는 일"],
+    "red_lines": ["가족 이름으로 대출을 받지 않는다", "일당을 미루는 거래처와는 두 번째 거래를 하지 않는다"],
+    "decision_trigger": "자기보다 형편이 어려운 사람이 곤란해하는 모습을 보면 손해를 알면서도 일을 맡아준다.",
+    "likely_conflict": "거래처가 원자재 가격 상승을 이유로 이미 합의한 외주비를 깎으려 할 때, 당장의 수입과 자기 기준 사이에서 갈등한다."
+  },
+  "narrative_hooks": [
+    "아들이 보낸 짧은 문자에 답장을 쓰다 지우기를 반복한다.",
+    "몇 년 전 부도난 거래처의 옛 장부에서 자신이 기억하지 못한 보증 관련 서류를 발견한다.",
+    "유가 급등으로 운송비가 오르자 동네의 작은 업체들이 외주비를 늦추기 시작한다."
+  ],
+  "provenance": {
+    "base_persona_source": "data/news_guests/guests_01.jsonl",
+    "base_persona_fields_preserved": ["age", "region", "occupation", "annual_income_krw", "financial_assets_krw", "debt_krw", "news_interests", "investing_experience", "risk_tolerance", "financial_literacy", "source_trust", "loss_aversion", "herding_susceptibility", "decision_latency_hours", "impulse_buy_probability"],
+    "biography_status": "fictional_expansion",
+    "appearance_status": "fictional_textual_design",
+    "not_observed_real_person": true
+  }
+}

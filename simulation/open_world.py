@@ -187,7 +187,7 @@ def choose_action(p,s,hour,r):
     if 9<=hour<16 and occ=="학생": return "study"
     if s["hunger"]>65: return "eat"
     if s["social_need"]>78 and r.random()<0.6: return "socialize"
-    if hour in (7,8,18,19): return "commute"
+    if hour in (7,8): return "commute"\n    if hour in (18,19): return "go_home"
     return r.choice(["shop","leisure","go_home","work" if occ not in ("은퇴","구직·휴직") else "leisure"])
 
 def step_agent(db,row,tick):
@@ -209,7 +209,7 @@ def step_agent(db,row,tick):
             if (nx,ny)==(tx,ty): s["location"]=s["work"]
             s["last_action"]="직장으로 이동"
         else:
-            s["cash"]+=int(p.get("annual_income_krw",0)/365/3)
+            s["cash"]+=int(p.get("annual_income_krw",0)/365/8)
             s["energy"]=max(0,s["energy"]-r.randint(4,9)); s["stress"]=min(100,s["stress"]+r.randint(0,2))
             s["last_action"]="일하기"
     elif action=="study":

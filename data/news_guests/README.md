@@ -10,7 +10,9 @@ This directory contains 10,000 individually parameterized **synthetic** news-con
 For each real news briefing, pass the article/event features into a behavioral model and calculate each guest's attention, interpretation, confidence update, and possible actions (buy/sell/hold, save/spend, share/ignore). Aggregate the 10,000 outcomes by age, income, wealth, debt stress, risk tolerance, literacy, and news interest.
 
 ## Schema
-`guest_id, age, region, occupation, annual_income_krw, financial_assets_krw, debt_krw, portfolio, investing_experience, risk_tolerance, risk_label, financial_literacy, news_interests, news_attention, source_trust, loss_aversion, herding_susceptibility, debt_stress, decision_latency_hours, impulse_buy_probability, base_cash_preference, model_version, synthetic`.
+`guest_id, display_name, name_provenance, age, region, occupation, annual_income_krw, financial_assets_krw, debt_krw, portfolio, investing_experience, risk_tolerance, risk_label, financial_literacy, news_interests, news_attention, source_trust, loss_aversion, herding_susceptibility, debt_stress, decision_latency_hours, impulse_buy_probability, base_cash_preference, model_version, synthetic`.
+
+`display_name` is a deterministic synthetic Korean display name; `name_provenance=synthetic_generated`. Names are fictional labels, not verified identities. No gender is inferred or stored.
 
 All scores are model parameters on a 0-100 scale unless otherwise stated. Income/assets/debt are Korean won. `synthetic=true` is mandatory provenance metadata.
 

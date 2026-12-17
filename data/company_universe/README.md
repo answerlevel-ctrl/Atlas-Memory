@@ -1,6 +1,6 @@
 # Korean listed company profile seed
 
-This is the growing curated company-profile seed for the Atlas news-consumer simulation: 233 active-profile candidates (157 KOSPI, 76 KOSDAQ; excludes two confirmed delistings and one merger-effective suspended issuer). It is intentionally a profile seed, not a claim of a complete KOSPI/KOSDAQ universe.
+This is the growing curated company-profile seed for the Atlas news-consumer simulation: 267 curated active-profile candidates (180 KOSPI, 87 KOSDAQ; excludes two confirmed delistings and one merger-effective suspended issuer). It is intentionally a profile seed, not a claim of a complete KOSPI/KOSDAQ universe.
 
 Fields: ticker, Korean name, market, industry, products/revenue activities, thematic tags, listing-status verification flag, profile status, source basis, source URL and as-of date.
 
@@ -44,3 +44,9 @@ Merger-effective but pending final deregistration as of this snapshot:
 - 020560 아시아나항공 — merger effective 2026-12-16; trading suspension 2026-12-14 through 2027-01-03; merger shares of Korean Air planned to list 2027-01-04. Removed from active tradable profiles and recorded in `corporate_actions_pending.jsonl`, not falsely labelled already delisted.
 
 Coverage note: Investing.com offers South Korea stock pages and screener fields, but its public landing page is not itself proof of a complete official KRX security master. KRX KIND is the primary universe anchor. The 233-record profile seed remains a curated sample, not a full bulk import of every KRX issuer.
+
+## Additional company discovery batch — 2026-12-18
+
+Added another 34 company profiles spanning petrochemicals, industrial materials, automotive components, telecom equipment, payments, gaming, pharma/biotech, insurance and environmental services. The profile count is now 267. Every newly curated record is still marked as a candidate pending exact active KRX ticker/ISIN reconciliation; a six-digit format check is not proof of a live listing.
+
+Integrity snapshot: 267 unique ticker strings; 0 duplicate ticker strings; 0 malformed ticker strings. KOSPI/KOSDAQ labels are curated market tags pending official master join.

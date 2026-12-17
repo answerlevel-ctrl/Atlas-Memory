@@ -124,6 +124,8 @@ def make_appearance(r, age=None):
     }
 
 def initialize(db,guests,seed=20261218):
+    guests=list(guests)
+    roster={p["guest_id"]:p for p in guests}
     create_city(db)
     if db.execute("SELECT COUNT(*) FROM world").fetchone()[0]==0:
         db.execute("INSERT INTO world VALUES(1,0,?)",(seed,))

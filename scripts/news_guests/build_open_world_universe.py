@@ -14,6 +14,18 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from scripts.news_guests.simulate_full_universe import load_krx, load_nasdaq
 
+def load_committed_korea_universe():
+    path = ROOT / "data" / "news_guests" / "korea_listed_equities.csv"
+    if not path.exists():
+        raise FileNotFoundError(f"Committed Korean universe not found: {path}")
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    rows = [r for r in rows if r.get("market") in {"KOSPI", "KOSDAQ"}
+            and r.get("ticker") and r.get("name")]
+    if not rows:
+        raise RuntimeError("Committed Korean universe is empty")
+    return rows
+
 def build(service_key: str):
     rows=[]
     krx_status="not_attempted"
@@ -21,11 +33,14 @@ def build(service_key: str):
         try:
             krx=load_krx(service_key)
             rows.extend(krx)
-            krx_status="success" if krx else "empty"
+            krx_status="official_api_success" if krx else "official_api_empty"
         except Exception as exc:
-            krx_status=f"failed: {type(exc).__name__}: {exc}"
+            # Fall back to a dated, attributed DART/KRX-derived snapshot.
+            krx_status=f"official_api_failed_using_snapshot: {type(exc).__name__}: {exc}"
+            rows.extend(load_committed_korea_universe())
     else:
-        krx_status="blocked: DATA_GO_KR_SERVICE_KEY secret is not configured"
+        krx_status="using_committed_DART_KRX_snapshot_2026-12-14; API key absent"
+        rows.extend(load_committed_korea_universe())
     nasdaq=load_nasdaq()
     rows.extend(nasdaq)
     dedup={(r["market"],r["ticker"]):r for r in rows}

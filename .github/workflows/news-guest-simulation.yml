@@ -3,7 +3,10 @@ on:
   push:
     paths:
       - "scripts/news_guests/**"
+      - "scripts/company_profiles/**"
+      - "data/company_profiles/**"
       - "tests/test_news_simulation.py"
+      - "tests/test_company_profiles.py"
       - "data/news_events/**"
       - ".github/workflows/news-guest-simulation.yml"
   pull_request:
@@ -47,6 +50,12 @@ jobs:
         env:
           DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
         run: python scripts/news_guests/build_open_world_universe.py --output reports/open_world/input
+      - name: Build verified KOSPI company profiles from OpenDART (incremental)
+        env:
+          OPENDART_API_KEY: ${{ secrets.OPENDART_API_KEY }}
+        run: |
+          python scripts/company_profiles/build_opendart_profiles.py --limit 50 --market KOSPI
+          python scripts/company_profiles/build_opendart_profiles.py --limit 50 --market KOSDAQ
       - name: Simulate 10,000 residents in the text-only open world
         run: |
           python scripts/news_guests/simulate_open_world.py --universe reports/open_world/input/open_world_universe.csv --days 30 --seed 20261217 --output reports/open_world/2026-12-17

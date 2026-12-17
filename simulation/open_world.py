@@ -198,6 +198,7 @@ def step_agent(db,row,tick):
     place=db.execute("SELECT district,kind,x,y FROM places WHERE place_id=?",(loc,)).fetchone()
     district,kind,x,y=place
     action=choose_action(p,s,hour,r)
+    if 18<=hour<23 and loc!=s["home"]: action="go_home"
     if action=="sleep":
         s["energy"]=min(100,s["energy"]+r.randint(8,16)); s["hunger"]=min(100,s["hunger"]+r.randint(2,5))
         s["last_action"]="잠자기"
@@ -213,7 +214,14 @@ def step_agent(db,row,tick):
             s["energy"]=max(0,s["energy"]-r.randint(4,9)); s["stress"]=min(100,s["stress"]+r.randint(0,2))
             s["last_action"]="일하기"
     elif action=="study":
-        s["energy"]=max(0,s["energy"]-5); s["last_action"]="공부하기"
+        if loc!=s["work"]:
+            tx,ty=db.execute("SELECT x,y FROM places WHERE place_id=?",(s["work"],)).fetchone()
+            nx=x+(1 if tx>x else -1 if tx<x else 0); ny=y+(1 if ty>y else -1 if ty<y else 0)
+            s["x"],s["y"]=nx,ny
+            if (nx,ny)==(tx,ty): s["location"]=s["work"]
+            s["last_action"]="학교로 이동"
+        else:
+            s["energy"]=max(0,s["energy"]-5); s["last_action"]="공부하기"
     elif action=="eat":
         cost=r.choice([7000,8500,11000,13000])
         if s["cash"]>=cost:

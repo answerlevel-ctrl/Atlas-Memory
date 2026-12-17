@@ -123,7 +123,7 @@ def simulate(guests, event, seed):
 
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument("--seed",type=int,default=20261217)
-    ap.add_argument("--event",type=Path,default=EVENT); ap.add_argument("--output",type=Path,default=ROOT/"reports"/"virtual_markets")
+    ap.add_argument("--event",type=Path,default=EVENT); ap.add_argument("--output",type=Path,default=ROOT/"reports"/"news_simulation")
     a=ap.parse_args(); guests=load_guests(); event=json.loads(a.event.read_text(encoding="utf-8"))
     rows,s=simulate(guests,event,a.seed); a.output.mkdir(parents=True,exist_ok=True)
     stem="virtual_markets_"+event.get("news_id","event")

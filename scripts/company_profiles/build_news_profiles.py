@@ -18,7 +18,7 @@ STATUS=ROOT/"data/company_profiles/news_build_status.json"
 FEED="https://news.google.com/rss/search"
 
 def fetch_feed(company, timeout=20):
-    query=f'"{company["name"]}" "{company["ticker"]}" when:30d'
+    query=f'"{company["name"]}" when:30d'
     url=FEED+"?"+urllib.parse.urlencode({"q":query,"hl":"ko","gl":"KR","ceid":"KR:ko"})
     req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0 Atlas-Memory public news research"})
     with urllib.request.urlopen(req,timeout=timeout) as response: raw=response.read()
@@ -59,8 +59,11 @@ def build(limit=50, market="", out=DEFAULT_OUT, pause=1.0):
         try:
             articles=fetch_feed(c)
             prior=existing.get(key,{})
-            merged={a["url"]:a for a in prior.get("articles",[])}
-            for a in articles: merged[a["url"]]=a
+            # Reject broad market stories and ticker-number collisions: the company name must appear in the article title or snippet.
+            relevant=lambda a: c["name"].replace(" ","") in (a.get("title","")+a.get("snippet","")).replace(" ","")
+            merged={a["url"]:a for a in prior.get("articles",[]) if relevant(a)}
+            for a in articles:
+                if relevant(a): merged[a["url"]]=a
             # Limit evidence to newest 12; distinct article URLs are retained.
             evidence=list(merged.values())[-12:]
             evidence.sort(key=lambda x:x.get("published_at",""),reverse=True)
@@ -70,7 +73,7 @@ def build(limit=50, market="", out=DEFAULT_OUT, pause=1.0):
                    "ticker":c["ticker"],"company_name":c["name"],"sector":c.get("sector",""),
                    "evidence_type":"public_news_articles","verification_status":"news_evidenced",
                    "evidence_count":len(evidence),"distinct_publishers":len(publishers),
-                   "understanding_eligible":len(evidence)>=2,
+                   "understanding_eligible":len(evidence)>=2 and len(publishers)>=2,
                    "business_description":" | ".join(x["title"]+" — "+x["snippet"] for x in evidence[:6]),
                    "key_facts":[x["title"]+" — "+x["snippet"] for x in evidence[:6]],
                    "articles":evidence,"source_url":evidence[0]["url"],
@@ -82,8 +85,10 @@ def build(limit=50, market="", out=DEFAULT_OUT, pause=1.0):
                      "Publisher snippets are short excerpts; full article text is not stored."]}
                 existing[key]=p
                 stats["with_news"]+=1
-                if len(evidence)>=2: stats["understanding_eligible"]+=1
+                if len(evidence)>=2 and len(publishers)>=2: stats["understanding_eligible"]+=1
                 else: stats["awareness_only"]+=1
+            else:
+                existing.pop(key,None)
             stats["queried"]+=1
         except Exception as exc:
             stats["errors"]+=1; errors.append({"ticker":c["ticker"],"name":c["name"],"error":f"{type(exc).__name__}: {exc}"[:300]})

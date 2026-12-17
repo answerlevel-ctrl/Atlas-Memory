@@ -1,26 +1,33 @@
 # Atlas-Memory company knowledge
 
-## Core rule: people learn companies through news
+## What this catalog is for
 
-The primary source for resident/company knowledge is public news exposure, not regulatory filings. A listed-company universe row supplies identity only; it does not teach a resident what the company does.
+This directory is intended to let a reader identify a listed company, understand what it makes and sells, and connect it to industries and investment themes. A stock ticker or a list of news headlines alone is not company knowledge.
 
-## Pipeline
-- Universe: `data/news_guests/korea_listed_equities.csv` (KOSPI/KOSDAQ identities).
-- Collector: `scripts/company_profiles/build_news_profiles.py`.
-- Discovery source: public Google News RSS search results, retaining publisher, article title, publication date, short publisher-provided snippet and article URL.
-- Output: `news_profiles.jsonl`; status: `news_build_status.json`.
-- Daily refresh: up to 50 KOSPI and 50 KOSDAQ companies per run, incremental.
+## Main files
 
-## Learning model
-- One article creates company awareness only.
-- At least two relevant articles from at least two distinct publishers are required before the profile can increase business understanding. Articles must mention the company name in the headline or snippet; broad market stories and ticker-number collisions are rejected.
-- Residents learn only companies they encounter through the news/social-information simulation; no unsupported products, customers, suppliers, financials or market-share claims are invented.
-- Each learned fact retains article URL evidence. Awareness and understanding remain separate.
-- Different residents can have different exposure histories and therefore different company knowledge.
+- **`company_catalog.csv`**: human-readable master catalog for all 2,666 KOSPI/KOSDAQ listings. It contains company name, ticker, market, products/services, what the company sells, business themes, news-theme signals, recent relevant headlines, evidence counts and confidence.
+- `news_profiles.jsonl`: detailed news evidence by company, including article title, short publisher-provided snippet, publisher, publication date and URL.
+- `news_build_status.json`: latest news collection run status and counts.
+- `DASHBOARD.md`: quick status and links.
+- `../news_guests/korea_listed_equities.csv`: source listing universe.
+
+## How to read the catalog
+
+- `business_reviewed_seed`: an initial curated business description is present. It is useful orientation, not a substitute for checking the latest annual report or company website.
+- `news_only_business_unverified`: relevant company news was found, but product and revenue descriptions have not yet been independently researched. News-theme signals are clues, not verified core businesses.
+- `identity_only_unresearched`: only the listing identity is available; the business description is intentionally blank.
+- `business_theme` describes the company's business exposure; `news_theme_signal` is inferred only from relevant headlines/snippets that explicitly mention the company. A news theme is not proof that the company earns material revenue from that theme.
+- `confidence=unverified` means no reliable business description has been added. Blank is better than invented.
+
+## Daily update
+
+The workflow collects public news for up to 50 KOSPI and 50 KOSDAQ companies per run, then runs `scripts/company_profiles/build_company_catalog.py` to refresh news fields while preserving curated business descriptions. It commits the updated catalog and evidence to the repository.
 
 ## Evidence and limitations
-- RSS is a discovery/index layer, not a guarantee of article accuracy or completeness.
-- Snippets and headlines can be ambiguous, promotional or wrong. Repeated independent reporting is stronger evidence but is not equivalent to audited truth.
-- The collector stores only short snippets and metadata, not full copyrighted article text.
-- Publisher attribution and source URLs are retained. Important financial/technical claims should be cross-checked against primary sources when needed.
-- The DART collector is retained as an optional secondary verification tool only; it is no longer required for company profiles or daily resident learning.
+
+- News RSS is a discovery/index layer, not a guarantee of article accuracy or completeness.
+- Headlines and snippets can be ambiguous, promotional or wrong. They are not enough by themselves to establish a company's products, customers, suppliers, revenue mix or market share.
+- The collector stores short snippets and metadata, not full copyrighted article text.
+- Company business descriptions should be expanded using company product pages, investor presentations, annual reports and reliable reporting, with source URLs and as-of dates retained.
+- No business description is fabricated to make the table look complete. The 2,666-row catalog is complete as an identity index; its business coverage is intentionally partial and visibly labeled.

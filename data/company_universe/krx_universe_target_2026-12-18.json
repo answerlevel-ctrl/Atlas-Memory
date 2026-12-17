@@ -10,13 +10,13 @@
   },
   "profile_candidates": {
     "KOSPI": 245,
-    "KOSDAQ": 123,
-    "total": 368
+    "KOSDAQ": 154,
+    "total": 399
   },
   "coverage_percent": {
     "KOSPI": 30.59,
-    "KOSDAQ": 7.04,
-    "total": 14.44
+    "KOSDAQ": 8.81,
+    "total": 15.65
   },
   "verification_warning": "프로필 후보는 공식 KRX 활성 종목코드 대조가 끝나지 않은 후보를 포함한다. 이 비율은 DB 구축 진척률이지, 실제 상장기업 커버리지 인증이 아니다.",
   "special_cases": "상장회사 수와 상장종목 수는 다르다. 우선주·SPAC·리츠·투자회사·외국주권·ETF/ETN/ELW等은 기업 프로필과 분리해 관리."

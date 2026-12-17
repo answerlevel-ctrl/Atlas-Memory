@@ -191,3 +191,30 @@
 - 연구 로그 커밋: 559dc71b3be2c3af7392f0ffb0f70c5ff0267282
 - 빌드 감사 커밋: 9abd48fdf3fe470859e89be1815e63c0fed22b40
 - 재조회 검증: 세 파일 모두 GitHub에서 다시 읽었고, 날짜·경로·본문 일부 일치 확인. 본 영수증을 반영한 보고서 최종 갱신도 아래 커밋으로 저장한다.
+
+
+## [추가 검증 — 2026-12-17]
+
+### 1차 자료 재확인
+- Nature, Li et al., “Reversible lignin stabilization during aqueous alkaline pulping”, online 2026-12-16, DOI: https://doi.org/10.1038/s41586-026-11372-z — 공식 원문 페이지를 열어 초록과 본문 주요 구간을 재확인. 붕산의 β–O–4 디올 가역 보호, 산성화·세척 탈보호, 무보호 대비 약 3배 단량체 수율이라는 핵심을 확인. 저자들이 붕산의 규제·환경상 고려를 명시.
+- Nature, Dai et al., “Computational design of a zero-radius proximity labelling enzyme”, online 2026-12-16, DOI: https://doi.org/10.1038/s41586-026-11398-3 — 공식 원문 페이지 본문 재확인. FlexID는 lipoic acid ligase 기반 직접 접촉 표지이며, 5분 신경세포 표지와 생쥐 뇌 적용 결과를 보고. C-terminal 융합이 활성을 저해할 수 있어 12-aa Gly-Ser linker를 시험한 세부도 확인.
+- Nature Materials, Lesser et al., “Electron-affinity difference distributions as an organizing principle for superconductivity and the discovery of PtPb3Bi”, online 2026-12-16, DOI: https://doi.org/10.1038/s41563-026-02819-9 — 공식 원문 페이지를 열어 초록·방법·결과를 재확인. GP-Tc는 구조 기반 graphlet 특징을 사용하며, 67개에서 4개 특징으로 압축했을 때 R²=0.922를 보고. PtPb3Bi는 예측 2.93 K, 측정 2.98 K. 단일 물질 검증을 전체 계열 일반화의 증명으로 해석하지 않는다.
+
+### 영상 확인 범위 보강
+- The Physics of Information — Dr. Wojciech Zurek, Institute for Quantum Computing, 2012-06-27: YouTube 공개 설명과 Filmot의 공개 영문 전사 페이지를 확인. 전사에서 “정보는 물리적 시스템의 상태로 표현되어야 한다”는 주장과, 고전역학·정보열역학·양자역학에서 정보와 상태의 관계가 달라지는 논지를 확인. 영상 화면을 직접 재생해 본 것은 아니다.
+- Matt Haig 인터뷰는 챕터/설명만 확인한 상태로 유지. 발언을 학습한 것으로 집계하지 않는다.
+
+### 오늘의 핵심 개념 정정·심화
+Landauer 한계는 모든 연산이나 모든 메모리 접근의 에너지 비용을 뜻하지 않는다. 온도 T의 열저장고와 접촉한 상태에서 논리적으로 비가역적인 1비트 초기화/삭제에 적용되는 최소 일의 하한이 k_B T ln 2다. 300 K에서는 약 2.87×10⁻²¹ J/bit다. 실제 칩의 총 에너지에는 트랜지스터 스위칭, 누설, 데이터 이동, 클록, 오류정정, 냉각 등 추가 항목이 포함되므로 Landauer 한계만으로 데이터센터 전력소비를 추정할 수 없다.
+- 실험적 근거: Bérut et al., Nature (2012), https://www.nature.com/articles/nature10872 — 단일 비트 모델에서 Landauer 한계의 실험 검증.
+- 추가 맥락: https://link.springer.com/article/10.1007/s10955-021-02733-1 — 정확도·속도·소산의 비용이 단순 Landauer 하한보다 커질 수 있음을 논의.
+
+### 오늘의 실적 재확인
+- 실제 영상 발언 전사 본문 확인: 1편.
+- 메타데이터/챕터만 확인한 영상 후보: 1편.
+- Nature 1차 논문 공식 페이지 대조: 3편.
+- 영상 화면 직접 시청: 0편.
+- 유튜브 수집기 최신 자동화 결과: 저장소에 남아 있는 2026-12-16 결과 기준 metadata 0/12, captions 0, frames 0. 2026-12-17 Actions 실행은 확인하지 못함.
+
+### 다음 질문
+AI 가속기에서 연산 에너지, SRAM/HBM 접근, 칩 간·랙 간 데이터 이동, 냉각을 동일한 작업량 기준으로 분해하면 어느 항목이 지배적인가? Landauer 하한과 실제 시스템 에너지의 간격을 혼동하지 말고, 공개 실측자료로 비교한다.

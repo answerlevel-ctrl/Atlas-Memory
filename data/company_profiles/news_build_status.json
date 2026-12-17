@@ -1,0 +1,19 @@
+{
+  "status": "completed",
+  "source": "Google News RSS search results; publisher attribution retained",
+  "universe_count": 1838,
+  "attempted_this_run": 50,
+  "stats_this_run": {
+    "queried": 50,
+    "with_news": 33,
+    "awareness_only": 5,
+    "understanding_eligible": 28,
+    "errors": 0
+  },
+  "total_profiles_saved": 72,
+  "profiles_with_news": 72,
+  "profiles_understanding_eligible": 61,
+  "remaining_without_two_articles": 1810,
+  "as_of": "2026-12-17T14:44:15.358022+00:00",
+  "errors": []
+}

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Build a 10,000-person, one-row-per-person hypothetical action and allocation ledger."""
 from __future__ import annotations
-import argparse, csv, json, random
+import argparse, csv, json, random, sys
 from collections import Counter
 from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
 from scripts.news_guests.simulate_news import load_guests, simulate as simulate_news
 from scripts.news_guests.simulate_virtual_markets import simulate as simulate_markets
-ROOT=Path(__file__).resolve().parents[2]
 DEFAULT_EVENT=ROOT/"data/news_events/kr_market_mix_2026-12-17.json"
 MODEL_VERSION="atlas_person_ledger_v1"
 

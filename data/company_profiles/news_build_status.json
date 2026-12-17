@@ -1,25 +1,19 @@
 {
-  "status": "completed_with_errors",
+  "status": "completed",
   "source": "Google News RSS search results; publisher attribution retained",
   "universe_count": 1838,
   "attempted_this_run": 50,
   "stats_this_run": {
-    "queried": 49,
-    "with_news": 28,
-    "awareness_only": 6,
-    "understanding_eligible": 22,
-    "errors": 1
+    "queried": 50,
+    "with_news": 21,
+    "awareness_only": 9,
+    "understanding_eligible": 12,
+    "errors": 0
   },
-  "total_profiles_saved": 131,
-  "profiles_with_news": 131,
-  "profiles_understanding_eligible": 120,
-  "remaining_without_two_independent_publishers": 1788,
-  "as_of": "2026-12-17T14:49:33.879561+00:00",
-  "errors": [
-    {
-      "ticker": "007330",
-      "name": "푸른저축은행",
-      "error": "HTTPError: HTTP Error 429: Too Many Requests"
-    }
-  ]
+  "total_profiles_saved": 177,
+  "profiles_with_news": 177,
+  "profiles_understanding_eligible": 159,
+  "remaining_without_two_independent_publishers": 1776,
+  "as_of": "2026-12-17T14:55:56.374262+00:00",
+  "errors": []
 }

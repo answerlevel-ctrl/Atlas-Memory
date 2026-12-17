@@ -1,6 +1,6 @@
 # Korean listed company profile seed
 
-This is the growing curated company-profile seed for the Atlas news-consumer simulation: 210 records (140 KOSPI, 70 KOSDAQ). It is intentionally a profile seed, not a claim of a complete KOSPI/KOSDAQ universe.
+This is the growing curated company-profile seed for the Atlas news-consumer simulation: 209 active-profile candidates (139 KOSPI, 70 KOSDAQ; one confirmed delisted company removed). It is intentionally a profile seed, not a claim of a complete KOSPI/KOSDAQ universe.
 
 Fields: ticker, Korean name, market, industry, products/revenue activities, thematic tags, listing-status verification flag, profile status, source basis, source URL and as-of date.
 
@@ -23,3 +23,11 @@ Important: Asiana Airlines (020560) is not in the current 114-record profile fil
 Added 96 curated company candidates in sectors including finance, power utilities, defense, robotics, biotech, semiconductor materials/equipment, shipbuilding supply chain, construction, food, travel, gaming, pharma, chemicals, auto parts and battery materials. New records are explicitly marked `candidate_current_listing_verify_exact_ticker`: company profile research and candidate ticker assignment are not a substitute for an exact join against the KRX active-security master. Do not enable these records for trading until that join and the delisted-security exclusion are complete.
 
 Current curated file size: 210 unique ticker strings. The file contains company-level common-share candidates only; it is not the complete exchange instrument universe and excludes ETFs/ETNs/preferred-share classes as a systematic universe.
+
+## Confirmed delisting removed
+
+Removed `010620 HD현대미포` from the active profile seed and archived it in `delisted_archive.jsonl`. HD Hyundai Mipo was absorbed by HD Hyundai Heavy Industries, with merger effective 2025-12-01 and delisting on 2025-12-15. Evidence: HD Hyundai's merger IR material and KRX delisted-security status. The surviving listed company is HD Hyundai Heavy Industries (329180).
+
+## Live KRX validator
+
+Run `python scripts/company_universe/validate_krx_universe.py` to download current KOSPI and KOSDAQ company-code masters from KIND and compare exact ticker codes. Unmatched profiles are quarantined rather than silently deleted. To classify confirmed delistings, also supply an official KRX delisted export using `--delisted-file`. The script has been committed but has not been executed against the live KRX download in this environment; therefore the remaining 209 records are candidates pending exact-code reconciliation.

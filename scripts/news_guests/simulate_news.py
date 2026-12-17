@@ -48,10 +48,11 @@ def interest_match(guest: dict, tags: list[str]) -> float:
         "부동산": {"부동산", "금리", "가계"},
         "국제정세": {"국제", "수출", "환율"},
     }
-    expanded = set(tags)
+    expanded = set()
     for item in interests:
-        expanded.update(aliases.get(item, set()))
-    return min(1.0, 0.25 + 0.75 * len(expanded.intersection(tags)) / max(1, len(tags)))
+        expanded.update(aliases.get(item, {item}))
+    overlap = len(expanded.intersection(tags)) / max(1, len(tags))
+    return min(1.0, 0.25 + 0.75 * overlap)
 
 
 def initial_reaction(guest: dict, event: dict) -> tuple[float, float]:

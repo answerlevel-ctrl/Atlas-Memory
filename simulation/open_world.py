@@ -128,7 +128,22 @@ def initialize(db,guests,seed=20261218):
     if db.execute("SELECT COUNT(*) FROM world").fetchone()[0]==0:
         db.execute("INSERT INTO world VALUES(1,0,?)",(seed,))
     existing=db.execute("SELECT COUNT(*) FROM agents").fetchone()[0]
-    if existing: return existing
+    if existing:
+        # Upgrade older worlds in place: enrich incomplete appearances without
+        # changing an agent's mood, location, relationships, finances, or identity.
+        required_appearance={"face_shape","eyes","eyebrows","nose","lips","skin_tone",
+                             "body_build","height_band","distinctive_feature"}
+        rows=db.execute("SELECT guest_id,traits,state FROM agents").fetchall()
+        for gid,traits_raw,state_raw in rows:
+            p=json.loads(traits_raw); st=json.loads(state_raw)
+            appearance=st.get("appearance",{})
+            if not required_appearance.issubset(appearance):
+                appearance_rng=seeded(seed,gid,"appearance-v2")
+                st["appearance"]=make_appearance(appearance_rng,p.get("age"))
+                db.execute("UPDATE agents SET state=? WHERE guest_id=?",
+                           (json.dumps(st,ensure_ascii=False),gid))
+        db.commit()
+        return existing
     guests=list(guests)
     by_region={}
     for p in guests: by_region.setdefault(p.get("region","중소도시"),[]).append(p)

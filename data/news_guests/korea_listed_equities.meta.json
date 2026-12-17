@@ -14,6 +14,7 @@
     "market",
     "ticker",
     "name",
+    "corp_code",
     "isin",
     "security_type",
     "sector",
@@ -24,5 +25,7 @@
     "Sector and ISIN intentionally blank/unclassified; do not infer them.",
     "Only active listed KOSPI and KOSDAQ entries; excludes KONEX, delisted companies, ETFs and non-equity instruments.",
     "This is a company/security identity universe, not a valuation or price dataset."
-  ]
+  ],
+  "corp_code_source": "DART/KRX-derived crosswalk corp_code matched on market+ticker; 2666/2666 mapped",
+  "corp_code_as_of": "2026-12-14"
 }

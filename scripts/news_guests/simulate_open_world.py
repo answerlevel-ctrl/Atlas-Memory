@@ -82,7 +82,12 @@ def learn(state, company, profile, day, rng, source):
 def simulate(guests, universe, profiles, event, days=30, seed=20261217):
     rng=random.Random(seed)
     by_market=defaultdict(list)
-    for c in universe: by_market[c["market"]].append(c)
+    by_sector=defaultdict(list)
+    by_ticker={}
+    for company in universe:
+        by_market[company["market"]].append(company)
+        by_ticker[company["ticker"]]=company
+        if company.get("sector"): by_sector[company["sector"]].append(company)
     states={g["guest_id"]:initial_state(g,rng) for g in guests}
     guest_by_id={g["guest_id"]:g for g in guests}
     mentions=set(event.get("company_mentions",[]))
@@ -126,12 +131,12 @@ def simulate(guests, universe, profiles, event, days=30, seed=20261217):
             actions[state["daily_life"]]+=1
             if target not in MEDIA_NODES: continue
             if rng.random() > min(.95,.12+.62*attention+.20*literacy): continue
+            # Pre-indexed lookup avoids scanning several thousand listings for
+            # every media exposure (10k residents x 30 days).
             pool=[]
-            for c in universe:
-                sector=c.get("sector","")
-                if sector and sector in interests: pool.append(c)
+            for sector in interests: pool.extend(by_sector.get(sector,[]))
             if mentions:
-                pool.extend(c for c in universe if c["ticker"] in mentions)
+                pool.extend(by_ticker[t] for t in mentions if t in by_ticker)
             if not pool: pool=universe
             company=rng.choice(pool)
             profile=profiles.get((company["market"],company["ticker"]))
@@ -172,7 +177,7 @@ def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--universe",required=True,type=Path)
     ap.add_argument("--profiles",default=ROOT/"data"/"company_profiles"/"verified_profiles.jsonl",type=Path)
-    ap.add_argument("--event",default="",type=Path)
+    ap.add_argument("--event",default=None,type=Path)
     ap.add_argument("--days",type=int,default=30)
     ap.add_argument("--seed",type=int,default=20261217)
     ap.add_argument("--output",type=Path,default=ROOT/"reports"/"open_world")

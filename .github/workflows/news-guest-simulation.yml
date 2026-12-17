@@ -47,6 +47,10 @@ jobs:
         env:
           DATA_GO_KR_SERVICE_KEY: ${{ secrets.DATA_GO_KR_SERVICE_KEY }}
         run: python scripts/news_guests/simulate_full_universe.py --seed 20261217 --event data/news_events/kr_market_retest_2026-12-17.json
+      - name: Simulate 10,000 residents in the text-only open world
+        run: |
+          UNIVERSE=$(ls -t reports/news_simulation/full_universe_*_universe.csv | head -n 1)
+          python scripts/news_guests/simulate_open_world.py --universe "$UNIVERSE" --days 30 --seed 20261217
       - name: Build and validate 10,000-person individual ledger
         run: >-
           python scripts/news_guests/simulate_individual_ledger.py

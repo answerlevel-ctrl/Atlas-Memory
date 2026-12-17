@@ -67,7 +67,7 @@ def learn(state, company, profile, day, rng, source):
     key=company["market"]+":"+company["ticker"]
     record=state["knowledge"].setdefault(key,{"market":company["market"],"ticker":company["ticker"],
         "name":company["name"],"awareness":0,"understanding":0,"facts":[],"last_seen_day":0,
-        "confidence":0,"source_types":[]})
+        "confidence":0,"source_types":[],"business_excerpt":"","profile_source_url":"","profile_as_of":""})
     record["awareness"]=min(100,record["awareness"]+rng.randint(8,22))
     record["last_seen_day"]=day
     if source not in record["source_types"]: record["source_types"].append(source)
@@ -75,6 +75,11 @@ def learn(state, company, profile, day, rng, source):
         record["understanding"]=min(100,record["understanding"]+rng.randint(12,28))
         for fact in profile.get("key_facts",[]):
             if fact not in record["facts"]: record["facts"].append(fact)
+        # Give residents a traceable fragment of the actual filing, not an invented summary.
+        if not record["business_excerpt"]:
+            record["business_excerpt"]=profile.get("business_description","")[:700]
+            record["profile_source_url"]=profile.get("source_url","")
+            record["profile_as_of"]=profile.get("as_of","")
         record["confidence"]=min(100,record["confidence"]+rng.randint(5,15))
     # No profile means the person knows the listed name/ticker, not what the firm does.
     return record
@@ -190,7 +195,7 @@ def main():
     with (a.output/"open_world_agents.csv").open("w",newline="",encoding="utf-8-sig") as f:
         w=csv.DictWriter(f,fieldnames=list(agents[0])); w.writeheader(); w.writerows(agents)
     with (a.output/"open_world_company_knowledge.csv").open("w",newline="",encoding="utf-8-sig") as f:
-        fields=["guest_id","market","ticker","name","awareness","understanding","facts","last_seen_day","confidence","source_types"]
+        fields=["guest_id","market","ticker","name","awareness","understanding","facts","business_excerpt","profile_source_url","profile_as_of","last_seen_day","confidence","source_types"]
         w=csv.DictWriter(f,fieldnames=fields); w.writeheader()
         for x in knowledge:
             x=dict(x); x["facts"]=" | ".join(x["facts"]); x["source_types"]=" | ".join(x["source_types"]); w.writerow(x)

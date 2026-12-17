@@ -19,7 +19,8 @@
 
 ## 파일 바로가기
 
-- [전체 기업 카탈로그 CSV — 이름·티커·제품·판매 품목·테마](company_catalog.csv)
+- [기업 사업·제품·테마 디렉터리 — 설명이 입력된 48개 기업](COMPANY_DIRECTORY.md)
+- [전체 기업 카탈로그 CSV — 2,666개 이름·티커·조사 상태](company_catalog.csv)
 - [뉴스 기반 기업 프로필 전체 JSONL](news_profiles.jsonl)
 - [뉴스 수집 상태 원본 JSON](news_build_status.json)
 - [상장 종목 원본 CSV](../news_guests/korea_listed_equities.csv)

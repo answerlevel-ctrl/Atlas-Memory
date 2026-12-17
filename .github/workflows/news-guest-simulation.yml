@@ -12,7 +12,10 @@ on:
   pull_request:
     paths:
       - "scripts/news_guests/**"
+      - "scripts/company_profiles/**"
+      - "data/company_profiles/**"
       - "tests/test_news_simulation.py"
+      - "tests/test_company_profiles.py"
       - ".github/workflows/news-guest-simulation.yml"
   workflow_dispatch:
 permissions:

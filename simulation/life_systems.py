@@ -36,7 +36,6 @@ def monthly_budget(person: Mapping, state: Mapping, month_key: str,
     r = stable_rng(person.get("guest_id", "unknown"), month_key, "budget-v1")
     annual = max(0, int(person.get("annual_income_krw", 0)))
     income = int(annual / 12 * (0.0 if unemployment else 1.0))
-    cash = max(0, int(state.get("cash", 0)))
     debt = max(0, int(state.get("debt", 0)))
     assets = max(0, int(state.get("assets", 0)))
     # Costs scale with household circumstances but are bounded to avoid runaway values.
@@ -46,14 +45,11 @@ def monthly_budget(person: Mapping, state: Mapping, month_key: str,
     housing = int(max(80_000, income * r.uniform(0.08, 0.24)) * cost_index)
     transport = int(max(25_000, income * r.uniform(0.025, 0.08)) * cost_index)
     debt_service = min(debt, int(debt * r.uniform(0.008, 0.025)))
-    available = income + (min(cash, 100_000) if income == 0 else 0)
+    available = income
     remaining = available - essential - housing - transport - debt_service
     discretionary = max(0, int(max(0, remaining) * r.uniform(0.15, 0.38)))
     savings = max(0, remaining - discretionary)
     deficit = max(0, -remaining)
-    # Asset-rich people may bridge a shortfall, but the budget records the deficit.
-    if assets == 0 and income == 0:
-        deficit += min(100_000, cash)
     return HouseholdBudget(income, essential, housing, transport,
                            discretionary, debt_service, savings, deficit)
 
@@ -63,7 +59,8 @@ def apply_monthly_budget(state: Mapping, budget: HouseholdBudget) -> dict:
     out = dict(state)
     cash = max(0, int(out.get("cash", 0)))
     out["cash"] = max(0, cash + budget.income - budget.essential -
-                      budget.housing - budget.transport - budget.debt_service)
+                      budget.housing - budget.transport - budget.debt_service -
+                      budget.discretionary)
     out["debt"] = max(0, int(out.get("debt", 0)) - budget.debt_service)
     out["monthly_budget"] = budget.to_dict()
     out["financial_strain"] = min(100, max(0, int(

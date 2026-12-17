@@ -1,6 +1,6 @@
 # Korean listed company profile seed
 
-This is the growing curated company-profile seed for the Atlas news-consumer simulation: 209 active-profile candidates (139 KOSPI, 70 KOSDAQ; one confirmed delisted company removed). It is intentionally a profile seed, not a claim of a complete KOSPI/KOSDAQ universe.
+This is the growing curated company-profile seed for the Atlas news-consumer simulation: 233 active-profile candidates (157 KOSPI, 76 KOSDAQ; excludes two confirmed delistings and one merger-effective suspended issuer). It is intentionally a profile seed, not a claim of a complete KOSPI/KOSDAQ universe.
 
 Fields: ticker, Korean name, market, industry, products/revenue activities, thematic tags, listing-status verification flag, profile status, source basis, source URL and as-of date.
 
@@ -31,3 +31,16 @@ Removed `010620 HD현대미포` from the active profile seed and archived it in 
 ## Live KRX validator
 
 Run `python scripts/company_universe/validate_krx_universe.py` to download current KOSPI and KOSDAQ company-code masters from KIND and compare exact ticker codes. Unmatched profiles are quarantined rather than silently deleted. To classify confirmed delistings, also supply an official KRX delisted export using `--delisted-file`. The script has been committed but has not been executed against the live KRX download in this environment; therefore the remaining 209 records are candidates pending exact-code reconciliation.
+
+## Multi-source discovery and status handling (2026-12-18)
+
+Profile discovery uses Investing.com as a secondary market-data/screener source; StocksKorea and KoreaStockCheck as secondary company-directory/profile sources; KRX KIND and KRX Data Marketplace as authoritative identity, security-code and listing-status sources; and DART/issuer IR materials for products, business segments, customers, risks and revenue composition. See `source_registry.json`.
+
+Confirmed delisted/absorbed issuers excluded from active profiles:
+- 010620 HD현대미포 — delisted 2025-12-15; archived.
+- 028150 GS홈쇼핑 — delisted 2021-07-16 after absorption by GS리테일; archived.
+
+Merger-effective but pending final deregistration as of this snapshot:
+- 020560 아시아나항공 — merger effective 2026-12-16; trading suspension 2026-12-14 through 2027-01-03; merger shares of Korean Air planned to list 2027-01-04. Removed from active tradable profiles and recorded in `corporate_actions_pending.jsonl`, not falsely labelled already delisted.
+
+Coverage note: Investing.com offers South Korea stock pages and screener fields, but its public landing page is not itself proof of a complete official KRX security master. KRX KIND is the primary universe anchor. The 233-record profile seed remains a curated sample, not a full bulk import of every KRX issuer.

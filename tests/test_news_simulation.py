@@ -41,6 +41,18 @@ class NewsSimulationTests(unittest.TestCase):
         self.assertTrue(all(-1 <= row["final_stance"] <= 1 for row in rows))
         self.assertEqual(summary["social_rounds"], 4)
 
+
+    def test_strong_positive_export_signal_can_trigger_buy(self):
+        event = dict(EVENT)
+        event["signals"] = {"export_industry": 1.0, "household_consumption": 0.0,
+                            "inflation": 0.0, "employment": 0.0, "market_risk": 0.0}
+        row = guest("NG-BUY", news_attention=100, risk_tolerance=95,
+                    source_trust=100, financial_literacy=100,
+                    portfolio=["국내주식", "미국주식"])
+        stance, attention = initial_reaction(row, event)
+        self.assertGreaterEqual(stance, 0.18)
+        self.assertEqual(choose_action(row, stance, attention), "buy")
+
     def test_attention_gate(self):
         row = guest("NG-LOW", news_attention=0)
         _, attention = initial_reaction(row, EVENT)

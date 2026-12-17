@@ -1,61 +1,47 @@
 {
   "audit_date": "2026-12-18",
-  "universe_path": "data/company_universe/krx_company_profiles_seed.jsonl",
-  "input_records": 114,
-  "unique_tickers": 114,
-  "ticker_format_errors": 0,
+  "active_profile_records": 209,
+  "markets": {
+    "KOSPI": 139,
+    "KOSDAQ": 70
+  },
+  "unique_tickers": 209,
   "duplicate_tickers": 0,
-  "confirmed_delisted_in_input": [],
-  "confirmed_nonexistent_tickers": [],
-  "removed_records": [],
-  "status": "preliminary_name_level_crosscheck_not_full_ticker_level_reconciliation",
+  "malformed_tickers": 0,
+  "confirmed_delisted_removed": [
+    {
+      "ticker": "010620",
+      "name": "HD현대미포",
+      "delisting_date": "2025-12-15",
+      "survivor": "HD현대중공업(329180)",
+      "reason": "absorbed merger"
+    }
+  ],
+  "unresolved_full_universe_join": 209,
+  "method": "Curated profile candidates plus targeted public evidence checks. This is not yet a full automated exact-code reconciliation of every row against the live KRX active master.",
   "official_sources": [
     {
-      "name": "KRX KIND current listed corporation directory",
-      "url": "https://kind.krx.co.kr/corpgeneral/corpList.do?currentPageSize=3000&fiscalYearEnd=all&location=all&method=searchCorpList&orderMode=3&orderStat=D&pageIndex=1&searchType=13"
+      "name": "KRX KIND listed corporation directory",
+      "url": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage"
     },
     {
       "name": "KRX delisted securities status",
       "url": "https://data.krx.co.kr/contents/MDC/STAT/issue/MDCSTAT238.jsp"
     },
     {
-      "name": "KIND delisting status",
+      "name": "KRX KIND delisting status",
       "url": "https://kind.krx.co.kr/investwarn/delcompany.do?method=searchDelCompanyMain"
     }
   ],
-  "verified_name_matches": [
-    "삼성전자",
-    "SK하이닉스",
-    "현대자동차",
-    "기아",
-    "POSCO홀딩스",
-    "LG화학",
-    "LG에너지솔루션",
-    "삼성SDI",
-    "LG생활건강",
-    "아모레퍼시픽",
-    "NAVER",
-    "카카오",
-    "KB금융",
-    "신한지주",
-    "하나금융지주",
-    "우리금융지주",
-    "디앤디파마텍",
-    "오비고",
-    "현대지에프홀딩스",
-    "알테오젠"
-  ],
-  "exclusions_or_notes": [
+  "delisting_evidence": [
     {
-      "ticker": "020560",
-      "name": "아시아나항공",
-      "status": "not_in_current_114_record_file",
-      "note": "Absorption merger with Korean Air took effect 2026-12-16; KRX directory still displayed the corporation in the current directory snapshot checked on 2026-12-18. Do not label delisted until KRX delisting date is confirmed."
+      "url": "https://hd-hhi.com/upload/irDataPt/HD%ED%98%84%EB%8C%80%EC%A4%91%EA%B3%B5%EC%97%85%20-%20HD%ED%98%84%EB%8C%80%EB%AF%B8%ED%8F%AC%20%ED%95%A9%EB%B3%91%20%EB%B0%8F%20%EC%82%AC%EC%97%85%20%EC%9E%AC%ED%8E%B8%28KOR%29.pdf",
+      "claim": "HD Hyundai Mipo dissolved into HD Hyundai Heavy Industries; merger effective 2025-12-01 and delisting 2025-12-15."
     }
   ],
-  "caveats": [
-    "A six-digit ticker format check is not proof that a security is currently listed.",
-    "KRX KIND current company directory and KRX delisted securities status are authoritative cross-check endpoints, but the available page extraction did not expose a machine-readable ticker-code join for all 114 records.",
-    "Therefore no records were deleted solely on an unverified suspicion. Full cleanup requires exporting the KRX active-list and delisted-list datasets and exact-joining ticker codes, not company-name search alone."
+  "limitations": [
+    "The live KRX corpList download has not yet been executed in this environment, so remaining 209 profiles are not certified active ticker-by-ticker.",
+    "The validator script downloads KRX KOSPI and KOSDAQ active company masters, quarantines unmatched codes, and only labels a security delisted when an official KRX delisted export is supplied.",
+    "Do not treat this curated 209-company sample as a complete KOSPI/KOSDAQ database."
   ]
 }

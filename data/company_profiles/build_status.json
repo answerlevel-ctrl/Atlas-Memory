@@ -1,6 +1,0 @@
-{
-  "status": "blocked_missing_api_key",
-  "required_secret": "OPENDART_API_KEY",
-  "profiles_written": 0,
-  "message": "No API key supplied; no profile claims were fabricated."
-}

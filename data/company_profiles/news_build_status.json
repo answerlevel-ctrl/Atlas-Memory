@@ -5,15 +5,15 @@
   "attempted_this_run": 50,
   "stats_this_run": {
     "queried": 50,
-    "with_news": 21,
+    "with_news": 14,
     "awareness_only": 9,
-    "understanding_eligible": 12,
+    "understanding_eligible": 5,
     "errors": 0
   },
-  "total_profiles_saved": 177,
-  "profiles_with_news": 177,
-  "profiles_understanding_eligible": 159,
-  "remaining_without_two_independent_publishers": 1776,
-  "as_of": "2026-12-17T14:55:56.374262+00:00",
+  "total_profiles_saved": 208,
+  "profiles_with_news": 208,
+  "profiles_understanding_eligible": 188,
+  "remaining_without_two_independent_publishers": 1771,
+  "as_of": "2026-12-18T00:05:12.255251+00:00",
   "errors": []
 }

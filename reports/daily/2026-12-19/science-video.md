@@ -168,4 +168,4 @@ This report has been critically self-checked against primary-source text where a
 - Method: GitHub Contents API create-file, then sequential update to finalize receipt
 - Result: success
 - Read-back verification: success; fetched the same path after write and confirmed title/date, full report length (18,090 characters before receipt finalization), and final receipt section
-- Commit URL: https://github.com/answerlevel-ctrl/Atlas-Memory/commit/14160ce486e49b36adeb7f13d061273d2abf6f4e
+- Commit URL: https://github.com/answerlevel-ctrl/Atlas-Memory/commit/74de9cd7e786bc13a5a2478655fbf864e4de6442

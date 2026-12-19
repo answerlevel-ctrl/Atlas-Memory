@@ -74,6 +74,8 @@ class EconomyRunOut(BaseModel):
     total_business_profit: float = 0
     layoffs: int = 0
     hires: int = 0
+    unserved_market_demand: float = 0
+    market_concentration_hhi: float = 0
 
 
 class PrototypeCitizenProfileOut(BaseModel):

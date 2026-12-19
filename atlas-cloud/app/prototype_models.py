@@ -23,7 +23,11 @@ class Household(Base):
 
 class Business(Base):
     __tablename__ = "businesses"
-    __table_args__ = (CheckConstraint("monthly_revenue >= 0 AND operating_cost >= 0", name="ck_business_finance_nonnegative"),)
+    __table_args__ = (CheckConstraint(
+        "monthly_revenue >= 0 AND operating_cost >= 0 "
+        "AND inventory_value >= 0 AND raw_material_inventory_value >= 0",
+        name="ck_business_finance_nonnegative",
+    ),)
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     code: Mapped[str] = mapped_column(String(32), nullable=False, unique=True, index=True)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
@@ -131,7 +135,10 @@ class BusinessMonthlyLedger(Base):
         CheckConstraint(
             "revenue >= 0 AND payroll >= 0 AND operating_cost >= 0 "
             "AND closing_cash >= 0 AND closing_debt >= 0 "
-            "AND market_share >= 0 AND capacity_utilization >= 0",
+            "AND market_share >= 0 AND capacity_utilization >= 0 "
+            "AND input_cost >= 0 AND production_value >= 0 "
+            "AND sales_from_inventory >= 0 AND closing_inventory_value >= 0 "
+            "AND labor_capacity_value >= 0 AND production_shortfall >= 0",
             name="ck_business_ledger_nonnegative",
         ),
     )

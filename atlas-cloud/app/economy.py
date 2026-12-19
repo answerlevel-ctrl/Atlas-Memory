@@ -5,6 +5,7 @@ import random
 from dataclasses import dataclass
 
 ENGINE_VERSION = "0.5.0"
+INVENTORY_TARGET_RATIO = 0.10
 
 
 @dataclass(frozen=True, slots=True)
@@ -281,6 +282,7 @@ def calculate_production_plan(
     productivity_index: float,
     *,
     labor_capacity_multiplier: float = 4.0,
+    inventory_target_ratio: float = INVENTORY_TARGET_RATIO,
 ) -> ProductionPlan:
     """Plan monthly output in monetary-value units, constrained by labor, plant and inputs.
 
@@ -291,7 +293,7 @@ def calculate_production_plan(
         demand_value, opening_finished_inventory, delivered_input_value,
         monthly_capacity, payroll, productivity_index, labor_capacity_multiplier,
     )
-    if min(values) < 0 or not 0 <= input_cost_ratio <= 1:
+    if min(values) < 0 or not 0 <= input_cost_ratio <= 1 or not 0 <= inventory_target_ratio <= 1:
         raise ValueError("production inputs must be nonnegative and input ratio must be in [0, 1]")
     if productivity_index <= 0 or labor_capacity_multiplier <= 0:
         raise ValueError("productivity and labor multiplier must be positive")
@@ -305,8 +307,9 @@ def calculate_production_plan(
         delivered_input_value / input_cost_ratio if input_cost_ratio > 0
         else float("inf")
     )
+    production_target = remaining_demand * (1.0 + inventory_target_ratio)
     production = min(
-        remaining_demand, monthly_capacity, labor_capacity, material_capacity
+        production_target, monthly_capacity, labor_capacity, material_capacity
     )
     production = round(max(0.0, production), 2)
     new_sales = min(remaining_demand, production)

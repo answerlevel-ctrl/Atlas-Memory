@@ -25,6 +25,11 @@ def test_seed_builds_complete_300_person_world(monkeypatch):
         assert session.scalar(select(func.count()).select_from(Citizen)) == 300
         assert session.scalar(select(func.count()).select_from(Household)) == 100
         assert session.scalar(select(func.count()).select_from(Business)) == 25
+        firms = session.scalars(select(Business).order_by(Business.id)).all()
+        assert len({firm.productivity_index for firm in firms}) > 1
+        assert len({firm.price_index for firm in firms}) > 1
+        assert len({firm.quality_index for firm in firms}) > 1
+        assert all(firm.monthly_capacity > 0 for firm in firms)
         assert session.scalar(select(func.count()).select_from(CitizenProfile)) == 300
         assert session.scalar(select(func.count()).select_from(CitizenTie)) > 300
         assert session.scalar(select(func.count()).select_from(Citizen).where(Citizen.age < 18)) > 0
@@ -62,3 +67,7 @@ def test_seed_builds_complete_300_person_world(monkeypatch):
     with TestingSession() as session:
         assert session.scalar(select(func.count()).select_from(CitizenMonthlyLedger)) == 300
         assert session.scalar(select(func.count()).select_from(BusinessMonthlyLedger)) == 25
+        firm_ledgers = session.query(BusinessMonthlyLedger).all()
+        assert len({row.revenue for row in firm_ledgers}) > 1
+        assert all(0 <= row.capacity_utilization <= 1 for row in firm_ledgers)
+        assert all(0 <= row.market_share <= 1 for row in firm_ledgers)

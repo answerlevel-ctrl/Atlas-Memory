@@ -128,6 +128,7 @@ class BusinessOut(BaseModel):
     product_name: str
     product_category: str
     inventory_value: float
+    raw_material_inventory_value: float
 
 
 class BusinessPage(BaseModel):

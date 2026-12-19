@@ -199,3 +199,21 @@ class BusinessStory(Base):
     strategic_goal: Mapped[str] = mapped_column(String(300), nullable=False)
     workplace_culture: Mapped[str] = mapped_column(String(240), nullable=False)
     narrative_status: Mapped[str] = mapped_column(String(32), nullable=False, default="active")
+
+
+class BusinessNarrativeEvent(Base):
+    """An immutable story event caused by a recorded virtual-economy outcome."""
+    __tablename__ = "business_narrative_events"
+    __table_args__ = (
+        UniqueConstraint("business_id", "period", "event_type", name="uq_business_story_event_period"),
+        CheckConstraint("severity >= 1 AND severity <= 5", name="ck_business_story_event_severity"),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    business_id: Mapped[int] = mapped_column(ForeignKey("businesses.id", ondelete="CASCADE"), nullable=False, index=True)
+    run_id: Mapped[int] = mapped_column(ForeignKey("economic_runs.id", ondelete="CASCADE"), nullable=False, index=True)
+    period: Mapped[str] = mapped_column(String(7), nullable=False, index=True)
+    event_type: Mapped[str] = mapped_column(String(48), nullable=False)
+    severity: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    title: Mapped[str] = mapped_column(String(160), nullable=False)
+    narrative: Mapped[str] = mapped_column(String(1200), nullable=False)
+    economic_basis: Mapped[str] = mapped_column(String(500), nullable=False)

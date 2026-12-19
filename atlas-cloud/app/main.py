@@ -8,7 +8,7 @@ from .database import Base, engine, get_session, upgrade_prototype_schema
 from .engine_core import EngineManifest, EngineRegistry
 from .economy import ENGINE_VERSION as ECONOMY_ENGINE_VERSION, INVENTORY_TARGET_RATIO, allocate_market_revenue, allocate_supply_chain, calculate_business_flow, calculate_citizen_flow, calculate_production_plan
 from .models import Citizen
-from .prototype_models import Business, BusinessMonthlyLedger, BusinessSupplyLedger, BusinessSupplyLink, CitizenMonthlyLedger, CitizenProfile, CitizenTie, EconomicRun, Household
+from .prototype_models import Business, BusinessStory, BusinessMonthlyLedger, BusinessSupplyLedger, BusinessSupplyLink, CitizenMonthlyLedger, CitizenProfile, CitizenTie, EconomicRun, Household
 from .schemas import (
     CitizenOut, CitizenPage, CitizenPatch, SummaryOut,
     EconomyRunRequest, EconomyRunOut,
@@ -168,6 +168,51 @@ def create_app(database_url: str | None = None) -> FastAPI:
             stmt = stmt.where(Business.is_active.is_(True))
         rows = session.scalars(stmt.order_by(Business.id)).all()
         return {"total": len(rows), "items": rows}
+
+    @app.get("/business-stories")
+    def list_business_stories(
+        sector: str | None = None,
+        session: Session = Depends(get_session),
+    ):
+        stmt = select(Business, BusinessStory).join(
+            BusinessStory, BusinessStory.business_id == Business.id
+        ).where(Business.is_active.is_(True))
+        if sector:
+            stmt = stmt.where(Business.sector == sector)
+        rows = session.execute(stmt.order_by(Business.id)).all()
+        return {"total": len(rows), "items": [{
+            "business_id": firm.id, "code": firm.code, "name": firm.name,
+            "sector": firm.sector, "product_name": firm.product_name,
+            "founded_year": story.founded_year, "founder_name": story.founder_name,
+            "founder_background": story.founder_background,
+            "founding_reason": story.founding_reason,
+            "defining_event": story.defining_event,
+            "current_conflict": story.current_conflict,
+            "strategic_goal": story.strategic_goal,
+            "workplace_culture": story.workplace_culture,
+            "narrative_status": story.narrative_status,
+        } for firm, story in rows]}
+
+    @app.get("/businesses/{business_id}/story")
+    def get_business_story(business_id: int, session: Session = Depends(get_session)):
+        firm = session.get(Business, business_id)
+        if firm is None:
+            raise HTTPException(status_code=404, detail="business not found")
+        story = session.scalar(select(BusinessStory).where(BusinessStory.business_id == business_id))
+        if story is None:
+            raise HTTPException(status_code=404, detail="business story not found")
+        return {
+            "business_id": firm.id, "code": firm.code, "name": firm.name,
+            "sector": firm.sector, "product_name": firm.product_name,
+            "founded_year": story.founded_year, "founder_name": story.founder_name,
+            "founder_background": story.founder_background,
+            "founding_reason": story.founding_reason,
+            "defining_event": story.defining_event,
+            "current_conflict": story.current_conflict,
+            "strategic_goal": story.strategic_goal,
+            "workplace_culture": story.workplace_culture,
+            "narrative_status": story.narrative_status,
+        }
 
     @app.get("/products")
     def list_products(

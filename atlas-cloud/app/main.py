@@ -15,13 +15,13 @@ from .schemas import (
     PrototypeCitizenProfileOut, PrototypeOverviewOut, BusinessOut, BusinessPage,
 )
 
-PLATFORM_VERSION = "0.8.0"
+PLATFORM_VERSION = "0.9.0"
 ENGINE_REGISTRY = EngineRegistry()
 for manifest in (
     EngineManifest("engine-kernel", "0.1.0", "1", 1, "implemented"),
     EngineManifest("citizens", "0.2.0", "1", 2, "prototype"),
     EngineManifest("economy", ECONOMY_ENGINE_VERSION, "1", 1, "prototype"),
-    EngineManifest("social", "0.0.0", "1", 1, "planned"),
+    EngineManifest("social", "0.1.0", "1", 1, "prototype"),
     EngineManifest("market", "0.2.0", "1", 2, "prototype"),
     EngineManifest("supply-chain", "0.1.0", "1", 1, "prototype"),
     EngineManifest("production", "0.1.0", "1", 1, "prototype"),

@@ -1,6 +1,6 @@
 import pytest
 
-from app.economy import calculate_business_flow, calculate_citizen_flow
+from app.economy import allocate_market_revenue, calculate_business_flow, calculate_citizen_flow
 
 
 def test_monthly_cashflow_identity_and_determinism():
@@ -55,3 +55,35 @@ def test_profitable_business_can_expand_headcount():
 def test_business_negative_inputs_rejected():
     with pytest.raises(ValueError):
         calculate_business_flow(1, -1, 0, 0, 0, 0, 0, 0)
+
+
+def test_market_rewards_productivity_quality_and_competitive_price():
+    firms = [
+        {"id": 1, "sector": "유통", "productivity": 1.0, "price": 1.0, "quality": 1.0, "capacity": 1_000_000},
+        {"id": 2, "sector": "유통", "productivity": 1.4, "price": 0.8, "quality": 1.3, "capacity": 1_000_000},
+    ]
+    result = allocate_market_revenue(1_000_000, firms)
+    assert result[2]["revenue"] > result[1]["revenue"]
+    assert sum(row["revenue"] for row in result.values()) == pytest.approx(1_000_000)
+
+
+def test_market_respects_capacity_and_does_not_invent_sales():
+    firms = [
+        {"id": 1, "sector": "식품제조", "productivity": 1.0, "price": 1.0, "quality": 1.0, "capacity": 100_000},
+        {"id": 2, "sector": "식품제조", "productivity": 1.0, "price": 1.0, "quality": 1.0, "capacity": 200_000},
+    ]
+    result = allocate_market_revenue(1_000_000, firms)
+    assert result[1]["revenue"] <= 100_000
+    assert result[2]["revenue"] <= 200_000
+    assert sum(row["revenue"] for row in result.values()) == pytest.approx(300_000)
+
+
+def test_market_sectors_do_not_compete_for_each_others_demand():
+    firms = [
+        {"id": 1, "sector": "의료", "productivity": 1.0, "price": 1.0, "quality": 1.0, "capacity": 2_000_000},
+        {"id": 2, "sector": "외식", "productivity": 1.0, "price": 1.0, "quality": 1.0, "capacity": 2_000_000},
+    ]
+    result = allocate_market_revenue(1_000_000, firms)
+    assert result[1]["sector_demand"] != result[2]["sector_demand"]
+    assert result[1]["market_share"] == pytest.approx(1.0)
+    assert result[2]["market_share"] == pytest.approx(1.0)

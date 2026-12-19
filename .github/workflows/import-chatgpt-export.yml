@@ -25,6 +25,16 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Refuse to process exports in a public repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PRIVATE=$(gh api "repos/${GITHUB_REPOSITORY}" --jq '.private')
+          if [ "$PRIVATE" != "true" ]; then
+            echo "::error::This repository is public. Change it to Private before uploading any conversation export."
+            exit 1
+          fi
+
       - name: Convert export to Markdown
         run: |
           python scripts/import_chatgpt_export.py raw/conversations.json --out conversations/imported

@@ -73,6 +73,7 @@ class EconomyRunOut(BaseModel):
 
 
 class PrototypeCitizenProfileOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
     citizen_id: int
     household_id: int
     employer_id: int | None

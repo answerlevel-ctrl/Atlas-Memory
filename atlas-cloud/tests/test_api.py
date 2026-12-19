@@ -6,7 +6,7 @@ from sqlalchemy.pool import StaticPool
 from app.database import Base, get_session
 from app.main import create_app
 from app.models import Citizen
-from app.prototype_models import Business, CitizenMonthlyLedger, CitizenProfile, EconomicRun, Household
+from app.prototype_models import Business, CitizenMonthlyLedger, CitizenProfile, CitizenTie, EconomicRun, Household
 
 
 def make_client():
@@ -94,3 +94,41 @@ def test_economy_run_rejects_non_synthetic_citizens():
         session.commit()
     response = client.post("/simulation/prototype/economy/run", json={"period": "2027-01"})
     assert response.status_code == 409
+
+
+
+def test_prototype_overview_and_character_profile():
+    client, TestingSession = make_client()
+    with TestingSession() as session:
+        household = Household(
+            code="HH-001", city="테스트도시", household_type="1인가구",
+            monthly_income=3000000, assets=1000000, debt=0,
+        )
+        business = Business(
+            code="CO-001", name="테스트기업", sector="서비스업",
+            monthly_revenue=5000000, operating_cost=3500000,
+            cash_assets=1000000, debt=0, is_active=True,
+        )
+        session.add_all([household, business])
+        session.flush()
+        session.add(CitizenProfile(
+            citizen_id=1, household_id=household.id, employer_id=business.id,
+            personality="신중함", life_goal="주거 안정", health_status="양호",
+            migration_status="정착", social_role="주민", legal_status="정상",
+        ))
+        session.add(CitizenTie(
+            citizen_a_id=1, citizen_b_id=2, relationship_type="친구", strength=0.5,
+        ))
+        # The tie endpoint is not yet exposed; this row is a fixture for overview counts.
+        session.commit()
+
+    overview = client.get("/prototype/overview")
+    assert overview.status_code == 200
+    assert overview.json()["citizens"] == 1
+    assert overview.json()["households"] == 1
+    assert overview.json()["businesses"] == 1
+    assert overview.json()["citizen_profiles"] == 1
+    assert overview.json()["social_ties"] == 1
+    profile = client.get("/citizens/1/profile")
+    assert profile.status_code == 200
+    assert profile.json()["personality"] == "신중함"

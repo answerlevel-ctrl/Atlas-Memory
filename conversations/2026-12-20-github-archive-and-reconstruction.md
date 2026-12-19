@@ -84,3 +84,25 @@ https://github.com/answerlevel-ctrl/Atlas-Memory/blob/main/archive/old-conversat
 https://github.com/answerlevel-ctrl/Atlas-Memory
 
 **현재 한계:** 이번 작업은 문서 구조와 운영 규칙을 정리한 것이다. 315장 전체 OCR, 대화 원문 전사, 자동 백업 구현은 여전히 미완료다.
+
+
+## 8. ChatGPT 원본 내보내기 파이프라인 초안 추가
+
+추가 파일:
+- [ChatGPT 내보내기·복원 안내](../docs/chatgpt-export-and-restore.md)
+- [대화 원문 기록 템플릿](../templates/conversation-record-template.md)
+- [JSON→Markdown 변환 스크립트](../scripts/import_chatgpt_export.py)
+- [GitHub Actions 변환 워크플로](../.github/workflows/import-chatgpt-export.yml)
+
+동작 설계:
+1. 사용자가 ChatGPT 설정에서 데이터 내보내기를 요청한다.
+2. 내보낸 ZIP에서 conversations.json을 추출한다.
+3. 저장소를 Private로 전환한 뒤 `raw/conversations.json` 경로에 업로드한다.
+4. GitHub Actions가 JSON을 날짜·대화별 Markdown으로 변환해 `conversations/imported/`에 커밋한다.
+5. 새 세션에서 필요한 Markdown 파일을 찾아 복원한다.
+
+안전장치:
+- 워크플로는 GitHub API로 저장소의 Private 여부를 확인하고, 공개 저장소면 변환을 중단하도록 수정했다.
+- 다만 이 검사는 업로드 자체를 막지는 못한다. 공개 저장소에 원본 JSON을 먼저 올리면 즉시 노출될 수 있으므로, Private 전환 전에는 절대로 업로드하지 않는다.
+- ChatGPT 계정과 GitHub 사이의 실시간 자동 동기화는 아니다. 사용자가 내보내기 파일을 올려야 파이프라인이 작동한다.
+- 워크플로는 아직 실제 ChatGPT 내보내기 파일로 실행 검증되지 않았다.

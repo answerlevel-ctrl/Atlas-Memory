@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from .database import Base, engine, get_session, upgrade_prototype_schema
 from .engine_core import EngineManifest, EngineRegistry
-from .economy import ENGINE_VERSION as ECONOMY_ENGINE_VERSION, allocate_market_revenue, allocate_supply_chain, calculate_business_flow, calculate_citizen_flow, calculate_production_plan
+from .economy import ENGINE_VERSION as ECONOMY_ENGINE_VERSION, INVENTORY_TARGET_RATIO, allocate_market_revenue, allocate_supply_chain, calculate_business_flow, calculate_citizen_flow, calculate_production_plan
 from .models import Citizen
 from .prototype_models import Business, BusinessMonthlyLedger, BusinessSupplyLedger, BusinessSupplyLink, CitizenMonthlyLedger, CitizenProfile, CitizenTie, EconomicRun, Household
 from .schemas import (
@@ -349,7 +349,10 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 "input_product": link.input_product, "input_cost_ratio": link.input_cost_ratio,
                 "monthly_supply_capacity": link.monthly_supply_capacity,
             } for link in supply_links],
-            {business_id: allocation["revenue"] for business_id, allocation in market_allocations.items()},
+            {
+                business_id: allocation["revenue"] * (1.0 + INVENTORY_TARGET_RATIO)
+                for business_id, allocation in market_allocations.items()
+            },
         )
         supply_by_link = {row["link_id"]: row for row in supply_result["deliveries"]}
         for link in supply_links:

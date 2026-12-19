@@ -70,6 +70,10 @@ class EconomyRunOut(BaseModel):
     business_count: int
     total_business_revenue: float
     total_business_cost: float
+    total_business_payroll: float = 0
+    total_business_profit: float = 0
+    layoffs: int = 0
+    hires: int = 0
 
 
 class PrototypeCitizenProfileOut(BaseModel):
@@ -96,3 +100,37 @@ class PrototypeOverviewOut(BaseModel):
     completed_economic_runs: int
     occupations: list[dict[str, object]]
     household_types: list[dict[str, object]]
+
+
+
+class BusinessOut(BaseModel):
+    id: int
+    code: str
+    name: str
+    sector: str
+    monthly_revenue: float
+    operating_cost: float
+    cash_assets: float
+    debt: float
+    is_active: bool
+    loss_streak: int
+
+
+class BusinessPage(BaseModel):
+    total: int
+    items: list[BusinessOut]
+
+
+class BusinessLedgerOut(BaseModel):
+    period: str
+    revenue: float
+    payroll: float
+    operating_cost: float
+    profit: float
+    opening_cash: float
+    closing_cash: float
+    opening_debt: float
+    closing_debt: float
+    headcount: int
+    layoffs: int
+    hires: int

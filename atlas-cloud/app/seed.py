@@ -5,52 +5,109 @@ from sqlalchemy import func, select
 
 from .database import Base, SessionLocal, engine
 from .models import Citizen
+from .prototype_models import Business, CitizenProfile, Household
 
-FAMILY = ["김", "이", "박", "최", "정", "강", "조", "윤", "장", "임"]
-GIVEN = ["민준", "서연", "도윤", "지우", "하준", "서윤", "주원", "하은", "지호", "수빈"]
-OCCUPATIONS = ["제조업", "서비스업", "연구직", "사무직", "운수업", "자영업", "교육직", "의료직", "구직", "학생"]
+FAMILY = ["김", "이", "박", "최", "정", "강", "조", "윤", "장", "임", "한", "오", "서", "신", "권"]
+GIVEN = ["민준", "서연", "도윤", "지우", "하준", "서윤", "주원", "하은", "지호", "수빈", "예준", "채원", "시우", "유진", "건우", "다은", "현우", "소율", "준서", "나은"]
+OCCUPATIONS = ["제조업", "서비스업", "연구직", "사무직", "운수업", "자영업", "교육직", "의료직", "구직", "학생", "건설업", "공공행정"]
 FIELDS = ["물리학", "화학", "생물학", "수학", "컴퓨터과학", "경제학", "재료과학", "의학", "환경과학", "공학"]
+SECTORS = ["식품제조", "유통", "운송", "의료", "교육", "건설", "정보서비스", "기계제조", "외식", "공공서비스"]
+PERSONALITIES = ["신중하고 관찰력이 좋음", "사교적이고 협상에 능함", "경쟁심이 강하고 성취 지향적", "내향적이며 깊게 몰입함", "충동적이지만 위기 대응이 빠름", "책임감이 강하고 현실적", "호기심이 많고 변화를 선호함"]
+GOALS = ["주거 안정", "가족 부양", "사업 확장", "전문성 확보", "경제적 독립", "건강 회복", "지역사회 기여", "새로운 삶의 시작"]
+HEALTH = ["양호", "만성질환 관리", "회복 중", "건강 취약"]
+MIGRATION = ["정착", "최근 이주", "외지 통근"]
 
 
-def seed(count: int = 10000, append: bool = False, seed_value: int = 20261220) -> int:
+def seed(count: int = 300, append: bool = False, seed_value: int = 20261220) -> int:
+    if count != 300:
+        raise ValueError("the first Atlas prototype is fixed at 300 citizens")
     Base.metadata.create_all(bind=engine)
     rng = random.Random(seed_value)
     with SessionLocal() as session:
         existing = session.scalar(select(func.count()).select_from(Citizen)) or 0
         if existing and not append:
             raise RuntimeError(f"database already contains {existing} citizens; pass --append explicitly")
-        start = (session.scalar(select(func.max(Citizen.id))) or 0) + 1
-        batch = []
+        if existing:
+            raise RuntimeError("prototype profile seeding requires an empty citizen database; refusing to mix datasets")
+        households = []
+        for idx in range(100):
+            household_type = rng.choices(["1인가구", "2인가구", "3인가구", "4인가구"], [24, 32, 28, 16])[0]
+            households.append(Household(
+                code=f"HH-{idx + 1:03d}", city="가상도시",
+                household_type=household_type,
+                monthly_income=0,
+                assets=round(rng.lognormvariate(15.2, 0.8), 2),
+                debt=round(rng.lognormvariate(14.5, 0.9), 2) if rng.random() < 0.48 else 0,
+            ))
+        businesses = []
+        for idx in range(25):
+            revenue = round(rng.uniform(12_000_000, 85_000_000), 2)
+            businesses.append(Business(
+                code=f"CO-{idx + 1:03d}",
+                name=f"{SECTORS[idx % len(SECTORS)]} {idx + 1:02d}",
+                sector=SECTORS[idx % len(SECTORS)],
+                monthly_revenue=revenue,
+                operating_cost=round(revenue * rng.uniform(0.68, 0.96), 2),
+                cash_assets=round(rng.uniform(5_000_000, 80_000_000), 2),
+                debt=round(rng.uniform(0, 45_000_000), 2),
+                is_active=True,
+            ))
+        session.add_all(households + businesses)
+        session.flush()
+
+        family_sizes = [3] * 100
+        citizen_rows = []
         for idx in range(count):
             age = max(18, min(90, int(rng.gauss(43, 17))))
-            occupation = rng.choices(OCCUPATIONS, weights=[18, 20, 8, 15, 8, 10, 5, 5, 6, 5])[0]
+            occupation = rng.choices(
+                OCCUPATIONS,
+                weights=[15, 17, 7, 14, 7, 9, 5, 5, 8, 5, 4, 4],
+            )[0]
             sex = "남성" if rng.random() < 0.5 else "여성"
-            income = 0 if occupation in {"구직", "학생"} else round(max(0, rng.lognormvariate(13.0, 0.45)), 0)
-            batch.append(Citizen(
-                id=start + idx,
-                full_name=rng.choice(FAMILY) + rng.choice(GIVEN),
-                sex=sex,
-                age=age,
-                occupation=occupation,
+            income = 0 if occupation in {"구직", "학생"} else round(max(0, rng.lognormvariate(13.05, 0.42)), 2)
+            citizen_rows.append(Citizen(
+                id=idx + 1,
+                full_name=f"{rng.choice(FAMILY)}{rng.choice(GIVEN)}{idx + 1:03d}",
+                sex=sex, age=age, occupation=occupation,
                 monthly_income=income,
-                assets=round(rng.lognormvariate(15.0, 1.0), 0),
-                debt=round(rng.lognormvariate(14.0, 1.0), 0) if rng.random() < 0.55 else 0,
+                assets=round(rng.lognormvariate(15.0, 1.0), 2),
+                debt=round(rng.lognormvariate(14.0, 1.0), 2) if rng.random() < 0.55 else 0,
                 city="가상도시",
                 scientist_field=rng.choice(FIELDS),
                 research_participation=(occupation == "연구직"),
                 data_origin="synthetic",
             ))
-        session.add_all(batch)
+        session.add_all(citizen_rows)
+        session.flush()
+
+        profiles = []
+        for idx, citizen in enumerate(citizen_rows):
+            household = households[idx // 3]
+            employer = None
+            if citizen.occupation not in {"구직", "학생"}:
+                employer = businesses[idx % len(businesses)]
+                household.monthly_income += citizen.monthly_income
+            profiles.append(CitizenProfile(
+                citizen_id=citizen.id,
+                household_id=household.id,
+                employer_id=employer.id if employer else None,
+                personality=rng.choice(PERSONALITIES),
+                life_goal=rng.choice(GOALS),
+                health_status=rng.choices(HEALTH, [78, 12, 7, 3])[0],
+                migration_status=rng.choices(MIGRATION, [86, 9, 5])[0],
+                social_role="사업주" if citizen.occupation == "자영업" else "주민",
+            ))
+        session.add_all(profiles)
         session.commit()
         return count
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--count", type=int, default=10000)
+    parser.add_argument("--count", type=int, default=300)
     parser.add_argument("--append", action="store_true")
     parser.add_argument("--seed", type=int, default=20261220)
     args = parser.parse_args()
-    if args.count < 1 or args.count > 100000:
-        parser.error("--count must be between 1 and 100000")
-    print(f"created {seed(args.count, args.append, args.seed)} synthetic citizens")
+    if args.count != 300:
+        parser.error("the first Atlas prototype is fixed at exactly 300 citizens")
+    print(f"created {seed(args.count, args.append, args.seed)} prototype citizens")

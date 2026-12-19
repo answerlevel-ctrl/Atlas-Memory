@@ -79,6 +79,8 @@ class EconomyRunOut(BaseModel):
     intermediate_goods_trade: float = 0
     supply_chain_fill_ratio: float = 1
     supply_links_processed: int = 0
+    total_production_value: float = 0
+    total_production_shortfall: float = 0
 
 
 class PrototypeCitizenProfileOut(BaseModel):

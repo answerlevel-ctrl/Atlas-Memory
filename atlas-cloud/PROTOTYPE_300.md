@@ -87,4 +87,15 @@ Business accounts keep payroll separate from non-payroll operating costs. Firm l
 - Supply accounting currently uses monetary values as a proxy, not physical kilograms/units. It is a one-tier procurement model: no multi-stage bill of materials, inventory depletion, transport delay, substitution, credit terms or dynamic supplier discovery.
 - Product identity is one prototype product per firm. There is no SKU catalogue, consumer-level choice model or endogenous price adjustment yet.
 
+
+## Firm production prototype (economy engine 0.5.0)
+
+- Monthly production is now calculated separately from sales. Each firm is constrained by its monthly plant-capacity value, payroll-derived labor capacity, and delivered raw-material value.
+- Labor capacity is estimated as monthly payroll × productivity index × 4.0. The multiplier is a provisional modeling assumption, not an empirically estimated production function.
+- The procurement plan includes a 10% target finished-goods buffer above expected final demand. Production may therefore exceed current-period sales, with the remainder carried as finished inventory.
+- Existing finished goods are sold before new production. Raw-material inventory carries forward after subtracting materials consumed in production.
+- Monthly business ledgers now record production value, sales from opening inventory, closing finished inventory, labor capacity, input consumption and unmet demand. The business record maintains finished-goods and raw-material inventory balances.
+- The production calculation currently uses monetary value as a common proxy rather than physical units. It does not yet model worker skill mix, shifts, machine-level bottlenecks, energy, depreciation, product-specific bills of materials, spoilage, or dynamic capacity investment.
+- Supplier delivery is still allocated by contractual monthly link capacity. This iteration constrains buyer production by delivered inputs, but does not yet solve a fully recursive multi-tier production network in which each supplier's own factory output is recalculated before deliveries are committed.
+
 The model is deliberately a small-town prototype, not an empirically calibrated macroeconomic model. Its demand allocation and hiring/layoff thresholds are transparent assumptions that must be calibrated against data before forecasting claims are made.

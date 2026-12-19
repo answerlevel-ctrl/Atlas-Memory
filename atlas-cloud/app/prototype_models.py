@@ -42,6 +42,7 @@ class Business(Base):
     product_name: Mapped[str] = mapped_column(String(100), nullable=False, default="기본상품")
     product_category: Mapped[str] = mapped_column(String(80), nullable=False, default="일반재화")
     inventory_value: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    raw_material_inventory_value: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
 
 
 class BusinessSupplyLink(Base):

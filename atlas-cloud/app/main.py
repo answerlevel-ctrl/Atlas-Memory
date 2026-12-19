@@ -189,6 +189,8 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 "closing_cash": ledger.closing_cash, "opening_debt": ledger.opening_debt,
                 "closing_debt": ledger.closing_debt, "headcount": ledger.headcount,
                 "layoffs": ledger.layoffs, "hires": ledger.hires,
+                "market_share": ledger.market_share,
+                "capacity_utilization": ledger.capacity_utilization,
             } for ledger, period in rows
         ]}
 

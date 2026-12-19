@@ -74,6 +74,20 @@ def seed(count: int = 300, seed_value: int = 20261220) -> int:
             ))
         session.add_all(households + businesses)
         session.flush()
+        stories = []
+        for idx, business in enumerate(businesses):
+            stories.append(BusinessStory(
+                business_id=business.id,
+                founded_year=2001 + ((idx * 7) % 23),
+                founder_name=FOUNDERS[idx % len(FOUNDERS)],
+                founder_background=BACKGROUNDS[(idx * 3) % len(BACKGROUNDS)],
+                founding_reason=FOUNDING_REASONS[(idx * 2) % len(FOUNDING_REASONS)],
+                defining_event=DEFINING_EVENTS[(idx * 3) % len(DEFINING_EVENTS)],
+                current_conflict=CURRENT_CONFLICTS[(idx * 2) % len(CURRENT_CONFLICTS)],
+                strategic_goal=STRATEGIC_GOALS[(idx * 3) % len(STRATEGIC_GOALS)],
+                workplace_culture=CULTURES[(idx * 4) % len(CULTURES)],
+            ))
+        session.add_all(stories)
         supply_links = []
         for idx, buyer in enumerate(businesses):
             supplier = businesses[(idx - 1) % len(businesses)]

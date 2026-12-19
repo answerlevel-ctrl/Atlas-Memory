@@ -50,7 +50,7 @@ class SummaryOut(BaseModel):
 
 class EconomyRunRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    period: str = Field(pattern=r"^\\d{4}-(0[1-9]|1[0-2])$")
+    period: str = Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
     seed: int = Field(default=20261220, ge=0, le=2147483647)
     world_id: str = Field(default="prototype-300", min_length=1, max_length=40)
 

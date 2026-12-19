@@ -40,15 +40,15 @@ def seed(count: int = 300, seed_value: int = 20261220) -> int:
             ))
         businesses = []
         for idx in range(25):
-            revenue = round(rng.uniform(12_000_000, 85_000_000), 2)
+            revenue = round(rng.uniform(3_000_000, 5_000_000), 2)
             businesses.append(Business(
                 code=f"CO-{idx + 1:03d}",
                 name=f"{SECTORS[idx % len(SECTORS)]} {idx + 1:02d}",
                 sector=SECTORS[idx % len(SECTORS)],
                 monthly_revenue=revenue,
-                operating_cost=round(revenue * rng.uniform(0.68, 0.96), 2),
-                cash_assets=round(rng.uniform(5_000_000, 80_000_000), 2),
-                debt=round(rng.uniform(0, 45_000_000), 2),
+                operating_cost=round(revenue * rng.uniform(0.12, 0.22), 2),
+                cash_assets=round(rng.uniform(5_000_000, 25_000_000), 2),
+                debt=round(rng.uniform(0, 15_000_000), 2),
                 is_active=True,
             ))
         session.add_all(households + businesses)

@@ -34,6 +34,11 @@ class Business(Base):
     debt: Mapped[float] = mapped_column(Float, nullable=False, default=0)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     loss_streak: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    productivity_index: Mapped[float] = mapped_column(Float, nullable=False, default=1.0)
+    price_index: Mapped[float] = mapped_column(Float, nullable=False, default=1.0)
+    quality_index: Mapped[float] = mapped_column(Float, nullable=False, default=1.0)
+    monthly_capacity: Mapped[float] = mapped_column(Float, nullable=False, default=10_000_000.0)
+    market_share: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
 
 
 class CitizenProfile(Base):
@@ -106,7 +111,8 @@ class BusinessMonthlyLedger(Base):
         UniqueConstraint("run_id", "business_id", name="uq_business_ledger_run_business"),
         CheckConstraint(
             "revenue >= 0 AND payroll >= 0 AND operating_cost >= 0 "
-            "AND closing_cash >= 0 AND closing_debt >= 0",
+            "AND closing_cash >= 0 AND closing_debt >= 0 "
+            "AND market_share >= 0 AND capacity_utilization >= 0",
             name="ck_business_ledger_nonnegative",
         ),
     )
@@ -124,3 +130,5 @@ class BusinessMonthlyLedger(Base):
     headcount: Mapped[int] = mapped_column(Integer, nullable=False)
     layoffs: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     hires: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    market_share: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    capacity_utilization: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)

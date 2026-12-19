@@ -139,9 +139,11 @@ def seed(count: int = 300, seed_value: int = 20261220) -> int:
         household_types = {1: "1인가구", 2: "2인가구", 3: "3인가구", 4: "4인가구"}
         for household, size in zip(households, family_sizes):
             household.household_type = household_types[size]
+        from .demographics import sample_population
+
+        demographic_rows = sample_population(count, rng)
         citizen_rows = []
-        for idx in range(count):
-            age = max(0, min(90, int(rng.gauss(39, 21))))
+        for idx, (age, sex) in enumerate(demographic_rows):
             if age < 7:
                 occupation = "아동"
             elif age < 19:
@@ -151,7 +153,6 @@ def seed(count: int = 300, seed_value: int = 20261220) -> int:
                     OCCUPATIONS,
                     weights=[15, 17, 7, 14, 7, 9, 5, 5, 8, 5, 4, 4],
                 )[0]
-            sex = "남성" if rng.random() < 0.5 else "여성"
             income = 0 if occupation in {"아동", "구직", "학생"} else round(max(0, rng.lognormvariate(13.05, 0.42)), 2)
             citizen_rows.append(Citizen(
                 id=idx + 1,

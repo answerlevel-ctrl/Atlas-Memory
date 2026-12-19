@@ -55,7 +55,11 @@ def seed(count: int = 300, append: bool = False, seed_value: int = 20261220) -> 
         session.add_all(households + businesses)
         session.flush()
 
-        family_sizes = [3] * 100
+        family_sizes = [1] * 10 + [2] * 10 + [3] * 50 + [4] * 30
+        rng.shuffle(family_sizes)
+        household_types = {1: "1인가구", 2: "2인가구", 3: "3인가구", 4: "4인가구"}
+        for household, size in zip(households, family_sizes):
+            household.household_type = household_types[size]
         citizen_rows = []
         for idx in range(count):
             age = max(18, min(90, int(rng.gauss(43, 17))))
@@ -81,22 +85,25 @@ def seed(count: int = 300, append: bool = False, seed_value: int = 20261220) -> 
         session.flush()
 
         profiles = []
-        for idx, citizen in enumerate(citizen_rows):
-            household = households[idx // 3]
-            employer = None
-            if citizen.occupation not in {"구직", "학생"}:
-                employer = businesses[idx % len(businesses)]
-                household.monthly_income += citizen.monthly_income
-            profiles.append(CitizenProfile(
-                citizen_id=citizen.id,
-                household_id=household.id,
+        citizen_index = 0
+        for household, family_size in zip(households, family_sizes):
+            for _ in range(family_size):
+                citizen = citizen_rows[citizen_index]
+                citizen_index += 1
+                employer = None
+                if citizen.occupation not in {"구직", "학생"}:
+                    employer = businesses[citizen_index % len(businesses)]
+                    household.monthly_income += citizen.monthly_income
+                profiles.append(CitizenProfile(
+                    citizen_id=citizen.id,
+                    household_id=household.id,
                 employer_id=employer.id if employer else None,
-                personality=rng.choice(PERSONALITIES),
-                life_goal=rng.choice(GOALS),
-                health_status=rng.choices(HEALTH, [78, 12, 7, 3])[0],
-                migration_status=rng.choices(MIGRATION, [86, 9, 5])[0],
-                social_role="사업주" if citizen.occupation == "자영업" else "주민",
-            ))
+                    personality=rng.choice(PERSONALITIES),
+                    life_goal=rng.choice(GOALS),
+                    health_status=rng.choices(HEALTH, [78, 12, 7, 3])[0],
+                    migration_status=rng.choices(MIGRATION, [86, 9, 5])[0],
+                    social_role="사업주" if citizen.occupation == "자영업" else "주민",
+                ))
         session.add_all(profiles)
         session.commit()
         return count

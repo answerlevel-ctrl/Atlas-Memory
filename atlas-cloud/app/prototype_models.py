@@ -39,6 +39,24 @@ class Business(Base):
     quality_index: Mapped[float] = mapped_column(Float, nullable=False, default=1.0)
     monthly_capacity: Mapped[float] = mapped_column(Float, nullable=False, default=10_000_000.0)
     market_share: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    product_name: Mapped[str] = mapped_column(String(100), nullable=False, default="기본상품")
+    product_category: Mapped[str] = mapped_column(String(80), nullable=False, default="일반재화")
+    inventory_units: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+
+
+class BusinessSupplyLink(Base):
+    __tablename__ = "business_supply_links"
+    __table_args__ = (
+        UniqueConstraint("supplier_id", "buyer_id", "input_product", name="uq_supply_link_product"),
+        CheckConstraint("supplier_id != buyer_id", name="ck_supply_not_self"),
+        CheckConstraint("input_cost_ratio > 0 AND input_cost_ratio <= 1", name="ck_supply_cost_ratio"),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    supplier_id: Mapped[int] = mapped_column(ForeignKey("businesses.id", ondelete="CASCADE"), nullable=False, index=True)
+    buyer_id: Mapped[int] = mapped_column(ForeignKey("businesses.id", ondelete="CASCADE"), nullable=False, index=True)
+    input_product: Mapped[str] = mapped_column(String(100), nullable=False)
+    input_cost_ratio: Mapped[float] = mapped_column(Float, nullable=False, default=0.2)
+    monthly_supply_capacity: Mapped[float] = mapped_column(Float, nullable=False, default=2_000_000.0)
 
 
 class CitizenProfile(Base):
@@ -132,3 +150,23 @@ class BusinessMonthlyLedger(Base):
     hires: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     market_share: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     capacity_utilization: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    input_cost: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    supply_fill_ratio: Mapped[float] = mapped_column(Float, nullable=False, default=1.0)
+    production_units: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+
+
+class BusinessSupplyLedger(Base):
+    __tablename__ = "business_supply_ledgers"
+    __table_args__ = (
+        UniqueConstraint("run_id", "supply_link_id", name="uq_supply_ledger_run_link"),
+        CheckConstraint("requested_amount >= 0 AND delivered_amount >= 0 AND unit_price >= 0", name="ck_supply_ledger_nonnegative"),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    run_id: Mapped[int] = mapped_column(ForeignKey("economic_runs.id", ondelete="CASCADE"), nullable=False, index=True)
+    supply_link_id: Mapped[int] = mapped_column(ForeignKey("business_supply_links.id", ondelete="CASCADE"), nullable=False, index=True)
+    supplier_id: Mapped[int] = mapped_column(ForeignKey("businesses.id"), nullable=False, index=True)
+    buyer_id: Mapped[int] = mapped_column(ForeignKey("businesses.id"), nullable=False, index=True)
+    input_product: Mapped[str] = mapped_column(String(100), nullable=False)
+    requested_amount: Mapped[float] = mapped_column(Float, nullable=False)
+    delivered_amount: Mapped[float] = mapped_column(Float, nullable=False)
+    unit_price: Mapped[float] = mapped_column(Float, nullable=False)

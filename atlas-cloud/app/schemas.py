@@ -122,6 +122,9 @@ class BusinessOut(BaseModel):
     quality_index: float
     monthly_capacity: float
     market_share: float
+    product_name: str
+    product_category: str
+    inventory_value: float
 
 
 class BusinessPage(BaseModel):

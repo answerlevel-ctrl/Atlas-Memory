@@ -1,0 +1,81 @@
+"""Prototype-only social and economic records.
+
+These tables are additive: the original citizen table remains backward compatible.
+"""
+from datetime import datetime, timezone
+
+from sqlalchemy import Boolean, CheckConstraint, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column
+
+from .database import Base
+
+
+class Household(Base):
+    __tablename__ = "households"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    code: Mapped[str] = mapped_column(String(32), nullable=False, unique=True, index=True)
+    city: Mapped[str] = mapped_column(String(80), nullable=False, default="가상도시")
+    household_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    monthly_income: Mapped[float] = mapped_column(Float, nullable=False, default=0)
+    assets: Mapped[float] = mapped_column(Float, nullable=False, default=0)
+    debt: Mapped[float] = mapped_column(Float, nullable=False, default=0)
+
+
+class Business(Base):
+    __tablename__ = "businesses"
+    __table_args__ = (CheckConstraint("monthly_revenue >= 0 AND operating_cost >= 0", name="ck_business_finance_nonnegative"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    code: Mapped[str] = mapped_column(String(32), nullable=False, unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(100), nullable=False)
+    sector: Mapped[str] = mapped_column(String(80), nullable=False)
+    monthly_revenue: Mapped[float] = mapped_column(Float, nullable=False, default=0)
+    operating_cost: Mapped[float] = mapped_column(Float, nullable=False, default=0)
+    cash_assets: Mapped[float] = mapped_column(Float, nullable=False, default=0)
+    debt: Mapped[float] = mapped_column(Float, nullable=False, default=0)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+
+
+class CitizenProfile(Base):
+    __tablename__ = "citizen_profiles"
+    citizen_id: Mapped[int] = mapped_column(ForeignKey("citizens.id", ondelete="CASCADE"), primary_key=True)
+    household_id: Mapped[int] = mapped_column(ForeignKey("households.id"), nullable=False, index=True)
+    employer_id: Mapped[int | None] = mapped_column(ForeignKey("businesses.id"), nullable=True, index=True)
+    personality: Mapped[str] = mapped_column(String(120), nullable=False)
+    life_goal: Mapped[str] = mapped_column(String(160), nullable=False)
+    health_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    migration_status: Mapped[str] = mapped_column(String(32), nullable=False, default="정착")
+    social_role: Mapped[str] = mapped_column(String(40), nullable=False, default="주민")
+
+
+class EconomicRun(Base):
+    __tablename__ = "economic_runs"
+    __table_args__ = (UniqueConstraint("world_id", "period", name="uq_economic_run_world_period"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    world_id: Mapped[str] = mapped_column(String(40), nullable=False, default="prototype-300")
+    data_scope: Mapped[str] = mapped_column(String(24), nullable=False, default="virtual_sim")
+    period: Mapped[str] = mapped_column(String(7), nullable=False, index=True)
+    seed: Mapped[int] = mapped_column(Integer, nullable=False)
+    engine_version: Mapped[str] = mapped_column(String(16), nullable=False, default="0.1.0")
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="completed")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+
+
+class CitizenMonthlyLedger(Base):
+    __tablename__ = "citizen_monthly_ledgers"
+    __table_args__ = (
+        UniqueConstraint("run_id", "citizen_id", name="uq_citizen_ledger_run_citizen"),
+        CheckConstraint("income >= 0 AND consumption >= 0 AND tax >= 0 AND transfers >= 0", name="ck_ledger_flows_nonnegative"),
+        CheckConstraint("closing_assets >= 0 AND closing_debt >= 0", name="ck_ledger_balances_nonnegative"),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    run_id: Mapped[int] = mapped_column(ForeignKey("economic_runs.id", ondelete="CASCADE"), nullable=False, index=True)
+    citizen_id: Mapped[int] = mapped_column(ForeignKey("citizens.id", ondelete="CASCADE"), nullable=False, index=True)
+    income: Mapped[float] = mapped_column(Float, nullable=False)
+    consumption: Mapped[float] = mapped_column(Float, nullable=False)
+    tax: Mapped[float] = mapped_column(Float, nullable=False)
+    transfers: Mapped[float] = mapped_column(Float, nullable=False)
+    opening_assets: Mapped[float] = mapped_column(Float, nullable=False)
+    closing_assets: Mapped[float] = mapped_column(Float, nullable=False)
+    opening_debt: Mapped[float] = mapped_column(Float, nullable=False)
+    closing_debt: Mapped[float] = mapped_column(Float, nullable=False)
+    net_worth_change: Mapped[float] = mapped_column(Float, nullable=False)

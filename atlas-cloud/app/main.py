@@ -249,10 +249,6 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 "closing_inventory_value": ledger.closing_inventory_value,
                 "labor_capacity_value": ledger.labor_capacity_value,
                 "production_shortfall": ledger.production_shortfall,
-                "sales_from_inventory": ledger.sales_from_inventory,
-                "closing_inventory_value": ledger.closing_inventory_value,
-                "labor_capacity_value": ledger.labor_capacity_value,
-                "production_shortfall": ledger.production_shortfall,
             } for ledger, period in rows
         ]}
 

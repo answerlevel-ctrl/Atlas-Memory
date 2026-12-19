@@ -249,6 +249,8 @@ def create_app(database_url: str | None = None) -> FastAPI:
             citizen_flows.append(flow)
             session.add(CitizenMonthlyLedger(
                 run_id=run.id, citizen_id=citizen.id,
+                employer_id=profile_by_citizen.get(citizen.id).employer_id if profile_by_citizen.get(citizen.id) else None,
+                occupation=citizen.occupation,
                 income=flow.income, consumption=flow.consumption,
                 tax=flow.tax, transfers=flow.transfers,
                 opening_assets=flow.opening_assets, closing_assets=flow.closing_assets,

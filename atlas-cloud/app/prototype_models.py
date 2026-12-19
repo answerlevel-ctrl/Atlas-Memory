@@ -45,6 +45,7 @@ class CitizenProfile(Base):
     health_status: Mapped[str] = mapped_column(String(32), nullable=False)
     migration_status: Mapped[str] = mapped_column(String(32), nullable=False, default="정착")
     social_role: Mapped[str] = mapped_column(String(40), nullable=False, default="주민")
+    legal_status: Mapped[str] = mapped_column(String(24), nullable=False, default="정상")
 
 
 class EconomicRun(Base):
@@ -79,3 +80,17 @@ class CitizenMonthlyLedger(Base):
     opening_debt: Mapped[float] = mapped_column(Float, nullable=False)
     closing_debt: Mapped[float] = mapped_column(Float, nullable=False)
     net_worth_change: Mapped[float] = mapped_column(Float, nullable=False)
+
+
+
+class CitizenTie(Base):
+    __tablename__ = "citizen_ties"
+    __table_args__ = (
+        UniqueConstraint("citizen_a_id", "citizen_b_id", name="uq_citizen_tie_pair"),
+        CheckConstraint("citizen_a_id < citizen_b_id", name="ck_citizen_tie_order"),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    citizen_a_id: Mapped[int] = mapped_column(ForeignKey("citizens.id", ondelete="CASCADE"), nullable=False, index=True)
+    citizen_b_id: Mapped[int] = mapped_column(ForeignKey("citizens.id", ondelete="CASCADE"), nullable=False, index=True)
+    relationship_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    strength: Mapped[float] = mapped_column(Float, nullable=False, default=0.5)

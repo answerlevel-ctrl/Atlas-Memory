@@ -111,6 +111,13 @@ def test_prototype_overview_and_character_profile():
         )
         session.add_all([household, business])
         session.flush()
+        session.add(Citizen(
+            id=2, full_name="두번째시민", sex="여성", age=31,
+            occupation="서비스업", monthly_income=2500000,
+            assets=500000, debt=0, city="테스트도시",
+            scientist_field="물리학", research_participation=False,
+            data_origin="synthetic",
+        ))
         session.add(CitizenProfile(
             citizen_id=1, household_id=household.id, employer_id=business.id,
             personality="신중함", life_goal="주거 안정", health_status="양호",
@@ -124,7 +131,7 @@ def test_prototype_overview_and_character_profile():
 
     overview = client.get("/prototype/overview")
     assert overview.status_code == 200
-    assert overview.json()["citizens"] == 1
+    assert overview.json()["citizens"] == 2
     assert overview.json()["households"] == 1
     assert overview.json()["businesses"] == 1
     assert overview.json()["citizen_profiles"] == 1

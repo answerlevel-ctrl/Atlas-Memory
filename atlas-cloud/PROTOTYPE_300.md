@@ -108,3 +108,13 @@ The model is deliberately a small-town prototype, not an empirically calibrated 
 - API: `GET /business-stories`, `GET /businesses/{business_id}/story`.
 - 현재 서사는 시뮬레이션 시작 시점의 고정된 기업 연혁과 현재 갈등이다. 경제 실행 결과에 따라 사건이 자동으로 진전되는 동적 서사 엔진은 아직 구현되지 않았다.
 - 인물·기업의 실제 역사로 오인하지 않도록 모두 합성 창작 데이터로 취급한다.
+
+
+## Economy-driven company narrative events (economy engine 0.6.0)
+
+- Each completed monthly firm result can generate immutable narrative events in `business_narrative_events`.
+- Event triggers are derived from the same period's recorded economic results: layoffs/hiring, consecutive losses, debt increases, supplier fill-rate shortfalls, unmet demand, high capacity utilization, and excess finished inventory.
+- Each event stores its period, event type, severity, prose, and the numeric/economic basis that triggered it. A uniqueness constraint prevents duplicate event types for the same firm and period.
+- APIs: `GET /business-events?period=YYYY-MM&event_type=...` and `GET /businesses/{id}/events`.
+- Narrative events are downstream observations only. They do not alter cash, debt, production, prices, employment, or citizen profiles. Accounting and production ledgers remain authoritative.
+- Trigger thresholds and prose are transparent prototype rules, not empirically calibrated causal estimates. The engine currently records event beats, not autonomous dialogue, board decisions, or multi-character scene generation.

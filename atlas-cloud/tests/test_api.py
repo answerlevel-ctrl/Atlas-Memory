@@ -57,3 +57,15 @@ def test_validation_and_missing():
     client = make_client()
     assert client.patch("/citizens/1", json={"age": 150}).status_code == 422
     assert client.get("/citizens/999").status_code == 404
+
+
+def test_engine_version_registry():
+    client = make_client()
+    response = client.get("/system/version")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["platform_version"] == "0.2.0"
+    engines = {item["engine_id"]: item for item in payload["engines"]}
+    assert engines["engine-kernel"]["status"] == "implemented"
+    assert engines["economy"]["status"] == "planned"
+    assert client.get("/system/engines").json()["total"] == len(engines)

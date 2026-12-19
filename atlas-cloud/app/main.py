@@ -167,6 +167,39 @@ def create_app(database_url: str | None = None) -> FastAPI:
         rows = session.scalars(stmt.order_by(Business.id)).all()
         return {"total": len(rows), "items": rows}
 
+    @app.get("/supply-chain")
+    def list_supply_chain(session: Session = Depends(get_session)):
+        rows = session.execute(
+            select(BusinessSupplyLink, Business.name)
+            .join(Business, Business.id == BusinessSupplyLink.supplier_id)
+            .order_by(BusinessSupplyLink.id)
+        ).all()
+        return {"total": len(rows), "items": [{
+            "id": link.id, "supplier_id": link.supplier_id, "supplier_name": supplier_name,
+            "buyer_id": link.buyer_id, "input_product": link.input_product,
+            "input_cost_ratio": link.input_cost_ratio,
+            "monthly_supply_capacity": link.monthly_supply_capacity,
+        } for link, supplier_name in rows]}
+
+    @app.get("/businesses/{business_id}/supply-history")
+    def get_business_supply_history(
+        business_id: int, limit: int = Query(default=24, ge=1, le=240),
+        session: Session = Depends(get_session),
+    ):
+        if session.get(Business, business_id) is None:
+            raise HTTPException(status_code=404, detail="business not found")
+        rows = session.execute(
+            select(BusinessSupplyLedger, EconomicRun.period)
+            .join(EconomicRun, BusinessSupplyLedger.run_id == EconomicRun.id)
+            .where((BusinessSupplyLedger.supplier_id == business_id) | (BusinessSupplyLedger.buyer_id == business_id))
+            .order_by(EconomicRun.period.desc(), BusinessSupplyLedger.id.desc()).limit(limit)
+        ).all()
+        return {"business_id": business_id, "items": [{
+            "period": period, "supplier_id": row.supplier_id, "buyer_id": row.buyer_id,
+            "input_product": row.input_product, "requested_amount": row.requested_amount,
+            "delivered_amount": row.delivered_amount,
+        } for row, period in rows]}
+
     @app.get("/businesses/{business_id}/ledger")
     def get_business_ledger(
         business_id: int,
@@ -191,6 +224,9 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 "layoffs": ledger.layoffs, "hires": ledger.hires,
                 "market_share": ledger.market_share,
                 "capacity_utilization": ledger.capacity_utilization,
+                "input_cost": ledger.input_cost,
+                "supply_fill_ratio": ledger.supply_fill_ratio,
+                "production_value": ledger.production_value,
             } for ledger, period in rows
         ]}
 
@@ -301,6 +337,10 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 unit_price=delivery["unit_price"],
             ))
 
+        total_consumer_sales = sum(
+            allocation["revenue"] * supply_result["buyer_fill_ratio"].get(business_id, 1.0)
+            for business_id, allocation in market_allocations.items()
+        )
         business_flows = []
         newly_unemployed = []
         unemployed = [
@@ -338,12 +378,12 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 opening_cash=flow.opening_cash, closing_cash=flow.closing_cash,
                 opening_debt=flow.opening_debt, closing_debt=flow.closing_debt,
                 headcount=flow.headcount, layoffs=flow.layoffs, hires=flow.hires,
-                market_share=allocation["market_share"],
+                market_share=allocation["market_share"] * supply_fill,
                 capacity_utilization=allocation["capacity_utilization"] * supply_fill,
                 input_cost=input_cost, supply_fill_ratio=supply_fill,
                 production_value=consumer_revenue,
             ))
-            business.market_share = allocation["market_share"]
+            business.market_share = allocation["market_share"] * supply_fill
             business.inventory_value = max(0.0, business.inventory_value + input_cost - consumer_revenue)
             business.monthly_revenue = flow.revenue
             business.cash_assets = flow.closing_cash
@@ -401,7 +441,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
             "total_business_profit": round(sum(x.profit for x in business_flows), 2),
             "layoffs": sum(x.layoffs for x in business_flows),
             "hires": sum(x.hires for x in business_flows),
-            "unserved_market_demand": round(max(0.0, total_market_demand - sum(x.revenue for x in business_flows)), 2),
+            "unserved_market_demand": round(max(0.0, total_market_demand - total_consumer_sales), 2),
             "intermediate_goods_trade": round(sum(supply_result["supplier_revenue"].values()), 2),
             "supply_chain_fill_ratio": round(
                 sum(supply_result["buyer_fill_ratio"].values()) / len(supply_result["buyer_fill_ratio"]), 6

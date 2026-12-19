@@ -183,3 +183,19 @@ class BusinessSupplyLedger(Base):
     requested_amount: Mapped[float] = mapped_column(Float, nullable=False)
     delivered_amount: Mapped[float] = mapped_column(Float, nullable=False)
     unit_price: Mapped[float] = mapped_column(Float, nullable=False)
+
+
+class BusinessStory(Base):
+    """Fictional, persistent company history and current narrative state."""
+    __tablename__ = "business_stories"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    business_id: Mapped[int] = mapped_column(ForeignKey("businesses.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+    founded_year: Mapped[int] = mapped_column(Integer, nullable=False)
+    founder_name: Mapped[str] = mapped_column(String(80), nullable=False)
+    founder_background: Mapped[str] = mapped_column(String(240), nullable=False)
+    founding_reason: Mapped[str] = mapped_column(String(500), nullable=False)
+    defining_event: Mapped[str] = mapped_column(String(500), nullable=False)
+    current_conflict: Mapped[str] = mapped_column(String(500), nullable=False)
+    strategic_goal: Mapped[str] = mapped_column(String(300), nullable=False)
+    workplace_culture: Mapped[str] = mapped_column(String(240), nullable=False)
+    narrative_status: Mapped[str] = mapped_column(String(32), nullable=False, default="active")

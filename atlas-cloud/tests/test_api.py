@@ -60,6 +60,18 @@ def test_validation_and_missing():
     assert client.get("/citizens/999").status_code == 404
 
 
+def test_market_schema_is_registered_and_overview_reports_empty_subsystem():
+    client, _ = make_client()
+    response = client.get("/market/overview")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["engine_version"] == "0.3.0"
+    assert payload["status"] == "prototype"
+    assert payload["market_scopes"] == {"observed": 0, "virtual_sim": 0}
+    assert payload["citizen_investor_profiles"] == 0
+    assert payload["implementation_note"].startswith("Schemas and core primitives exist")
+
+
 def test_engine_version_registry():
     client, _ = make_client()
     response = client.get("/system/version")

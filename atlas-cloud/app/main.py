@@ -5,12 +5,28 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .database import Base, engine, get_session
+from .engine_core import EngineManifest, EngineRegistry
 from .models import Citizen
 from .schemas import CitizenOut, CitizenPage, CitizenPatch, SummaryOut
 
+PLATFORM_VERSION = "0.2.0"
+ENGINE_REGISTRY = EngineRegistry()
+for manifest in (
+    EngineManifest("engine-kernel", "0.1.0", "1", 1, "implemented"),
+    EngineManifest("citizens", "0.1.0", "1", 1, "prototype"),
+    EngineManifest("economy", "0.0.0", "1", 1, "planned"),
+    EngineManifest("social", "0.0.0", "1", 1, "planned"),
+    EngineManifest("market", "0.0.0", "1", 1, "planned"),
+    EngineManifest("company-news", "0.0.0", "1", 1, "planned"),
+    EngineManifest("research", "0.0.0", "1", 1, "planned"),
+    EngineManifest("forecasting", "0.0.0", "1", 1, "planned"),
+    EngineManifest("narrative", "0.0.0", "1", 1, "planned"),
+):
+    ENGINE_REGISTRY.register(manifest)
+
 
 def create_app(database_url: str | None = None) -> FastAPI:
-    app = FastAPI(title="Atlas Cloud API", version="0.1.0")
+    app = FastAPI(title="Atlas Cloud API", version=PLATFORM_VERSION)
     if database_url is None:
         Base.metadata.create_all(bind=engine)
 
@@ -20,7 +36,19 @@ def create_app(database_url: str | None = None) -> FastAPI:
 
     @app.get("/health")
     def health():
-        return {"status": "ok", "service": "atlas-cloud", "version": "0.1.0"}
+        return {"status": "ok", "service": "atlas-cloud", "version": PLATFORM_VERSION}
+
+    @app.get("/system/version")
+    def system_version():
+        return {
+            "platform_version": PLATFORM_VERSION,
+            "api_version": "1",
+            "engines": ENGINE_REGISTRY.list(),
+        }
+
+    @app.get("/system/engines")
+    def list_engines():
+        return {"items": ENGINE_REGISTRY.list(), "total": len(ENGINE_REGISTRY.list())}
 
     @app.get("/citizens", response_model=CitizenPage)
     def list_citizens(

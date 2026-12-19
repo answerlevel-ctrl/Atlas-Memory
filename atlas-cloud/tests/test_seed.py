@@ -32,3 +32,10 @@ def test_seed_builds_complete_300_person_world(monkeypatch):
             .group_by(Household.household_type)
         ).all()
         assert sum(count for _, count in household_sizes) == 100
+        actual_sizes = session.execute(
+            select(CitizenProfile.household_id, func.count(CitizenProfile.citizen_id))
+            .group_by(CitizenProfile.household_id)
+        ).all()
+        assert len(actual_sizes) == 100
+        assert sum(count for _, count in actual_sizes) == 300
+        assert all(1 <= count <= 4 for _, count in actual_sizes)

@@ -338,6 +338,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 "capacity": business.monthly_capacity,
             } for business in businesses],
         )
+        business_by_id = {business.id: business for business in businesses}
         supply_links = session.scalars(select(BusinessSupplyLink).order_by(BusinessSupplyLink.id)).all()
         supply_result = allocate_supply_chain(
             [{
@@ -346,7 +347,9 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 "monthly_supply_capacity": link.monthly_supply_capacity,
             } for link in supply_links],
             {
-                business_id: allocation["revenue"] * (1.0 + INVENTORY_TARGET_RATIO)
+                business_id: max(
+                    0.0, allocation["revenue"] - business_by_id[business_id].inventory_value
+                ) * (1.0 + INVENTORY_TARGET_RATIO)
                 for business_id, allocation in market_allocations.items()
             },
         )

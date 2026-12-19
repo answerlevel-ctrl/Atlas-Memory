@@ -31,6 +31,7 @@ def test_additive_prototype_schema_upgrade_is_idempotent():
     assert "product_name" in business_columns
     assert "product_category" in business_columns
     assert "inventory_value" in business_columns
+    assert "raw_material_inventory_value" in business_columns
     assert "employer_id" in ledger_columns
     assert "occupation" in ledger_columns
     business_ledger_columns = {column["name"] for column in inspector.get_columns("business_monthly_ledgers")}
@@ -39,3 +40,7 @@ def test_additive_prototype_schema_upgrade_is_idempotent():
     assert "input_cost" in business_ledger_columns
     assert "supply_fill_ratio" in business_ledger_columns
     assert "production_value" in business_ledger_columns
+    assert "sales_from_inventory" in business_ledger_columns
+    assert "closing_inventory_value" in business_ledger_columns
+    assert "labor_capacity_value" in business_ledger_columns
+    assert "production_shortfall" in business_ledger_columns

@@ -6,9 +6,9 @@ from sqlalchemy.orm import Session
 
 from .database import Base, engine, get_session, upgrade_prototype_schema
 from .engine_core import EngineManifest, EngineRegistry
-from .economy import ENGINE_VERSION as ECONOMY_ENGINE_VERSION, allocate_market_revenue, calculate_business_flow, calculate_citizen_flow
+from .economy import ENGINE_VERSION as ECONOMY_ENGINE_VERSION, allocate_market_revenue, allocate_supply_chain, calculate_business_flow, calculate_citizen_flow
 from .models import Citizen
-from .prototype_models import Business, BusinessMonthlyLedger, CitizenMonthlyLedger, CitizenProfile, CitizenTie, EconomicRun, Household
+from .prototype_models import Business, BusinessMonthlyLedger, BusinessSupplyLedger, BusinessSupplyLink, CitizenMonthlyLedger, CitizenProfile, CitizenTie, EconomicRun, Household
 from .schemas import (
     CitizenOut, CitizenPage, CitizenPatch, SummaryOut,
     EconomyRunRequest, EconomyRunOut,
@@ -280,6 +280,27 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 "capacity": business.monthly_capacity,
             } for business in businesses],
         )
+        supply_links = session.scalars(select(BusinessSupplyLink).order_by(BusinessSupplyLink.id)).all()
+        supply_result = allocate_supply_chain(
+            [{
+                "id": link.id, "supplier_id": link.supplier_id, "buyer_id": link.buyer_id,
+                "input_product": link.input_product, "input_cost_ratio": link.input_cost_ratio,
+                "monthly_supply_capacity": link.monthly_supply_capacity,
+            } for link in supply_links],
+            {business_id: allocation["revenue"] for business_id, allocation in market_allocations.items()},
+        )
+        supply_by_link = {row["link_id"]: row for row in supply_result["deliveries"]}
+        for link in supply_links:
+            delivery = supply_by_link[link.id]
+            session.add(BusinessSupplyLedger(
+                run_id=run.id, supply_link_id=link.id,
+                supplier_id=link.supplier_id, buyer_id=link.buyer_id,
+                input_product=link.input_product,
+                requested_amount=delivery["requested_amount"],
+                delivered_amount=delivery["delivered_amount"],
+                unit_price=delivery["unit_price"],
+            ))
+
         business_flows = []
         newly_unemployed = []
         unemployed = [
@@ -296,9 +317,13 @@ def create_app(database_url: str | None = None) -> FastAPI:
             allocation = market_allocations.get(business.id, {
                 "revenue": 0.0, "market_share": 0.0, "capacity_utilization": 0.0,
             })
-            revenue = allocation["revenue"]
+            supply_fill = supply_result["buyer_fill_ratio"].get(business.id, 1.0)
+            consumer_revenue = round(allocation["revenue"] * supply_fill, 2)
+            intermediate_revenue = round(supply_result["supplier_revenue"].get(business.id, 0.0), 2)
+            revenue = round(consumer_revenue + intermediate_revenue, 2)
+            input_cost = round(supply_result["buyer_input_cost"].get(business.id, 0.0), 2)
             effective_operating_cost = round(
-                business.operating_cost / max(0.25, business.productivity_index), 2
+                business.operating_cost / max(0.25, business.productivity_index) + input_cost, 2
             )
             flow = calculate_business_flow(
                 business.id, revenue, payroll, effective_operating_cost,
@@ -314,9 +339,12 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 opening_debt=flow.opening_debt, closing_debt=flow.closing_debt,
                 headcount=flow.headcount, layoffs=flow.layoffs, hires=flow.hires,
                 market_share=allocation["market_share"],
-                capacity_utilization=allocation["capacity_utilization"],
+                capacity_utilization=allocation["capacity_utilization"] * supply_fill,
+                input_cost=input_cost, supply_fill_ratio=supply_fill,
+                production_units=consumer_revenue,
             ))
             business.market_share = allocation["market_share"]
+            business.inventory_units = max(0.0, business.inventory_units + supply_fill * business.monthly_capacity - consumer_revenue)
             business.monthly_revenue = flow.revenue
             business.cash_assets = flow.closing_cash
             business.debt = flow.closing_debt
@@ -374,6 +402,11 @@ def create_app(database_url: str | None = None) -> FastAPI:
             "layoffs": sum(x.layoffs for x in business_flows),
             "hires": sum(x.hires for x in business_flows),
             "unserved_market_demand": round(max(0.0, total_market_demand - sum(x.revenue for x in business_flows)), 2),
+            "intermediate_goods_trade": round(sum(supply_result["supplier_revenue"].values()), 2),
+            "supply_chain_fill_ratio": round(
+                sum(supply_result["buyer_fill_ratio"].values()) / len(supply_result["buyer_fill_ratio"]), 6
+            ) if supply_result["buyer_fill_ratio"] else 1.0,
+            "supply_links_processed": len(supply_result["deliveries"]),
             "market_concentration_hhi": round(sum(
                 (market_allocations.get(b.id, {}).get("revenue", 0.0) / total_market_demand) ** 2
                 for b in businesses

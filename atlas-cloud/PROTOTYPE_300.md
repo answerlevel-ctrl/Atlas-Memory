@@ -49,10 +49,12 @@ A world-period can be simulated only once. Later periods use the latest earlier 
 This is not yet a complete society simulator:
 
 - Household members are linked, but marriage, parent-child and friendship dynamics are not yet modeled as evolving behavior.
-- Sales are allocated evenly across active businesses; there is no differentiated product demand, price formation, inventories or production capacity yet.
+- Demand is split across broad sectors using fixed prototype weights, not measured household expenditure categories. Firms compete within sectors using a simple competitiveness score; this is not yet product-level price formation or a full input-output market.
 - The external-demand allowance is a provisional 15% of payroll, not a measured export series.
 - Payroll is the sum of current employee incomes; layoffs take effect in the following period, so the current month's wage ledger remains intact.
 - Hiring is a simple one-worker rule for profitable, liquid firms; vacancies, skills matching, recruitment time and investment are not modeled.
+- Productivity, quality, price and capacity indices are synthetic initial conditions. They are not estimates of real firms or empirically calibrated parameters.
+- Inventory, intermediate goods, supplier networks, taxes on firms, capital expenditure and dynamic price adjustment are not implemented yet.
 - Insolvency is represented by cash depletion, debt accumulation and conditional layoffs; formal bankruptcy, creditor defaults and firm entry/exit are not yet modeled.
 - Government transfers and policy are currently zero/placeholder; the tax rate and consumption propensity are provisional assumptions.
 - Health and legal status are profile attributes, not yet causal disease/crime event systems.
@@ -69,6 +71,8 @@ For existing prototype databases, API startup applies idempotent additive schema
 - `GET /businesses` — active firms and current financial state
 - `GET /businesses/{business_id}/ledger?limit=12` — monthly sales, payroll, costs, profit, cash, debt, headcount, layoffs and hires
 - `POST /simulation/prototype/economy/run` — advances both household and firm ledgers for one month
+
+Each prototype firm now has distinct productivity, price, quality and monthly revenue capacity indices. Household demand is first split across represented sectors using explicit provisional sector weights, then allocated among firms within each sector according to productivity × quality ÷ price. A firm cannot sell beyond its monthly capacity; unmet demand remains unserved rather than being counted as revenue. Higher productivity also reduces the firm's modeled operating-cost burden. Market share and capacity utilization are retained in the monthly business ledger.
 
 Business accounts keep payroll separate from non-payroll operating costs. Firm losses consume cash first and then increase debt. Repeated losses combined with weak liquidity or excessive debt trigger layoffs; layoffs set the worker's next-period wage to zero and change their occupation to job-seeking. Profitable, liquid firms can hire one unemployed adult, with a provisional wage based on their existing workforce. Household income is recalculated after these employment changes for the next period.
 

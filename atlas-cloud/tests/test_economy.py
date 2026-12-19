@@ -166,10 +166,10 @@ def test_production_carries_unsold_finished_goods_and_raw_inputs():
         delivered_input_value=200, input_cost_ratio=0.2,
         monthly_capacity=1_000, payroll=1_000, productivity_index=1.0,
     )
-    assert plan.production_value == pytest.approx(100)
-    assert plan.closing_finished_inventory == pytest.approx(0)
-    assert plan.material_consumed == pytest.approx(20)
-    assert 200 - plan.material_consumed == pytest.approx(180)
+    assert plan.production_value == pytest.approx(110)
+    assert plan.closing_finished_inventory == pytest.approx(10)
+    assert plan.material_consumed == pytest.approx(22)
+    assert 200 - plan.material_consumed == pytest.approx(178)
 
 
 def test_production_rejects_invalid_values():

@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from .database import Base, engine, get_session, upgrade_prototype_schema
 from .engine_core import EngineManifest, EngineRegistry
-from .economy import ENGINE_VERSION as ECONOMY_ENGINE_VERSION, allocate_market_revenue, allocate_supply_chain, calculate_business_flow, calculate_citizen_flow
+from .economy import ENGINE_VERSION as ECONOMY_ENGINE_VERSION, allocate_market_revenue, allocate_supply_chain, calculate_business_flow, calculate_citizen_flow, calculate_production_plan
 from .models import Citizen
 from .prototype_models import Business, BusinessMonthlyLedger, BusinessSupplyLedger, BusinessSupplyLink, CitizenMonthlyLedger, CitizenProfile, CitizenTie, EconomicRun, Household
 from .schemas import (
@@ -24,6 +24,7 @@ for manifest in (
     EngineManifest("social", "0.0.0", "1", 1, "planned"),
     EngineManifest("market", "0.2.0", "1", 2, "prototype"),
     EngineManifest("supply-chain", "0.1.0", "1", 1, "prototype"),
+    EngineManifest("production", "0.1.0", "1", 1, "prototype"),
     EngineManifest("company-news", "0.0.0", "1", 1, "planned"),
     EngineManifest("research", "0.0.0", "1", 1, "planned"),
     EngineManifest("forecasting", "0.0.0", "1", 1, "planned"),
@@ -244,6 +245,10 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 "input_cost": ledger.input_cost,
                 "supply_fill_ratio": ledger.supply_fill_ratio,
                 "production_value": ledger.production_value,
+                "sales_from_inventory": ledger.sales_from_inventory,
+                "closing_inventory_value": ledger.closing_inventory_value,
+                "labor_capacity_value": ledger.labor_capacity_value,
+                "production_shortfall": ledger.production_shortfall,
             } for ledger, period in rows
         ]}
 
@@ -354,10 +359,9 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 unit_price=delivery["unit_price"],
             ))
 
-        total_consumer_sales = sum(
-            allocation["revenue"] * supply_result["buyer_fill_ratio"].get(business_id, 1.0)
-            for business_id, allocation in market_allocations.items()
-        )
+        total_consumer_sales = 0.0
+        total_production_value = 0.0
+        total_production_shortfall = 0.0
         business_flows = []
         newly_unemployed = []
         unemployed = [
@@ -375,10 +379,30 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 "revenue": 0.0, "market_share": 0.0, "capacity_utilization": 0.0,
             })
             supply_fill = supply_result["buyer_fill_ratio"].get(business.id, 1.0)
-            consumer_revenue = round(allocation["revenue"] * supply_fill, 2)
+            delivered_inputs = supply_result["buyer_input_cost"].get(business.id, 0.0)
+            input_ratio = sum(
+                link.input_cost_ratio for link in supply_links if link.buyer_id == business.id
+            )
+            production_plan = calculate_production_plan(
+                demand_value=allocation["revenue"],
+                opening_finished_inventory=business.inventory_value,
+                delivered_input_value=business.raw_material_inventory_value + delivered_inputs,
+                input_cost_ratio=input_ratio,
+                monthly_capacity=business.monthly_capacity,
+                payroll=payroll,
+                productivity_index=business.productivity_index,
+            )
+            consumer_revenue = production_plan.sales_value
             intermediate_revenue = round(supply_result["supplier_revenue"].get(business.id, 0.0), 2)
             revenue = round(consumer_revenue + intermediate_revenue, 2)
-            input_cost = round(supply_result["buyer_input_cost"].get(business.id, 0.0), 2)
+            input_cost = production_plan.material_consumed
+            business.inventory_value = production_plan.closing_finished_inventory
+            business.raw_material_inventory_value = round(
+                max(0.0, business.raw_material_inventory_value + delivered_inputs - input_cost), 2
+            )
+            total_consumer_sales += consumer_revenue
+            total_production_value += production_plan.production_value
+            total_production_shortfall += production_plan.unfilled_demand
             effective_operating_cost = round(
                 business.operating_cost / max(0.25, business.productivity_index) + input_cost, 2
             )
@@ -395,12 +419,18 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 opening_cash=flow.opening_cash, closing_cash=flow.closing_cash,
                 opening_debt=flow.opening_debt, closing_debt=flow.closing_debt,
                 headcount=flow.headcount, layoffs=flow.layoffs, hires=flow.hires,
-                market_share=allocation["market_share"] * supply_fill,
-                capacity_utilization=allocation["capacity_utilization"] * supply_fill,
+                market_share=(consumer_revenue / allocation["sector_demand"])
+                    if allocation.get("sector_demand", 0) > 0 else 0.0,
+                capacity_utilization=production_plan.capacity_utilization,
                 input_cost=input_cost, supply_fill_ratio=supply_fill,
-                production_value=consumer_revenue,
+                production_value=production_plan.production_value,
+                sales_from_inventory=production_plan.sales_from_inventory,
+                closing_inventory_value=production_plan.closing_finished_inventory,
+                labor_capacity_value=production_plan.labor_capacity_value,
+                production_shortfall=production_plan.unfilled_demand,
             ))
-            business.market_share = allocation["market_share"] * supply_fill
+            business.market_share = (consumer_revenue / allocation["sector_demand"])
+                if allocation.get("sector_demand", 0) > 0 else 0.0
             business.monthly_revenue = flow.revenue
             business.cash_assets = flow.closing_cash
             business.debt = flow.closing_debt
@@ -459,6 +489,8 @@ def create_app(database_url: str | None = None) -> FastAPI:
             "hires": sum(x.hires for x in business_flows),
             "unserved_market_demand": round(max(0.0, total_market_demand - total_consumer_sales), 2),
             "intermediate_goods_trade": round(sum(supply_result["supplier_revenue"].values()), 2),
+            "total_production_value": round(total_production_value, 2),
+            "total_production_shortfall": round(total_production_shortfall, 2),
             "supply_chain_fill_ratio": round(
                 sum(supply_result["buyer_fill_ratio"].values()) / len(supply_result["buyer_fill_ratio"]), 6
             ) if supply_result["buyer_fill_ratio"] else 1.0,

@@ -356,7 +356,7 @@ def derive_business_narrative_events(
     """
     values = (revenue, debt_increase, supply_fill_ratio, production_shortfall,
               demand_value, capacity_utilization, closing_inventory, opening_inventory)
-    if min(values) < 0 or min(profit, ) != profit:
+    if min(values) < 0:
         raise ValueError("invalid narrative event inputs")
     events: list[dict[str, str | int]] = []
 

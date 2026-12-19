@@ -12,6 +12,9 @@ def test_additive_prototype_schema_upgrade_is_idempotent():
         connection.execute(text(
             "CREATE TABLE citizen_monthly_ledgers (id INTEGER PRIMARY KEY, citizen_id INTEGER)"
         ))
+        connection.execute(text(
+            "CREATE TABLE business_monthly_ledgers (id INTEGER PRIMARY KEY, business_id INTEGER)"
+        ))
 
     upgrade_prototype_schema(test_engine)
     upgrade_prototype_schema(test_engine)
@@ -20,5 +23,13 @@ def test_additive_prototype_schema_upgrade_is_idempotent():
     business_columns = {column["name"] for column in inspector.get_columns("businesses")}
     ledger_columns = {column["name"] for column in inspector.get_columns("citizen_monthly_ledgers")}
     assert "loss_streak" in business_columns
+    assert "productivity_index" in business_columns
+    assert "price_index" in business_columns
+    assert "quality_index" in business_columns
+    assert "monthly_capacity" in business_columns
+    assert "market_share" in business_columns
     assert "employer_id" in ledger_columns
     assert "occupation" in ledger_columns
+    business_ledger_columns = {column["name"] for column in inspector.get_columns("business_monthly_ledgers")}
+    assert "market_share" in business_ledger_columns
+    assert "capacity_utilization" in business_ledger_columns

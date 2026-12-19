@@ -249,6 +249,10 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 "closing_inventory_value": ledger.closing_inventory_value,
                 "labor_capacity_value": ledger.labor_capacity_value,
                 "production_shortfall": ledger.production_shortfall,
+                "sales_from_inventory": ledger.sales_from_inventory,
+                "closing_inventory_value": ledger.closing_inventory_value,
+                "labor_capacity_value": ledger.labor_capacity_value,
+                "production_shortfall": ledger.production_shortfall,
             } for ledger, period in rows
         ]}
 
@@ -429,8 +433,10 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 labor_capacity_value=production_plan.labor_capacity_value,
                 production_shortfall=production_plan.unfilled_demand,
             ))
-            business.market_share = (consumer_revenue / allocation["sector_demand"])
+            business.market_share = (
+                consumer_revenue / allocation["sector_demand"]
                 if allocation.get("sector_demand", 0) > 0 else 0.0
+            )
             business.monthly_revenue = flow.revenue
             business.cash_assets = flow.closing_cash
             business.debt = flow.closing_debt

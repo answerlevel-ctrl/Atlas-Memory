@@ -99,3 +99,12 @@ Business accounts keep payroll separate from non-payroll operating costs. Firm l
 - Supplier delivery is still allocated by contractual monthly link capacity. This iteration constrains buyer production by delivered inputs, but does not yet solve a fully recursive multi-tier production network in which each supplier's own factory output is recalculated before deliveries are committed.
 
 The model is deliberately a small-town prototype, not an empirically calibrated macroeconomic model. Its demand allocation and hiring/layoff thresholds are transparent assumptions that must be calibrated against data before forecasting claims are made.
+
+
+## 기업 서사 시스템 (prototype)
+
+- 25개 가상 기업에 서로 다른 상호·창업자·창업 배경·창업 동기·결정적 사건·현재 갈등·전략 목표·조직문화를 부여한다.
+- 기업 서사는 `business_stories` 테이블에 기업별 1건으로 저장되며, 기업 재무·생산 원장과 분리된다.
+- API: `GET /business-stories`, `GET /businesses/{business_id}/story`.
+- 현재 서사는 시뮬레이션 시작 시점의 고정된 기업 연혁과 현재 갈등이다. 경제 실행 결과에 따라 사건이 자동으로 진전되는 동적 서사 엔진은 아직 구현되지 않았다.
+- 인물·기업의 실제 역사로 오인하지 않도록 모두 합성 창작 데이터로 취급한다.

@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from .database import Base, engine, get_session, upgrade_prototype_schema
 from .engine_core import EngineManifest, EngineRegistry
-from .economy import ENGINE_VERSION as ECONOMY_ENGINE_VERSION, calculate_business_flow, calculate_citizen_flow
+from .economy import ENGINE_VERSION as ECONOMY_ENGINE_VERSION, allocate_market_revenue, calculate_business_flow, calculate_citizen_flow
 from .models import Citizen
 from .prototype_models import Business, BusinessMonthlyLedger, CitizenMonthlyLedger, CitizenProfile, CitizenTie, EconomicRun, Household
 from .schemas import (
@@ -268,6 +268,16 @@ def create_app(database_url: str | None = None) -> FastAPI:
             for citizen in employees
         )
         external_demand = total_payroll * 0.15
+        total_market_demand = total_consumption + external_demand
+        market_allocations = allocate_market_revenue(
+            total_market_demand,
+            [{
+                "id": business.id, "sector": business.sector,
+                "productivity": business.productivity_index,
+                "price": business.price_index, "quality": business.quality_index,
+                "capacity": business.monthly_capacity,
+            } for business in businesses],
+        )
         business_flows = []
         newly_unemployed = []
         unemployed = [
@@ -281,12 +291,15 @@ def create_app(database_url: str | None = None) -> FastAPI:
         for business in businesses:
             employees = employees_by_business[business.id]
             payroll = sum(citizen.monthly_income for citizen in employees)
-            revenue = (
-                (total_consumption + external_demand) / len(businesses)
-                if businesses else 0.0
+            allocation = market_allocations.get(business.id, {
+                "revenue": 0.0, "market_share": 0.0, "capacity_utilization": 0.0,
+            })
+            revenue = allocation["revenue"]
+            effective_operating_cost = round(
+                business.operating_cost / max(0.25, business.productivity_index), 2
             )
             flow = calculate_business_flow(
-                business.id, revenue, payroll, business.operating_cost,
+                business.id, revenue, payroll, effective_operating_cost,
                 business.cash_assets, business.debt, business.loss_streak,
                 len(employees),
             )
@@ -298,7 +311,10 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 opening_cash=flow.opening_cash, closing_cash=flow.closing_cash,
                 opening_debt=flow.opening_debt, closing_debt=flow.closing_debt,
                 headcount=flow.headcount, layoffs=flow.layoffs, hires=flow.hires,
+                market_share=allocation["market_share"],
+                capacity_utilization=allocation["capacity_utilization"],
             ))
+            business.market_share = allocation["market_share"]
             business.monthly_revenue = flow.revenue
             business.cash_assets = flow.closing_cash
             business.debt = flow.closing_debt
@@ -355,6 +371,11 @@ def create_app(database_url: str | None = None) -> FastAPI:
             "total_business_profit": round(sum(x.profit for x in business_flows), 2),
             "layoffs": sum(x.layoffs for x in business_flows),
             "hires": sum(x.hires for x in business_flows),
+            "unserved_market_demand": round(max(0.0, total_market_demand - sum(x.revenue for x in business_flows)), 2),
+            "market_concentration_hhi": round(sum(
+                (market_allocations.get(b.id, {}).get("revenue", 0.0) / total_market_demand) ** 2
+                for b in businesses
+            ), 6) if total_market_demand else 0.0,
         }
 
     return app

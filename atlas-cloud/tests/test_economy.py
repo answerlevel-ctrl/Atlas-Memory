@@ -1,6 +1,6 @@
 import pytest
 
-from app.economy import allocate_market_revenue, calculate_business_flow, calculate_citizen_flow
+from app.economy import allocate_market_revenue, allocate_supply_chain, calculate_business_flow, calculate_citizen_flow
 
 
 def test_monthly_cashflow_identity_and_determinism():
@@ -87,3 +87,42 @@ def test_market_sectors_do_not_compete_for_each_others_demand():
     assert result[1]["sector_demand"] != result[2]["sector_demand"]
     assert result[1]["market_share"] == pytest.approx(1.0)
     assert result[2]["market_share"] == pytest.approx(1.0)
+
+
+def test_supply_chain_delivers_inputs_and_records_supplier_revenue():
+    links = [
+        {"id": 1, "supplier_id": 10, "buyer_id": 20, "input_product": "강판",
+         "input_cost_ratio": 0.2, "monthly_supply_capacity": 500},
+        {"id": 2, "supplier_id": 10, "buyer_id": 30, "input_product": "강판",
+         "input_cost_ratio": 0.2, "monthly_supply_capacity": 500},
+    ]
+    result = allocate_supply_chain(links, {20: 2_000, 30: 2_000})
+    assert sum(x["delivered_amount"] for x in result["deliveries"]) == pytest.approx(1_000)
+    assert result["supplier_revenue"][10] == pytest.approx(1_000)
+    assert result["buyer_fill_ratio"][20] == pytest.approx(1.0)
+    assert result["buyer_fill_ratio"][30] == pytest.approx(1.0)
+
+
+def test_supplier_shortage_is_shared_proportionally_and_limits_buyer_output():
+    links = [
+        {"id": 1, "supplier_id": 10, "buyer_id": 20, "input_product": "반도체",
+         "input_cost_ratio": 0.5, "monthly_supply_capacity": 250},
+        {"id": 2, "supplier_id": 10, "buyer_id": 30, "input_product": "반도체",
+         "input_cost_ratio": 0.5, "monthly_supply_capacity": 250},
+    ]
+    result = allocate_supply_chain(links, {20: 1_000, 30: 1_000})
+    assert result["deliveries"][0]["delivered_amount"] == pytest.approx(250)
+    assert result["deliveries"][1]["delivered_amount"] == pytest.approx(250)
+    assert result["buyer_fill_ratio"][20] == pytest.approx(0.5)
+    assert result["buyer_fill_ratio"][30] == pytest.approx(0.5)
+
+
+def test_supply_chain_rejects_invalid_input_ratio_and_negative_output():
+    with pytest.raises(ValueError):
+        allocate_supply_chain(
+            [{"id": 1, "supplier_id": 2, "buyer_id": 3, "input_product": "부품",
+              "input_cost_ratio": 1.5, "monthly_supply_capacity": 100}],
+            {3: 100},
+        )
+    with pytest.raises(ValueError):
+        allocate_supply_chain([], {3: -1})

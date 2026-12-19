@@ -59,7 +59,9 @@ This is not yet a complete society simulator:
 - Science research remains separate; citizen profile fields do not automatically mutate from research outcomes.
 - The market, company/news, forecasting and narrative engines remain planned.
 
-The next validation step is to run the seed on a clean database, inspect the 300/100/25 counts, then run several consecutive months and test balance identities and state transitions.
+The seed test now creates all 300 citizens, 100 households and 25 firms, advances a complete monthly business/economy run, and checks that 300 citizen ledgers and 25 business ledgers are written. A separate API test advances two consecutive months and verifies that layoffs reduce the following month's household wage income.
+
+For existing prototype databases, API startup applies idempotent additive schema upgrades for the new business stress and monthly employment snapshot columns. This is a transitional migration helper; a versioned Alembic migration system is still planned before production deployment.
 
 
 ## Business-cycle API (engine 0.2.0)

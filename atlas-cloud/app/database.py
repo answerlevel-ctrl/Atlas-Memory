@@ -51,6 +51,7 @@ def upgrade_prototype_schema(target_engine=None) -> None:
                 "product_name": "VARCHAR(100) NOT NULL DEFAULT '기본상품'",
                 "product_category": "VARCHAR(80) NOT NULL DEFAULT '일반재화'",
                 "inventory_value": "FLOAT NOT NULL DEFAULT 0.0",
+                "raw_material_inventory_value": "FLOAT NOT NULL DEFAULT 0.0",
             }
             for column, definition in additions.items():
                 if column not in columns:

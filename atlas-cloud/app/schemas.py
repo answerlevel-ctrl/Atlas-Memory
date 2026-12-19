@@ -46,3 +46,27 @@ class SummaryOut(BaseModel):
     total_monthly_income: float
     total_assets: float
     total_debt: float
+
+
+class EconomyRunRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    period: str = Field(pattern=r"^\\d{4}-(0[1-9]|1[0-2])$")
+    seed: int = Field(default=20261220, ge=0, le=2147483647)
+    world_id: str = Field(default="prototype-300", min_length=1, max_length=40)
+
+
+class EconomyRunOut(BaseModel):
+    run_id: int
+    world_id: str
+    data_scope: str
+    period: str
+    engine_version: str
+    citizens_processed: int
+    total_income: float
+    total_consumption: float
+    total_tax: float
+    total_assets: float
+    total_debt: float
+    business_count: int
+    total_business_revenue: float
+    total_business_cost: float

@@ -185,41 +185,45 @@ class Trade:
 
 
 def match_limit_orders(orders: Iterable[LimitOrder]) -> list[Trade]:
-    """Match price-time priority orders at the resting order's price."""
-    buys = sorted(
-        (o for o in orders if o.side == "buy" and (o.remaining or 0) > 0),
-        key=lambda o: (-o.limit_price, o.created_at, o.order_id),
-    )
-    sells = sorted(
-        (o for o in orders if o.side == "sell" and (o.remaining or 0) > 0),
-        key=lambda o: (o.limit_price, o.created_at, o.order_id),
-    )
+    """Match price-time priority independently for every symbol book."""
+    books: dict[str, list[LimitOrder]] = {}
+    for order in orders:
+        if (order.remaining or 0) > 0:
+            books.setdefault(order.symbol, []).append(order)
+
     trades: list[Trade] = []
-    buy_index = sell_index = 0
-    while buy_index < len(buys) and sell_index < len(sells):
-        buy, sell = buys[buy_index], sells[sell_index]
-        if buy.symbol != sell.symbol:
-            # This first version processes one symbol book at a time.
-            break
-        if buy.limit_price < sell.limit_price:
-            break
-        quantity = min(buy.remaining or 0, sell.remaining or 0)
-        if quantity <= 0:
-            break
-        # The earlier resting order sets the execution price.
-        price = buy.limit_price if buy.created_at < sell.created_at else sell.limit_price
-        trades.append(Trade(
-            symbol=buy.symbol, buy_order_id=buy.order_id, sell_order_id=sell.order_id,
-            buyer_id=buy.citizen_id, seller_id=sell.citizen_id,
-            price=price, quantity=quantity,
-            executed_at=max(buy.created_at, sell.created_at),
-        ))
-        buy.remaining = (buy.remaining or 0) - quantity
-        sell.remaining = (sell.remaining or 0) - quantity
-        if buy.remaining == 0:
-            buy_index += 1
-        if sell.remaining == 0:
-            sell_index += 1
+    for symbol in sorted(books):
+        book = books[symbol]
+        buys = sorted(
+            (o for o in book if o.side == "buy"),
+            key=lambda o: (-o.limit_price, o.created_at, o.order_id),
+        )
+        sells = sorted(
+            (o for o in book if o.side == "sell"),
+            key=lambda o: (o.limit_price, o.created_at, o.order_id),
+        )
+        buy_index = sell_index = 0
+        while buy_index < len(buys) and sell_index < len(sells):
+            buy, sell = buys[buy_index], sells[sell_index]
+            if buy.limit_price < sell.limit_price:
+                break
+            quantity = min(buy.remaining or 0, sell.remaining or 0)
+            if quantity <= 0:
+                break
+            # The earlier resting order sets the execution price.
+            price = buy.limit_price if buy.created_at < sell.created_at else sell.limit_price
+            trades.append(Trade(
+                symbol=symbol, buy_order_id=buy.order_id, sell_order_id=sell.order_id,
+                buyer_id=buy.citizen_id, seller_id=sell.citizen_id,
+                price=price, quantity=quantity,
+                executed_at=max(buy.created_at, sell.created_at),
+            ))
+            buy.remaining = (buy.remaining or 0) - quantity
+            sell.remaining = (sell.remaining or 0) - quantity
+            if buy.remaining == 0:
+                buy_index += 1
+            if sell.remaining == 0:
+                sell_index += 1
     return trades
 
 

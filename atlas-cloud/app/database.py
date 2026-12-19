@@ -48,6 +48,9 @@ def upgrade_prototype_schema(target_engine=None) -> None:
                 "quality_index": "FLOAT NOT NULL DEFAULT 1.0",
                 "monthly_capacity": "FLOAT NOT NULL DEFAULT 10000000.0",
                 "market_share": "FLOAT NOT NULL DEFAULT 0.0",
+                "product_name": "VARCHAR(100) NOT NULL DEFAULT '기본상품'",
+                "product_category": "VARCHAR(80) NOT NULL DEFAULT '일반재화'",
+                "inventory_value": "FLOAT NOT NULL DEFAULT 0.0",
             }
             for column, definition in additions.items():
                 if column not in columns:
@@ -57,10 +60,17 @@ def upgrade_prototype_schema(target_engine=None) -> None:
 
         if "business_monthly_ledgers" in tables:
             columns = {item["name"] for item in inspector.get_columns("business_monthly_ledgers")}
-            for column in ("market_share", "capacity_utilization"):
+            ledger_additions = {
+                "market_share": "FLOAT NOT NULL DEFAULT 0.0",
+                "capacity_utilization": "FLOAT NOT NULL DEFAULT 0.0",
+                "input_cost": "FLOAT NOT NULL DEFAULT 0.0",
+                "supply_fill_ratio": "FLOAT NOT NULL DEFAULT 1.0",
+                "production_value": "FLOAT NOT NULL DEFAULT 0.0",
+            }
+            for column, definition in ledger_additions.items():
                 if column not in columns:
                     connection.execute(text(
-                        f"ALTER TABLE business_monthly_ledgers ADD COLUMN {column} FLOAT NOT NULL DEFAULT 0.0"
+                        f"ALTER TABLE business_monthly_ledgers ADD COLUMN {column} {definition}"
                     ))
 
         if "citizen_monthly_ledgers" in tables:

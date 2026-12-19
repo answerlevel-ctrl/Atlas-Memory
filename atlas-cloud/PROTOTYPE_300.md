@@ -94,7 +94,7 @@ Business accounts keep payroll separate from non-payroll operating costs. Firm l
 - Labor capacity is estimated as monthly payroll × productivity index × 4.0. The multiplier is a provisional modeling assumption, not an empirically estimated production function.
 - The procurement plan includes a 10% target finished-goods buffer above expected final demand. Production may therefore exceed current-period sales, with the remainder carried as finished inventory.
 - Existing finished goods are sold before new production. Raw-material inventory carries forward after subtracting materials consumed in production.
-- Monthly business ledgers now record production value, sales from opening inventory, closing finished inventory, labor capacity, input consumption and unmet demand. The business record maintains finished-goods and raw-material inventory balances.
+- Monthly business ledgers now record production value, sales from opening inventory, closing finished-goods inventory, closing raw-material inventory, labor capacity, input consumption and unmet demand. The business record maintains both inventory balances.
 - The production calculation currently uses monetary value as a common proxy rather than physical units. It does not yet model worker skill mix, shifts, machine-level bottlenecks, energy, depreciation, product-specific bills of materials, spoilage, or dynamic capacity investment.
 - Supplier delivery is still allocated by contractual monthly link capacity. This iteration constrains buyer production by delivered inputs, but does not yet solve a fully recursive multi-tier production network in which each supplier's own factory output is recalculated before deliveries are committed.
 

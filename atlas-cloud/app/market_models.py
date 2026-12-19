@@ -128,3 +128,65 @@ class MarketTrade(Base):
     quantity: Mapped[int] = mapped_column(Integer, nullable=False)
     execution_sequence: Mapped[int] = mapped_column(Integer, nullable=False)
     executed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+
+
+
+class SecurityMaster(Base):
+    __tablename__ = "market_securities"
+    __table_args__ = (
+        UniqueConstraint("market_scope", "symbol", name="uq_market_security_scope_symbol"),
+        CheckConstraint("market_scope IN ('observed', 'virtual_sim')", name="ck_security_scope"),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    market_scope: Mapped[str] = mapped_column(String(16), nullable=False)
+    symbol: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    exchange: Mapped[str] = mapped_column(String(24), nullable=False)
+    issuer_business_id: Mapped[int | None] = mapped_column(ForeignKey("businesses.id"), nullable=True, index=True)
+    currency: Mapped[str] = mapped_column(String(8), nullable=False, default="KRW")
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="active")
+    data_origin: Mapped[str] = mapped_column(String(24), nullable=False, default="synthetic")
+
+
+class InvestorAccount(Base):
+    __tablename__ = "investor_accounts"
+    __table_args__ = (
+        UniqueConstraint("citizen_id", "market_scope", name="uq_investor_account_citizen_scope"),
+        CheckConstraint("cash_balance_minor >= 0", name="ck_investor_cash_nonnegative"),
+        CheckConstraint("market_scope = 'virtual_sim'", name="ck_investor_account_virtual_only"),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    citizen_id: Mapped[int] = mapped_column(ForeignKey("citizens.id", ondelete="CASCADE"), nullable=False, index=True)
+    market_scope: Mapped[str] = mapped_column(String(16), nullable=False, default="virtual_sim")
+    cash_balance_minor: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    account_status: Mapped[str] = mapped_column(String(16), nullable=False, default="active")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+
+
+class SecurityPosition(Base):
+    __tablename__ = "security_positions"
+    __table_args__ = (
+        UniqueConstraint("account_id", "security_id", name="uq_security_position_account_security"),
+        CheckConstraint("quantity >= 0", name="ck_security_position_quantity"),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    account_id: Mapped[int] = mapped_column(ForeignKey("investor_accounts.id", ondelete="CASCADE"), nullable=False, index=True)
+    security_id: Mapped[int] = mapped_column(ForeignKey("market_securities.id"), nullable=False, index=True)
+    quantity: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    average_cost_minor: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+
+
+class CashLedger(Base):
+    __tablename__ = "investor_cash_ledger"
+    __table_args__ = (
+        UniqueConstraint("idempotency_key", name="uq_investor_cash_ledger_idempotency"),
+        CheckConstraint("amount_minor != 0", name="ck_cash_ledger_nonzero"),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    account_id: Mapped[int] = mapped_column(ForeignKey("investor_accounts.id", ondelete="CASCADE"), nullable=False, index=True)
+    amount_minor: Mapped[int] = mapped_column(Integer, nullable=False)
+    entry_type: Mapped[str] = mapped_column(String(24), nullable=False)
+    reference_type: Mapped[str] = mapped_column(String(24), nullable=False)
+    reference_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    idempotency_key: Mapped[str] = mapped_column(String(100), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))

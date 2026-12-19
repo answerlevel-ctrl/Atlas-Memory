@@ -27,3 +27,41 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False
 def get_session() -> Generator[Session, None, None]:
     with SessionLocal() as session:
         yield session
+
+
+def upgrade_prototype_schema(target_engine=None) -> None:
+    """Apply small, idempotent additive upgrades for pre-Alembic prototype databases."""
+    from sqlalchemy import inspect, text
+
+    target = target_engine or engine
+    inspector = inspect(target)
+    tables = set(inspector.get_table_names())
+    dialect = target.dialect.name
+
+    with target.begin() as connection:
+        if "businesses" in tables:
+            columns = {item["name"] for item in inspector.get_columns("businesses")}
+            if "loss_streak" not in columns:
+                connection.execute(text(
+                    "ALTER TABLE businesses ADD COLUMN loss_streak INTEGER NOT NULL DEFAULT 0"
+                ))
+
+        if "citizen_monthly_ledgers" in tables:
+            columns = {item["name"] for item in inspector.get_columns("citizen_monthly_ledgers")}
+            if "employer_id" not in columns:
+                if dialect == "sqlite":
+                    statement = (
+                        "ALTER TABLE citizen_monthly_ledgers "
+                        "ADD COLUMN employer_id INTEGER NULL REFERENCES businesses(id)"
+                    )
+                else:
+                    statement = (
+                        "ALTER TABLE citizen_monthly_ledgers "
+                        "ADD COLUMN employer_id INTEGER NULL REFERENCES businesses(id)"
+                    )
+                connection.execute(text(statement))
+            if "occupation" not in columns:
+                connection.execute(text(
+                    "ALTER TABLE citizen_monthly_ledgers "
+                    "ADD COLUMN occupation VARCHAR(80) NOT NULL DEFAULT '미상'"
+                ))

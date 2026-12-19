@@ -114,6 +114,11 @@ class BusinessOut(BaseModel):
     debt: float
     is_active: bool
     loss_streak: int
+    productivity_index: float
+    price_index: float
+    quality_index: float
+    monthly_capacity: float
+    market_share: float
 
 
 class BusinessPage(BaseModel):

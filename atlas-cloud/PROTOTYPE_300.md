@@ -36,7 +36,7 @@ curl -X POST http://localhost:8000/simulation/prototype/economy/run \
   -d '{"period":"2027-01","seed":20261220,"world_id":"prototype-300"}'
 ```
 
-The run records a monthly ledger for each synthetic citizen. It calculates income, a provisional consumption rule, tax, asset drawdown/saving and debt changes. The identity checked for each citizen is:
+The run records monthly ledgers for each synthetic citizen and active business. It calculates household income, consumption, tax, asset drawdown/saving and debt changes; business sales from local consumer demand plus a small explicit external-demand allowance; payroll; operating costs; profit/loss; cash and debt financing; and conditional layoffs or hiring. The identity checked for each citizen is:
 
 ```text
 change in net worth = income + transfers - consumption - tax
@@ -49,10 +49,25 @@ A world-period can be simulated only once. Later periods use the latest earlier 
 This is not yet a complete society simulator:
 
 - Household members are linked, but marriage, parent-child and friendship dynamics are not yet modeled as evolving behavior.
-- Business revenue/costs are initial reference values; firm production, payroll, investment, insolvency and bankruptcy are not yet simulated.
+- Sales are allocated evenly across active businesses; there is no differentiated product demand, price formation, inventories or production capacity yet.
+- The external-demand allowance is a provisional 15% of payroll, not a measured export series.
+- Payroll is the sum of current employee incomes; layoffs take effect in the following period, so the current month's wage ledger remains intact.
+- Hiring is a simple one-worker rule for profitable, liquid firms; vacancies, skills matching, recruitment time and investment are not modeled.
+- Insolvency is represented by cash depletion, debt accumulation and conditional layoffs; formal bankruptcy, creditor defaults and firm entry/exit are not yet modeled.
 - Government transfers and policy are currently zero/placeholder; the tax rate and consumption propensity are provisional assumptions.
 - Health and legal status are profile attributes, not yet causal disease/crime event systems.
 - Science research remains separate; citizen profile fields do not automatically mutate from research outcomes.
 - The market, company/news, forecasting and narrative engines remain planned.
 
 The next validation step is to run the seed on a clean database, inspect the 300/100/25 counts, then run several consecutive months and test balance identities and state transitions.
+
+
+## Business-cycle API (engine 0.2.0)
+
+- `GET /businesses` — active firms and current financial state
+- `GET /businesses/{business_id}/ledger?limit=12` — monthly sales, payroll, costs, profit, cash, debt, headcount, layoffs and hires
+- `POST /simulation/prototype/economy/run` — advances both household and firm ledgers for one month
+
+Business accounts keep payroll separate from non-payroll operating costs. Firm losses consume cash first and then increase debt. Repeated losses combined with weak liquidity or excessive debt trigger layoffs; layoffs set the worker's next-period wage to zero and change their occupation to job-seeking. Profitable, liquid firms can hire one unemployed adult, with a provisional wage based on their existing workforce. Household income is recalculated after these employment changes for the next period.
+
+The model is deliberately a small-town prototype, not an empirically calibrated macroeconomic model. Its demand allocation and hiring/layoff thresholds are transparent assumptions that must be calibrated against data before forecasting claims are made.

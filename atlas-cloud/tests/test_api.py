@@ -70,7 +70,7 @@ def test_engine_version_registry():
     assert engines["engine-kernel"]["status"] == "implemented"
     assert engines["economy"]["status"] == "prototype"
     assert engines["social"]["status"] == "prototype"
-    assert engines["social"]["engine_version"] == "0.1.0"
+    assert engines["social"]["version"] == "0.1.0"
     assert engines["market"]["status"] == "prototype"
     assert engines["supply-chain"]["status"] == "prototype"
     assert engines["production"]["status"] == "prototype"

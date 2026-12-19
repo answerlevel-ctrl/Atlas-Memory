@@ -6,16 +6,16 @@ from sqlalchemy.orm import Session
 
 from .database import Base, engine, get_session, upgrade_prototype_schema
 from .engine_core import EngineManifest, EngineRegistry
-from .economy import ENGINE_VERSION as ECONOMY_ENGINE_VERSION, INVENTORY_TARGET_RATIO, allocate_market_revenue, allocate_supply_chain, calculate_business_flow, calculate_citizen_flow, calculate_production_plan
+from .economy import ENGINE_VERSION as ECONOMY_ENGINE_VERSION, INVENTORY_TARGET_RATIO, allocate_market_revenue, allocate_supply_chain, calculate_business_flow, calculate_citizen_flow, calculate_production_plan, derive_business_narrative_events
 from .models import Citizen
-from .prototype_models import Business, BusinessStory, BusinessMonthlyLedger, BusinessSupplyLedger, BusinessSupplyLink, CitizenMonthlyLedger, CitizenProfile, CitizenTie, EconomicRun, Household
+from .prototype_models import Business, BusinessStory, BusinessNarrativeEvent, BusinessMonthlyLedger, BusinessSupplyLedger, BusinessSupplyLink, CitizenMonthlyLedger, CitizenProfile, CitizenTie, EconomicRun, Household
 from .schemas import (
     CitizenOut, CitizenPage, CitizenPatch, SummaryOut,
     EconomyRunRequest, EconomyRunOut,
     PrototypeCitizenProfileOut, PrototypeOverviewOut, BusinessOut, BusinessPage,
 )
 
-PLATFORM_VERSION = "0.7.0"
+PLATFORM_VERSION = "0.8.0"
 ENGINE_REGISTRY = EngineRegistry()
 for manifest in (
     EngineManifest("engine-kernel", "0.1.0", "1", 1, "implemented"),
@@ -28,7 +28,7 @@ for manifest in (
     EngineManifest("company-news", "0.0.0", "1", 1, "planned"),
     EngineManifest("research", "0.0.0", "1", 1, "planned"),
     EngineManifest("forecasting", "0.0.0", "1", 1, "planned"),
-    EngineManifest("narrative", "0.0.0", "1", 1, "planned"),
+    EngineManifest("narrative", "0.1.0", "1", 1, "prototype"),
 ):
     ENGINE_REGISTRY.register(manifest)
 
@@ -213,6 +213,51 @@ def create_app(database_url: str | None = None) -> FastAPI:
             "workplace_culture": story.workplace_culture,
             "narrative_status": story.narrative_status,
         }
+
+    @app.get("/business-events")
+    def list_business_events(
+        period: str | None = None,
+        event_type: str | None = None,
+        limit: int = Query(100, ge=1, le=500),
+        offset: int = Query(0, ge=0),
+        session: Session = Depends(get_session),
+    ):
+        stmt = select(BusinessNarrativeEvent, Business).join(
+            Business, Business.id == BusinessNarrativeEvent.business_id
+        )
+        if period:
+            stmt = stmt.where(BusinessNarrativeEvent.period == period)
+        if event_type:
+            stmt = stmt.where(BusinessNarrativeEvent.event_type == event_type)
+        total = session.scalar(select(func.count()).select_from(stmt.subquery())) or 0
+        rows = session.execute(
+            stmt.order_by(BusinessNarrativeEvent.period.desc(), BusinessNarrativeEvent.id.desc())
+            .offset(offset).limit(limit)
+        ).all()
+        return {"total": total, "items": [{
+            "event_id": event.id, "business_id": firm.id, "business_name": firm.name,
+            "period": event.period, "event_type": event.event_type,
+            "severity": event.severity, "title": event.title,
+            "narrative": event.narrative, "economic_basis": event.economic_basis,
+        } for event, firm in rows]}
+
+    @app.get("/businesses/{business_id}/events")
+    def get_business_events(
+        business_id: int,
+        limit: int = Query(50, ge=1, le=200),
+        session: Session = Depends(get_session),
+    ):
+        firm = session.get(Business, business_id)
+        if firm is None:
+            raise HTTPException(status_code=404, detail="business not found")
+        rows = session.scalars(
+            select(BusinessNarrativeEvent)
+            .where(BusinessNarrativeEvent.business_id == business_id)
+            .order_by(BusinessNarrativeEvent.period.desc(), BusinessNarrativeEvent.id.desc())
+            .limit(limit)
+        ).all()
+        return {"business_id": business_id, "business_name": firm.name,
+                "total": len(rows), "items": rows}
 
     @app.get("/products")
     def list_products(
@@ -464,6 +509,26 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 len(employees),
             )
             business_flows.append(flow)
+            debt_increase = max(0.0, flow.closing_debt - flow.opening_debt)
+            narrative_events = derive_business_narrative_events(
+                business_name=business.name, sector=business.sector, period=payload.period,
+                revenue=flow.revenue, profit=flow.profit, loss_streak=flow.loss_streak,
+                debt_increase=debt_increase, layoffs=flow.layoffs, hires=flow.hires,
+                supply_fill_ratio=supply_fill,
+                production_shortfall=production_plan.unfilled_demand,
+                demand_value=allocation.get("revenue", 0.0),
+                capacity_utilization=production_plan.capacity_utilization,
+                closing_inventory=production_plan.closing_finished_inventory,
+                opening_inventory=production_plan.opening_finished_inventory,
+            )
+            for event in narrative_events:
+                session.add(BusinessNarrativeEvent(
+                    business_id=business.id, run_id=run.id, period=payload.period,
+                    event_type=event["event_type"], severity=event["severity"],
+                    title=event["title"], narrative=event["narrative"],
+                    economic_basis=event["economic_basis"],
+                ))
+
             session.add(BusinessMonthlyLedger(
                 run_id=run.id, business_id=business.id,
                 revenue=flow.revenue, payroll=flow.payroll,

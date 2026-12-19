@@ -68,6 +68,8 @@ def test_seed_builds_complete_300_person_world(monkeypatch):
     assert result["supply_links_processed"] == 25
     assert result["intermediate_goods_trade"] > 0
     assert 0 <= result["supply_chain_fill_ratio"] <= 1
+    assert result["total_production_value"] > 0
+    assert result["total_production_shortfall"] >= 0
     supply_api = TestClient(app).get("/supply-chain")
     assert supply_api.status_code == 200
     assert supply_api.json()["total"] == 25
@@ -92,3 +94,6 @@ def test_seed_builds_complete_300_person_world(monkeypatch):
         assert len({row.revenue for row in firm_ledgers}) > 1
         assert all(0 <= row.capacity_utilization <= 1 for row in firm_ledgers)
         assert all(0 <= row.market_share <= 1 for row in firm_ledgers)
+        assert sum(row.production_value for row in firm_ledgers) > 0
+        assert all(row.closing_inventory_value >= 0 for row in firm_ledgers)
+        assert all(row.production_shortfall >= 0 for row in firm_ledgers)

@@ -42,5 +42,6 @@ def test_additive_prototype_schema_upgrade_is_idempotent():
     assert "production_value" in business_ledger_columns
     assert "sales_from_inventory" in business_ledger_columns
     assert "closing_inventory_value" in business_ledger_columns
+    assert "closing_raw_material_inventory_value" in business_ledger_columns
     assert "labor_capacity_value" in business_ledger_columns
     assert "production_shortfall" in business_ledger_columns

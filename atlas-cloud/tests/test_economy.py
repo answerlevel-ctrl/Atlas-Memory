@@ -1,6 +1,6 @@
 import pytest
 
-from app.economy import allocate_market_revenue, allocate_supply_chain, calculate_business_flow, calculate_citizen_flow
+from app.economy import allocate_market_revenue, allocate_supply_chain, calculate_business_flow, calculate_citizen_flow, calculate_production_plan
 
 
 def test_monthly_cashflow_identity_and_determinism():
@@ -126,3 +126,54 @@ def test_supply_chain_rejects_invalid_input_ratio_and_negative_output():
         )
     with pytest.raises(ValueError):
         allocate_supply_chain([], {3: -1})
+
+
+def test_production_uses_finished_inventory_before_new_output():
+    plan = calculate_production_plan(
+        demand_value=1_000, opening_finished_inventory=400,
+        delivered_input_value=120, input_cost_ratio=0.2,
+        monthly_capacity=2_000, payroll=500, productivity_index=1.0,
+    )
+    assert plan.sales_from_inventory == pytest.approx(400)
+    assert plan.production_value == pytest.approx(600)
+    assert plan.sales_value == pytest.approx(1_000)
+    assert plan.closing_finished_inventory == pytest.approx(0)
+    assert plan.material_consumed == pytest.approx(120)
+    assert plan.unfilled_demand == pytest.approx(0)
+
+
+def test_production_is_limited_by_material_labor_and_factory_capacity():
+    material_limited = calculate_production_plan(
+        1_000, 0, 50, 0.2, 2_000, 10_000, 1.0,
+    )
+    assert material_limited.production_value == pytest.approx(250)
+    assert material_limited.unfilled_demand == pytest.approx(750)
+
+    labor_limited = calculate_production_plan(
+        1_000, 0, 500, 0.2, 2_000, 100, 1.0,
+    )
+    assert labor_limited.production_value == pytest.approx(400)
+
+    factory_limited = calculate_production_plan(
+        1_000, 0, 500, 0.2, 300, 10_000, 1.0,
+    )
+    assert factory_limited.production_value == pytest.approx(300)
+
+
+def test_production_carries_unsold_finished_goods_and_raw_inputs():
+    plan = calculate_production_plan(
+        demand_value=100, opening_finished_inventory=0,
+        delivered_input_value=200, input_cost_ratio=0.2,
+        monthly_capacity=1_000, payroll=1_000, productivity_index=1.0,
+    )
+    assert plan.production_value == pytest.approx(100)
+    assert plan.closing_finished_inventory == pytest.approx(0)
+    assert plan.material_consumed == pytest.approx(20)
+    assert 200 - plan.material_consumed == pytest.approx(180)
+
+
+def test_production_rejects_invalid_values():
+    with pytest.raises(ValueError):
+        calculate_production_plan(-1, 0, 0, 0.2, 100, 100, 1.0)
+    with pytest.raises(ValueError):
+        calculate_production_plan(100, 0, 0, 1.2, 100, 100, 1.0)

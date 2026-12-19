@@ -1,6 +1,6 @@
 import pytest
 
-from app.economy import allocate_market_revenue, allocate_supply_chain, calculate_business_flow, calculate_citizen_flow, calculate_production_plan
+from app.economy import derive_business_narrative_events, allocate_market_revenue, allocate_supply_chain, calculate_business_flow, calculate_citizen_flow, calculate_production_plan
 
 
 def test_monthly_cashflow_identity_and_determinism():
@@ -177,3 +177,17 @@ def test_production_rejects_invalid_values():
         calculate_production_plan(-1, 0, 0, 0.2, 100, 100, 1.0)
     with pytest.raises(ValueError):
         calculate_production_plan(100, 0, 0, 1.2, 100, 100, 1.0)
+
+
+def test_business_narrative_events_follow_economic_outcomes():
+    events = derive_business_narrative_events(
+        business_name="새벽곡간", sector="식품제조", period="2027-03",
+        revenue=100, profit=-50, loss_streak=2, debt_increase=50,
+        layoffs=2, hires=0, supply_fill_ratio=0.5,
+        production_shortfall=30, demand_value=100,
+        capacity_utilization=0.4, closing_inventory=0, opening_inventory=0,
+    )
+    types = {event["event_type"] for event in events}
+    assert {"layoffs", "repeated_loss", "debt_pressure", "input_shortage", "production_shortfall"} <= types
+    assert all(event["severity"] in range(1, 6) for event in events)
+    assert all("새벽곡간" in event["narrative"] for event in events)

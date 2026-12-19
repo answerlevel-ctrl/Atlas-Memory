@@ -69,6 +69,7 @@ def upgrade_prototype_schema(target_engine=None) -> None:
                 "production_value": "FLOAT NOT NULL DEFAULT 0.0",
                 "sales_from_inventory": "FLOAT NOT NULL DEFAULT 0.0",
                 "closing_inventory_value": "FLOAT NOT NULL DEFAULT 0.0",
+                "closing_raw_material_inventory_value": "FLOAT NOT NULL DEFAULT 0.0",
                 "labor_capacity_value": "FLOAT NOT NULL DEFAULT 0.0",
                 "production_shortfall": "FLOAT NOT NULL DEFAULT 0.0",
             }

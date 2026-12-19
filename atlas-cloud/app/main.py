@@ -8,6 +8,7 @@ from .database import Base, engine, get_session, upgrade_prototype_schema
 from .engine_core import EngineManifest, EngineRegistry
 from .economy import ENGINE_VERSION as ECONOMY_ENGINE_VERSION, INVENTORY_TARGET_RATIO, allocate_market_revenue, allocate_supply_chain, calculate_business_flow, calculate_citizen_flow, calculate_production_plan, derive_business_narrative_events
 from .models import Citizen
+from . import market_models as _market_models  # register additive market tables before create_all
 from .prototype_models import Business, BusinessStory, BusinessNarrativeEvent, BusinessMonthlyLedger, BusinessSupplyLedger, BusinessSupplyLink, CitizenMonthlyLedger, CitizenLifeEvent, CitizenProfile, CitizenTie, EconomicRun, Household
 from .schemas import (
     CitizenOut, CitizenPage, CitizenPatch, SummaryOut,
@@ -22,7 +23,7 @@ for manifest in (
     EngineManifest("citizens", "0.2.0", "1", 2, "prototype"),
     EngineManifest("economy", ECONOMY_ENGINE_VERSION, "1", 1, "prototype"),
     EngineManifest("social", "0.1.0", "1", 1, "prototype"),
-    EngineManifest("market", "0.2.0", "1", 2, "prototype"),
+    EngineManifest("market", "0.3.0", "1", 2, "prototype"),
     EngineManifest("supply-chain", "0.1.0", "1", 1, "prototype"),
     EngineManifest("production", "0.1.0", "1", 1, "prototype"),
     EngineManifest("company-news", "0.0.0", "1", 1, "planned"),

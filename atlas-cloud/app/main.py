@@ -6,15 +6,20 @@ from sqlalchemy.orm import Session
 
 from .database import Base, engine, get_session
 from .engine_core import EngineManifest, EngineRegistry
+from .economy import ENGINE_VERSION as ECONOMY_ENGINE_VERSION, calculate_citizen_flow
 from .models import Citizen
-from .schemas import CitizenOut, CitizenPage, CitizenPatch, SummaryOut
+from .prototype_models import Business, CitizenMonthlyLedger, CitizenProfile, EconomicRun, Household
+from .schemas import (
+    CitizenOut, CitizenPage, CitizenPatch, SummaryOut,
+    EconomyRunRequest, EconomyRunOut,
+)
 
-PLATFORM_VERSION = "0.2.0"
+PLATFORM_VERSION = "0.3.0"
 ENGINE_REGISTRY = EngineRegistry()
 for manifest in (
     EngineManifest("engine-kernel", "0.1.0", "1", 1, "implemented"),
-    EngineManifest("citizens", "0.1.0", "1", 1, "prototype"),
-    EngineManifest("economy", "0.0.0", "1", 1, "planned"),
+    EngineManifest("citizens", "0.2.0", "1", 2, "prototype"),
+    EngineManifest("economy", ECONOMY_ENGINE_VERSION, "1", 1, "prototype"),
     EngineManifest("social", "0.0.0", "1", 1, "planned"),
     EngineManifest("market", "0.0.0", "1", 1, "planned"),
     EngineManifest("company-news", "0.0.0", "1", 1, "planned"),
@@ -48,7 +53,8 @@ def create_app(database_url: str | None = None) -> FastAPI:
 
     @app.get("/system/engines")
     def list_engines():
-        return {"items": ENGINE_REGISTRY.list(), "total": len(ENGINE_REGISTRY.list())}
+        items = ENGINE_REGISTRY.list()
+        return {"items": items, "total": len(items)}
 
     @app.get("/citizens", response_model=CitizenPage)
     def list_citizens(
@@ -113,6 +119,77 @@ def create_app(database_url: str | None = None) -> FastAPI:
             "total_monthly_income": float(row[2]),
             "total_assets": float(row[3]),
             "total_debt": float(row[4]),
+        }
+
+    @app.post("/simulation/prototype/economy/run", response_model=EconomyRunOut)
+    def run_prototype_economy(
+        payload: EconomyRunRequest,
+        session: Session = Depends(get_session),
+    ):
+        existing = session.scalar(select(EconomicRun).where(
+            EconomicRun.world_id == payload.world_id,
+            EconomicRun.period == payload.period,
+        ))
+        if existing is not None:
+            raise HTTPException(status_code=409, detail="period already simulated for this world")
+        citizens = session.scalars(select(Citizen).order_by(Citizen.id)).all()
+        if not citizens:
+            raise HTTPException(status_code=409, detail="seed the prototype citizens first")
+        if any(citizen.data_origin != "synthetic" for citizen in citizens):
+            raise HTTPException(status_code=409, detail="prototype economy accepts synthetic virtual data only")
+
+        run = EconomicRun(
+            world_id=payload.world_id, data_scope="virtual_sim",
+            period=payload.period, seed=payload.seed,
+            engine_version=ECONOMY_ENGINE_VERSION, status="running",
+        )
+        session.add(run)
+        session.flush()
+
+        previous_rows = session.execute(
+            select(CitizenMonthlyLedger).join(
+                EconomicRun, CitizenMonthlyLedger.run_id == EconomicRun.id
+            ).where(EconomicRun.world_id == payload.world_id)
+            .order_by(EconomicRun.period.desc(), CitizenMonthlyLedger.id.desc())
+        ).scalars().all()
+        previous = {}
+        for row in previous_rows:
+            previous.setdefault(row.citizen_id, row)
+
+        flows = []
+        for citizen in citizens:
+            prior = previous.get(citizen.id)
+            opening_assets = prior.closing_assets if prior else citizen.assets
+            opening_debt = prior.closing_debt if prior else citizen.debt
+            flow = calculate_citizen_flow(
+                citizen.id, citizen.monthly_income, opening_assets, opening_debt,
+                seed=payload.seed,
+            )
+            flows.append(flow)
+            session.add(CitizenMonthlyLedger(
+                run_id=run.id, citizen_id=citizen.id,
+                income=flow.income, consumption=flow.consumption,
+                tax=flow.tax, transfers=flow.transfers,
+                opening_assets=flow.opening_assets, closing_assets=flow.closing_assets,
+                opening_debt=flow.opening_debt, closing_debt=flow.closing_debt,
+                net_worth_change=flow.net_worth_change,
+            ))
+
+        run.status = "completed"
+        businesses = session.scalars(select(Business).where(Business.is_active.is_(True))).all()
+        session.commit()
+        return {
+            "run_id": run.id, "world_id": run.world_id, "data_scope": run.data_scope,
+            "period": run.period, "engine_version": run.engine_version,
+            "citizens_processed": len(flows),
+            "total_income": round(sum(x.income for x in flows), 2),
+            "total_consumption": round(sum(x.consumption for x in flows), 2),
+            "total_tax": round(sum(x.tax for x in flows), 2),
+            "total_assets": round(sum(x.closing_assets for x in flows), 2),
+            "total_debt": round(sum(x.closing_debt for x in flows), 2),
+            "business_count": len(businesses),
+            "total_business_revenue": round(sum(x.monthly_revenue for x in businesses), 2),
+            "total_business_cost": round(sum(x.operating_cost for x in businesses), 2),
         }
 
     return app

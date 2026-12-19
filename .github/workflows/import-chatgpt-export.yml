@@ -1,0 +1,42 @@
+name: Import ChatGPT export
+
+on:
+  push:
+    paths:
+      - "raw/conversations.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chatgpt-export-import
+  cancel-in-progress: false
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Convert export to Markdown
+        run: |
+          python scripts/import_chatgpt_export.py raw/conversations.json --out conversations/imported
+
+      - name: Commit converted conversations
+        run: |
+          if [ -n "$(git status --porcelain conversations/imported)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add conversations/imported
+            git commit -m "Import ChatGPT conversation export"
+            git push
+          else
+            echo "No converted conversation files to commit."
+          fi

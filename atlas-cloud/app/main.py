@@ -8,7 +8,7 @@ from .database import Base, engine, get_session, upgrade_prototype_schema
 from .engine_core import EngineManifest, EngineRegistry
 from .economy import ENGINE_VERSION as ECONOMY_ENGINE_VERSION, INVENTORY_TARGET_RATIO, allocate_market_revenue, allocate_supply_chain, calculate_business_flow, calculate_citizen_flow, calculate_production_plan, derive_business_narrative_events
 from .models import Citizen
-from .prototype_models import Business, BusinessStory, BusinessNarrativeEvent, BusinessMonthlyLedger, BusinessSupplyLedger, BusinessSupplyLink, CitizenMonthlyLedger, CitizenProfile, CitizenTie, EconomicRun, Household
+from .prototype_models import Business, BusinessStory, BusinessNarrativeEvent, BusinessMonthlyLedger, BusinessSupplyLedger, BusinessSupplyLink, CitizenMonthlyLedger, CitizenLifeEvent, CitizenProfile, CitizenTie, EconomicRun, Household
 from .schemas import (
     CitizenOut, CitizenPage, CitizenPatch, SummaryOut,
     EconomyRunRequest, EconomyRunOut,
@@ -148,6 +148,55 @@ def create_app(database_url: str | None = None) -> FastAPI:
             "occupations": [{"occupation": name, "count": count} for name, count in occupation_rows],
             "household_types": [{"household_type": name, "count": count} for name, count in household_rows],
         }
+
+    @app.get("/citizen-events")
+    def list_citizen_events(
+        period: str | None = None,
+        event_type: str | None = None,
+        citizen_id: int | None = None,
+        limit: int = Query(100, ge=1, le=500),
+        offset: int = Query(0, ge=0),
+        session: Session = Depends(get_session),
+    ):
+        stmt = select(CitizenLifeEvent, Citizen).join(
+            Citizen, Citizen.id == CitizenLifeEvent.citizen_id
+        )
+        if period:
+            stmt = stmt.where(CitizenLifeEvent.period == period)
+        if event_type:
+            stmt = stmt.where(CitizenLifeEvent.event_type == event_type)
+        if citizen_id is not None:
+            stmt = stmt.where(CitizenLifeEvent.citizen_id == citizen_id)
+        total = session.scalar(select(func.count()).select_from(stmt.subquery())) or 0
+        rows = session.execute(
+            stmt.order_by(CitizenLifeEvent.period.desc(), CitizenLifeEvent.id.desc())
+            .offset(offset).limit(limit)
+        ).all()
+        return {"total": total, "limit": limit, "offset": offset, "items": [{
+            "event_id": event.id, "citizen_id": citizen.id,
+            "citizen_name": citizen.full_name, "period": event.period,
+            "event_type": event.event_type, "severity": event.severity,
+            "title": event.title, "narrative": event.narrative,
+            "economic_basis": event.economic_basis,
+        } for event, citizen in rows]}
+
+    @app.get("/citizens/{citizen_id}/events")
+    def get_citizen_events(
+        citizen_id: int,
+        limit: int = Query(50, ge=1, le=200),
+        session: Session = Depends(get_session),
+    ):
+        if session.get(Citizen, citizen_id) is None:
+            raise HTTPException(status_code=404, detail="citizen not found")
+        rows = session.scalars(
+            select(CitizenLifeEvent).where(CitizenLifeEvent.citizen_id == citizen_id)
+            .order_by(CitizenLifeEvent.period.desc(), CitizenLifeEvent.id.desc()).limit(limit)
+        ).all()
+        return {"citizen_id": citizen_id, "total": len(rows), "items": [{
+            "period": event.period, "event_type": event.event_type,
+            "severity": event.severity, "title": event.title,
+            "narrative": event.narrative, "economic_basis": event.economic_basis,
+        } for event in rows]}
 
     @app.get("/citizens/{citizen_id}/profile", response_model=PrototypeCitizenProfileOut)
     def get_citizen_profile(citizen_id: int, session: Session = Depends(get_session)):
@@ -409,6 +458,18 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 opening_debt=flow.opening_debt, closing_debt=flow.closing_debt,
                 net_worth_change=flow.net_worth_change,
             ))
+            if flow.closing_debt > flow.opening_debt:
+                debt_growth = flow.closing_debt - flow.opening_debt
+                strain_ratio = debt_growth / max(flow.income, 1.0)
+                severity = 2 if strain_ratio < 0.25 else 3 if strain_ratio < 0.75 else 4
+                session.add(CitizenLifeEvent(
+                    citizen_id=citizen.id, run_id=run.id, period=payload.period,
+                    event_type="financial_strain", severity=severity,
+                    title="생활비 부족으로 부채 증가",
+                    narrative=f"{citizen.full_name}은(는) 이번 달 소득으로 소비와 세금을 감당하지 못해 자산을 소진한 뒤 부채가 늘었다.",
+                    economic_basis=f"부채 증가 {debt_growth:.2f}, 당월 소득 {flow.income:.2f}",
+                ))
+
 
         # Local consumer demand is allocated evenly across active firms. A modest
         # external-demand allowance represents sales outside the 300-person town.
@@ -566,6 +627,13 @@ def create_app(database_url: str | None = None) -> FastAPI:
                     profile = profile_by_citizen.get(citizen.id)
                     if profile:
                         profile.employer_id = None
+                    session.add(CitizenLifeEvent(
+                        citizen_id=citizen.id, run_id=run.id, period=payload.period,
+                        event_type="job_loss", severity=4,
+                        title="일자리 상실",
+                        narrative=f"{citizen.full_name}은(는) {business.name}의 구조조정으로 일자리를 잃고 구직 상태가 되었다.",
+                        economic_basis=f"기업 감원 {flow.layoffs}명, 기업 손익 {flow.profit:.2f}",
+                    ))
                     newly_unemployed.append(citizen)
 
             if flow.hires and unemployed:
@@ -577,6 +645,13 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 profile = profile_by_citizen.get(candidate.id)
                 if profile:
                     profile.employer_id = business.id
+                session.add(CitizenLifeEvent(
+                    citizen_id=candidate.id, run_id=run.id, period=payload.period,
+                    event_type="reemployment", severity=2,
+                    title="새 일자리 확보",
+                    narrative=f"{candidate.full_name}은(는) {business.name}에 채용되어 다시 임금소득을 얻기 시작했다.",
+                    economic_basis=f"신규 월 임금 {wage:.2f}, 기업 {business.name}",
+                ))
 
         # Refresh household income after employment decisions; current-month wages
         # remain recorded in the citizen ledger, while this is next month's run rate.

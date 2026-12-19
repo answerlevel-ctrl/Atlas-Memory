@@ -122,3 +122,79 @@ def calculate_business_flow(
         loss_streak=next_streak, layoffs=layoffs, hires=hires,
         headcount=headcount,
     )
+
+
+SECTOR_DEMAND_WEIGHTS = {
+    "식품제조": 0.15, "유통": 0.18, "운송": 0.08, "의료": 0.12,
+    "교육": 0.08, "건설": 0.08, "정보서비스": 0.10, "기계제조": 0.07,
+    "외식": 0.09, "공공서비스": 0.05,
+}
+
+
+def allocate_market_revenue(total_demand: float, firms: list[dict]) -> dict[int, dict[str, float]]:
+    """Allocate sector demand by competitive quality/price/productivity, respecting capacity.
+
+    Firms compete only inside their sector. Unserved demand is not fabricated as sales.
+    """
+    if total_demand < 0:
+        raise ValueError("total_demand must be nonnegative")
+    if not firms:
+        return {}
+    weights = {str(row["sector"]): SECTOR_DEMAND_WEIGHTS.get(str(row["sector"]), 0.0) for row in firms}
+    present = set(weights)
+    total_weight = sum(SECTOR_DEMAND_WEIGHTS.get(sector, 0.0) for sector in present)
+    if total_weight <= 0:
+        weights = {sector: 1.0 for sector in present}
+        total_weight = float(len(present))
+    sector_demand = {
+        sector: total_demand * (
+            SECTOR_DEMAND_WEIGHTS.get(sector, 1.0) / total_weight
+        )
+        for sector in present
+    }
+    result = {}
+    for sector in present:
+        group = [row for row in firms if str(row["sector"]) == sector]
+        remaining = sector_demand[sector]
+        active = list(group)
+        allocations = {int(row["id"]): 0.0 for row in group}
+        while active and remaining > 0.005:
+            scores = {}
+            for row in active:
+                productivity = float(row["productivity"])
+                price = float(row["price"])
+                quality = float(row["quality"])
+                capacity = float(row["capacity"])
+                if min(productivity, price, quality, capacity) <= 0:
+                    raise ValueError("firm competitiveness and capacity must be positive")
+                scores[int(row["id"])] = productivity * quality / price
+            score_total = sum(scores.values())
+            saturated = []
+            distributed = 0.0
+            for row in active:
+                firm_id = int(row["id"])
+                capacity_left = max(0.0, float(row["capacity"]) - allocations[firm_id])
+                proposed = remaining * scores[firm_id] / score_total
+                amount = min(capacity_left, proposed)
+                allocations[firm_id] += amount
+                distributed += amount
+                if capacity_left <= proposed + 0.005:
+                    saturated.append(firm_id)
+            remaining = max(0.0, remaining - distributed)
+            if distributed <= 0.005:
+                break
+            if not saturated:
+                break
+            active = [row for row in active if int(row["id"]) not in saturated]
+        for row in group:
+            firm_id = int(row["id"])
+            capacity = float(row["capacity"])
+            result[firm_id] = {
+                "revenue": round(allocations[firm_id], 2),
+                "market_share": round(
+                    allocations[firm_id] / sector_demand[sector], 6
+                ) if sector_demand[sector] else 0.0,
+                "capacity_utilization": round(allocations[firm_id] / capacity, 6),
+                "sector_demand": round(sector_demand[sector], 2),
+            }
+    return result

@@ -72,6 +72,8 @@ class CitizenMonthlyLedger(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     run_id: Mapped[int] = mapped_column(ForeignKey("economic_runs.id", ondelete="CASCADE"), nullable=False, index=True)
     citizen_id: Mapped[int] = mapped_column(ForeignKey("citizens.id", ondelete="CASCADE"), nullable=False, index=True)
+    employer_id: Mapped[int | None] = mapped_column(ForeignKey("businesses.id"), nullable=True, index=True)
+    occupation: Mapped[str] = mapped_column(String(80), nullable=False, default="미상")
     income: Mapped[float] = mapped_column(Float, nullable=False)
     consumption: Mapped[float] = mapped_column(Float, nullable=False)
     tax: Mapped[float] = mapped_column(Float, nullable=False)

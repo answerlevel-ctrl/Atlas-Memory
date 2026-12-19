@@ -41,10 +41,27 @@ def upgrade_prototype_schema(target_engine=None) -> None:
     with target.begin() as connection:
         if "businesses" in tables:
             columns = {item["name"] for item in inspector.get_columns("businesses")}
-            if "loss_streak" not in columns:
-                connection.execute(text(
-                    "ALTER TABLE businesses ADD COLUMN loss_streak INTEGER NOT NULL DEFAULT 0"
-                ))
+            additions = {
+                "loss_streak": "INTEGER NOT NULL DEFAULT 0",
+                "productivity_index": "FLOAT NOT NULL DEFAULT 1.0",
+                "price_index": "FLOAT NOT NULL DEFAULT 1.0",
+                "quality_index": "FLOAT NOT NULL DEFAULT 1.0",
+                "monthly_capacity": "FLOAT NOT NULL DEFAULT 10000000.0",
+                "market_share": "FLOAT NOT NULL DEFAULT 0.0",
+            }
+            for column, definition in additions.items():
+                if column not in columns:
+                    connection.execute(text(
+                        f"ALTER TABLE businesses ADD COLUMN {column} {definition}"
+                    ))
+
+        if "business_monthly_ledgers" in tables:
+            columns = {item["name"] for item in inspector.get_columns("business_monthly_ledgers")}
+            for column in ("market_share", "capacity_utilization"):
+                if column not in columns:
+                    connection.execute(text(
+                        f"ALTER TABLE business_monthly_ledgers ADD COLUMN {column} FLOAT NOT NULL DEFAULT 0.0"
+                    ))
 
         if "citizen_monthly_ledgers" in tables:
             columns = {item["name"] for item in inspector.get_columns("citizen_monthly_ledgers")}

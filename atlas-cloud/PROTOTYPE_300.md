@@ -82,6 +82,7 @@ Business accounts keep payroll separate from non-payroll operating costs. Firm l
 - The seed creates 25 supplier-to-buyer links. Each buyer requests intermediate inputs as a share of its planned output value; suppliers have monthly delivery caps.
 - Supplier capacity is shared across buyers proportionally. Delivered input value is recorded in a dedicated supply ledger; buyers' saleable output is reduced by their input fill ratio.
 - Intermediate-goods purchases are recorded as buyer input costs and supplier revenue. Firm gross revenue therefore includes both final consumer sales and intermediate sales; do not interpret the sum as GDP.
+- `GET /products` lists active firm products; optional `?category=...` filters by category.
 - `GET /supply-chain` lists supplier relationships. `GET /businesses/{id}/supply-history` shows the firm's purchases and deliveries.
 - Supply accounting currently uses monetary values as a proxy, not physical kilograms/units. It is a one-tier procurement model: no multi-stage bill of materials, inventory depletion, transport delay, substitution, credit terms or dynamic supplier discovery.
 - Product identity is one prototype product per firm. There is no SKU catalogue, consumer-level choice model or endogenous price adjustment yet.

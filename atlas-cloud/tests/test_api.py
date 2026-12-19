@@ -65,10 +65,12 @@ def test_engine_version_registry():
     response = client.get("/system/version")
     assert response.status_code == 200
     payload = response.json()
-    assert payload["platform_version"] == "0.8.0"
+    assert payload["platform_version"] == "0.9.0"
     engines = {item["engine_id"]: item for item in payload["engines"]}
     assert engines["engine-kernel"]["status"] == "implemented"
     assert engines["economy"]["status"] == "prototype"
+    assert engines["social"]["status"] == "prototype"
+    assert engines["social"]["engine_version"] == "0.1.0"
     assert engines["market"]["status"] == "prototype"
     assert engines["supply-chain"]["status"] == "prototype"
     assert engines["production"]["status"] == "prototype"

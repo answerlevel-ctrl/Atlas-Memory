@@ -207,11 +207,18 @@ def match_limit_orders(orders: Iterable[LimitOrder]) -> list[Trade]:
             buy, sell = buys[buy_index], sells[sell_index]
             if buy.limit_price < sell.limit_price:
                 break
+            if buy.citizen_id == sell.citizen_id:
+                # Prevent self-trading by skipping the newer order in the crossed pair.
+                if (buy.created_at, buy.order_id) <= (sell.created_at, sell.order_id):
+                    sell_index += 1
+                else:
+                    buy_index += 1
+                continue
             quantity = min(buy.remaining or 0, sell.remaining or 0)
             if quantity <= 0:
                 break
             # The earlier resting order sets the execution price.
-            price = buy.limit_price if buy.created_at < sell.created_at else sell.limit_price
+            price = buy.limit_price if (buy.created_at, buy.order_id) < (sell.created_at, sell.order_id) else sell.limit_price
             trades.append(Trade(
                 symbol=symbol, buy_order_id=buy.order_id, sell_order_id=sell.order_id,
                 buyer_id=buy.citizen_id, seller_id=sell.citizen_id,

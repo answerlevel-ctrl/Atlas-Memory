@@ -198,3 +198,62 @@ def allocate_market_revenue(total_demand: float, firms: list[dict]) -> dict[int,
                 "sector_demand": round(sector_demand[sector], 2),
             }
     return result
+
+
+def allocate_supply_chain(links: list[dict], buyer_output: dict[int, float]) -> dict:
+    """Allocate intermediate inputs against supplier capacity, proportionally and deterministically.
+
+    Monetary values are used as a first prototype unit; physical quantities and multi-tier
+    production recipes are intentionally deferred.
+    """
+    if any(value < 0 for value in buyer_output.values()):
+        raise ValueError("buyer output values must be nonnegative")
+    by_supplier = {}
+    for link in links:
+        ratio = float(link["input_cost_ratio"])
+        capacity = float(link["monthly_supply_capacity"])
+        if not 0 < ratio <= 1 or capacity < 0:
+            raise ValueError("invalid supply link ratio or capacity")
+        buyer_id = int(link["buyer_id"])
+        supplier_id = int(link["supplier_id"])
+        requested = round(float(buyer_output.get(buyer_id, 0.0)) * ratio, 2)
+        by_supplier.setdefault(supplier_id, []).append((link, requested))
+
+    deliveries = []
+    buyer_input_cost = {}
+    supplier_revenue = {}
+    buyer_requested = {}
+    buyer_delivered = {}
+    for supplier_id, entries in sorted(by_supplier.items()):
+        remaining = min(float(entry[0]["monthly_supply_capacity"]) for entry in entries)
+        # A supplier's available capacity is shared by all its buyers. Each link's
+        # stated capacity is an upper bound, while the supplier's total output cap
+        # is the sum of link capacities.
+        remaining = sum(float(entry[0]["monthly_supply_capacity"]) for entry in entries)
+        total_requested = sum(requested for _, requested in entries)
+        for link, requested in entries:
+            link_capacity = float(link["monthly_supply_capacity"])
+            if total_requested <= 0:
+                delivered = 0.0
+            else:
+                supplier_budget = min(total_requested, remaining)
+                delivered = min(requested, link_capacity, supplier_budget * requested / total_requested)
+            delivered = round(delivered, 2)
+            buyer_id = int(link["buyer_id"])
+            buyer_requested[buyer_id] = buyer_requested.get(buyer_id, 0.0) + requested
+            buyer_delivered[buyer_id] = buyer_delivered.get(buyer_id, 0.0) + delivered
+            buyer_input_cost[buyer_id] = buyer_input_cost.get(buyer_id, 0.0) + delivered
+            supplier_revenue[supplier_id] = supplier_revenue.get(supplier_id, 0.0) + delivered
+            deliveries.append({
+                "link_id": int(link["id"]), "supplier_id": supplier_id,
+                "buyer_id": buyer_id, "input_product": str(link["input_product"]),
+                "requested_amount": requested, "delivered_amount": delivered,
+                "unit_price": 1.0,
+            })
+    fill = {}
+    for buyer_id, requested in buyer_requested.items():
+        fill[buyer_id] = min(1.0, buyer_delivered.get(buyer_id, 0.0) / requested) if requested else 1.0
+    return {
+        "deliveries": deliveries, "buyer_input_cost": buyer_input_cost,
+        "supplier_revenue": supplier_revenue, "buyer_fill_ratio": fill,
+    }

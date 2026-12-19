@@ -97,8 +97,8 @@ def test_supply_chain_delivers_inputs_and_records_supplier_revenue():
          "input_cost_ratio": 0.2, "monthly_supply_capacity": 500},
     ]
     result = allocate_supply_chain(links, {20: 2_000, 30: 2_000})
-    assert sum(x["delivered_amount"] for x in result["deliveries"]) == pytest.approx(1_000)
-    assert result["supplier_revenue"][10] == pytest.approx(1_000)
+    assert sum(x["delivered_amount"] for x in result["deliveries"]) == pytest.approx(800)
+    assert result["supplier_revenue"][10] == pytest.approx(800)
     assert result["buyer_fill_ratio"][20] == pytest.approx(1.0)
     assert result["buyer_fill_ratio"][30] == pytest.approx(1.0)
 

@@ -126,6 +126,38 @@ def create_app(database_url: str | None = None) -> FastAPI:
             "total_debt": float(row[4]),
         }
 
+    @app.get("/market/overview")
+    def market_overview(session: Session = Depends(get_session)):
+        """Return market subsystem readiness and persisted record counts."""
+        from .market_models import (
+            CashLedger, InformationExposure, InformationItem, InformationShare,
+            InvestorAccount, InvestorBelief, InvestorProfile, MarketOrder,
+            MarketTrade, SecurityMaster, SecurityPosition,
+        )
+        return {
+            "engine_version": "0.3.0",
+            "status": "prototype",
+            "market_scopes": {
+                "observed": session.scalar(
+                    select(func.count()).select_from(SecurityMaster).where(SecurityMaster.market_scope == "observed")
+                ) or 0,
+                "virtual_sim": session.scalar(
+                    select(func.count()).select_from(SecurityMaster).where(SecurityMaster.market_scope == "virtual_sim")
+                ) or 0,
+            },
+            "citizen_investor_profiles": session.scalar(select(func.count()).select_from(InvestorProfile)) or 0,
+            "investor_accounts": session.scalar(select(func.count()).select_from(InvestorAccount)) or 0,
+            "security_positions": session.scalar(select(func.count()).select_from(SecurityPosition)) or 0,
+            "beliefs": session.scalar(select(func.count()).select_from(InvestorBelief)) or 0,
+            "information_items": session.scalar(select(func.count()).select_from(InformationItem)) or 0,
+            "information_exposures": session.scalar(select(func.count()).select_from(InformationExposure)) or 0,
+            "information_shares": session.scalar(select(func.count()).select_from(InformationShare)) or 0,
+            "open_orders": session.scalar(select(func.count()).select_from(MarketOrder).where(MarketOrder.status == "open")) or 0,
+            "trades": session.scalar(select(func.count()).select_from(MarketTrade)) or 0,
+            "cash_ledger_entries": session.scalar(select(func.count()).select_from(CashLedger)) or 0,
+            "implementation_note": "Schemas and core primitives exist; calibrated profile generation and transactional trading API are not yet complete.",
+        }
+
     @app.get("/prototype/overview", response_model=PrototypeOverviewOut)
     def prototype_overview(session: Session = Depends(get_session)):
         occupation_rows = session.execute(

@@ -4,7 +4,7 @@ from pathlib import Path
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .database import Base, engine, get_session
+from .database import Base, engine, get_session, upgrade_prototype_schema
 from .engine_core import EngineManifest, EngineRegistry
 from .economy import ENGINE_VERSION as ECONOMY_ENGINE_VERSION, calculate_business_flow, calculate_citizen_flow
 from .models import Citizen
@@ -35,6 +35,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app = FastAPI(title="Atlas Cloud API", version=PLATFORM_VERSION)
     if database_url is None:
         Base.metadata.create_all(bind=engine)
+        upgrade_prototype_schema(engine)
 
     @app.get("/", include_in_schema=False)
     def dashboard():

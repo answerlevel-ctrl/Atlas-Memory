@@ -74,6 +74,10 @@ def test_seed_builds_complete_300_person_world(monkeypatch):
     supply_history = TestClient(app).get("/businesses/1/supply-history")
     assert supply_history.status_code == 200
     assert len(supply_history.json()["items"]) >= 1
+    product_page = TestClient(app).get("/products")
+    assert product_page.status_code == 200
+    assert product_page.json()["total"] == 25
+    assert product_page.json()["items"][0]["name"]
     business_page = TestClient(app).get("/businesses")
     assert business_page.status_code == 200
     assert business_page.json()["items"][0]["product_name"]

@@ -199,6 +199,13 @@ def test_business_cycle_links_sales_payroll_and_layoffs():
     businesses = client.get("/businesses")
     assert businesses.status_code == 200
     assert businesses.json()["total"] == 1
+    firm = businesses.json()["items"][0]
+    assert firm["productivity_index"] > 0
+    assert firm["price_index"] > 0
+    assert firm["quality_index"] > 0
+    assert firm["monthly_capacity"] > 0
     history = client.get("/businesses/1/ledger")
     assert history.status_code == 200
     assert len(history.json()["items"]) == 2
+    assert "market_share" in history.json()["items"][0]
+    assert "capacity_utilization" in history.json()["items"][0]

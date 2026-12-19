@@ -1,4 +1,6 @@
 from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse
+from pathlib import Path
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -11,6 +13,10 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app = FastAPI(title="Atlas Cloud API", version="0.1.0")
     if database_url is None:
         Base.metadata.create_all(bind=engine)
+
+    @app.get("/", include_in_schema=False)
+    def dashboard():
+        return FileResponse(Path(__file__).parent / "static" / "index.html")
 
     @app.get("/health")
     def health():

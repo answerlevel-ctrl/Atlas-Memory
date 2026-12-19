@@ -219,3 +219,4 @@ def test_business_cycle_links_sales_payroll_and_layoffs():
     assert "capacity_utilization" in history.json()["items"][0]
     assert "production_shortfall" in history.json()["items"][0]
     assert "closing_inventory_value" in history.json()["items"][0]
+    assert "closing_raw_material_inventory_value" in history.json()["items"][0]

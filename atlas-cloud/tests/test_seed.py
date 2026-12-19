@@ -96,6 +96,7 @@ def test_seed_builds_complete_300_person_world(monkeypatch):
         assert all(0 <= row.market_share <= 1 for row in firm_ledgers)
         assert all(row.production_value >= 0 for row in firm_ledgers)
         assert all(row.closing_inventory_value >= 0 for row in firm_ledgers)
+        assert all(row.closing_raw_material_inventory_value >= 0 for row in firm_ledgers)
         assert all(row.production_shortfall >= 0 for row in firm_ledgers)
         firms = session.scalars(select(Business)).all()
         assert all(firm.inventory_value >= 0 for firm in firms)

@@ -22,7 +22,7 @@ for manifest in (
     EngineManifest("citizens", "0.2.0", "1", 2, "prototype"),
     EngineManifest("economy", ECONOMY_ENGINE_VERSION, "1", 1, "prototype"),
     EngineManifest("social", "0.0.0", "1", 1, "planned"),
-    EngineManifest("market", "0.0.0", "1", 1, "planned"),
+    EngineManifest("market", "0.1.0", "1", 1, "prototype"),
     EngineManifest("company-news", "0.0.0", "1", 1, "planned"),
     EngineManifest("research", "0.0.0", "1", 1, "planned"),
     EngineManifest("forecasting", "0.0.0", "1", 1, "planned"),

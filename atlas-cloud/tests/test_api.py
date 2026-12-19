@@ -69,6 +69,7 @@ def test_engine_version_registry():
     engines = {item["engine_id"]: item for item in payload["engines"]}
     assert engines["engine-kernel"]["status"] == "implemented"
     assert engines["economy"]["status"] == "prototype"
+    assert engines["market"]["status"] == "prototype"
     assert client.get("/system/engines").json()["total"] == len(engines)
 
 

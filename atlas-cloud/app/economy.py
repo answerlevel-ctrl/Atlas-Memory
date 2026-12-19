@@ -64,3 +64,61 @@ def calculate_citizen_flow(
         opening_debt=round(opening_debt, 2), closing_debt=closing_debt,
         net_worth_change=net_worth_change,
     )
+
+
+@dataclass(frozen=True, slots=True)
+class BusinessFlow:
+    business_id: int
+    revenue: float
+    payroll: float
+    operating_cost: float
+    profit: float
+    opening_cash: float
+    closing_cash: float
+    opening_debt: float
+    closing_debt: float
+    loss_streak: int
+    layoffs: int
+    hires: int
+    headcount: int
+
+
+def calculate_business_flow(
+    business_id: int,
+    revenue: float,
+    payroll: float,
+    operating_cost: float,
+    opening_cash: float,
+    opening_debt: float,
+    loss_streak: int,
+    headcount: int,
+) -> BusinessFlow:
+    """Calculate one firm's monthly result; payroll and non-payroll costs are separate."""
+    values = (revenue, payroll, operating_cost, opening_cash, opening_debt)
+    if min(values) < 0 or min(loss_streak, headcount) < 0:
+        raise ValueError("business inputs must be nonnegative")
+    revenue, payroll, operating_cost = (round(x, 2) for x in values[:3])
+    profit = round(revenue - payroll - operating_cost, 2)
+    cash_after = round(opening_cash + profit, 2)
+    debt = round(opening_debt, 2)
+    if cash_after < 0:
+        debt = round(debt - cash_after, 2)
+        cash_after = 0.0
+    next_streak = 0 if profit >= 0 else loss_streak + 1
+    layoffs = 0
+    hires = 0
+    if headcount and profit < 0 and (
+        debt > max(revenue, 1.0) * 1.5 or
+        (next_streak >= 2 and cash_after < payroll * 0.5)
+    ):
+        layoffs = max(1, (headcount + 3) // 4)
+    elif profit > 0 and cash_after > max(payroll, 1.0) * 2:
+        hires = 1
+    return BusinessFlow(
+        business_id=business_id, revenue=revenue, payroll=payroll,
+        operating_cost=operating_cost, profit=profit,
+        opening_cash=round(opening_cash, 2), closing_cash=cash_after,
+        opening_debt=round(opening_debt, 2), closing_debt=debt,
+        loss_streak=next_streak, layoffs=layoffs, hires=hires,
+        headcount=headcount,
+    )

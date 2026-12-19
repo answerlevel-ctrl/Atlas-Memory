@@ -149,7 +149,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
         previous_rows = session.execute(
             select(CitizenMonthlyLedger).join(
                 EconomicRun, CitizenMonthlyLedger.run_id == EconomicRun.id
-            ).where(EconomicRun.world_id == payload.world_id)
+            ).where(EconomicRun.world_id == payload.world_id, EconomicRun.period < payload.period)
             .order_by(EconomicRun.period.desc(), CitizenMonthlyLedger.id.desc())
         ).scalars().all()
         previous = {}

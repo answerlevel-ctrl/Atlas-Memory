@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 
 from sqlalchemy import (
-    CheckConstraint, DateTime, Float, ForeignKey, Index, Integer, String,
+    BigInteger, CheckConstraint, DateTime, Float, ForeignKey, Index, Integer, String,
     Text, UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -104,7 +104,7 @@ class MarketOrder(Base):
     symbol: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
     side: Mapped[str] = mapped_column(String(4), nullable=False)
     order_type: Mapped[str] = mapped_column(String(12), nullable=False, default="limit")
-    limit_price: Mapped[int] = mapped_column(Integer, nullable=False)
+    limit_price: Mapped[int] = mapped_column(BigInteger, nullable=False)
     quantity: Mapped[int] = mapped_column(Integer, nullable=False)
     remaining_quantity: Mapped[int] = mapped_column(Integer, nullable=False)
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="open")
@@ -124,7 +124,7 @@ class MarketTrade(Base):
     sell_order_id: Mapped[int] = mapped_column(ForeignKey("market_orders.id"), nullable=False, index=True)
     buyer_id: Mapped[int] = mapped_column(ForeignKey("citizens.id"), nullable=False, index=True)
     seller_id: Mapped[int] = mapped_column(ForeignKey("citizens.id"), nullable=False, index=True)
-    price: Mapped[int] = mapped_column(Integer, nullable=False)
+    price: Mapped[int] = mapped_column(BigInteger, nullable=False)
     quantity: Mapped[int] = mapped_column(Integer, nullable=False)
     execution_sequence: Mapped[int] = mapped_column(Integer, nullable=False)
     executed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
@@ -158,7 +158,7 @@ class InvestorAccount(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     citizen_id: Mapped[int] = mapped_column(ForeignKey("citizens.id", ondelete="CASCADE"), nullable=False, index=True)
     market_scope: Mapped[str] = mapped_column(String(16), nullable=False, default="virtual_sim")
-    cash_balance_minor: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    cash_balance_minor: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
     account_status: Mapped[str] = mapped_column(String(16), nullable=False, default="active")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
 
@@ -173,7 +173,7 @@ class SecurityPosition(Base):
     account_id: Mapped[int] = mapped_column(ForeignKey("investor_accounts.id", ondelete="CASCADE"), nullable=False, index=True)
     security_id: Mapped[int] = mapped_column(ForeignKey("market_securities.id"), nullable=False, index=True)
     quantity: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
-    average_cost_minor: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    average_cost_minor: Mapped[int] = mapped_column(BigInteger, nullable=False, default=0)
 
 
 class CashLedger(Base):
@@ -184,7 +184,7 @@ class CashLedger(Base):
     )
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     account_id: Mapped[int] = mapped_column(ForeignKey("investor_accounts.id", ondelete="CASCADE"), nullable=False, index=True)
-    amount_minor: Mapped[int] = mapped_column(Integer, nullable=False)
+    amount_minor: Mapped[int] = mapped_column(BigInteger, nullable=False)
     entry_type: Mapped[str] = mapped_column(String(24), nullable=False)
     reference_type: Mapped[str] = mapped_column(String(24), nullable=False)
     reference_id: Mapped[str] = mapped_column(String(64), nullable=False)

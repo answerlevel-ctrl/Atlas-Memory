@@ -97,7 +97,7 @@ def seed(count: int = 300, append: bool = False, seed_value: int = 20261220) -> 
                 profiles.append(CitizenProfile(
                     citizen_id=citizen.id,
                     household_id=household.id,
-                employer_id=employer.id if employer else None,
+                    employer_id=employer.id if employer else None,
                     personality=rng.choice(PERSONALITIES),
                     life_goal=rng.choice(GOALS),
                     health_status=rng.choices(HEALTH, [78, 12, 7, 3])[0],

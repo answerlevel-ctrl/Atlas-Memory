@@ -217,3 +217,21 @@ class BusinessNarrativeEvent(Base):
     title: Mapped[str] = mapped_column(String(160), nullable=False)
     narrative: Mapped[str] = mapped_column(String(1200), nullable=False)
     economic_basis: Mapped[str] = mapped_column(String(500), nullable=False)
+
+
+class CitizenLifeEvent(Base):
+    """Immutable, economy-derived citizen event; it never feeds back into the economy."""
+    __tablename__ = "citizen_life_events"
+    __table_args__ = (
+        UniqueConstraint("citizen_id", "run_id", "event_type", name="uq_citizen_event_run_type"),
+        CheckConstraint("severity >= 1 AND severity <= 5", name="ck_citizen_event_severity"),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    citizen_id: Mapped[int] = mapped_column(ForeignKey("citizens.id", ondelete="CASCADE"), nullable=False, index=True)
+    run_id: Mapped[int] = mapped_column(ForeignKey("economic_runs.id", ondelete="CASCADE"), nullable=False, index=True)
+    period: Mapped[str] = mapped_column(String(7), nullable=False, index=True)
+    event_type: Mapped[str] = mapped_column(String(48), nullable=False)
+    severity: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    title: Mapped[str] = mapped_column(String(160), nullable=False)
+    narrative: Mapped[str] = mapped_column(String(1200), nullable=False)
+    economic_basis: Mapped[str] = mapped_column(String(500), nullable=False)

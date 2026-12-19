@@ -71,6 +71,12 @@ def test_seed_builds_complete_300_person_world(monkeypatch):
     supply_api = TestClient(app).get("/supply-chain")
     assert supply_api.status_code == 200
     assert supply_api.json()["total"] == 25
+    supply_history = TestClient(app).get("/businesses/1/supply-history")
+    assert supply_history.status_code == 200
+    assert len(supply_history.json()["items"]) >= 1
+    business_page = TestClient(app).get("/businesses")
+    assert business_page.status_code == 200
+    assert business_page.json()["items"][0]["product_name"]
     with TestingSession() as session:
         assert session.scalar(select(func.count()).select_from(CitizenMonthlyLedger)) == 300
         assert session.scalar(select(func.count()).select_from(BusinessMonthlyLedger)) == 25

@@ -10,7 +10,7 @@
 |---|---|---|
 | 대화 기록 | 날짜별 대화의 결정·진행·미완료 사항 | [conversations/](conversations/) |
 | 과거 대화 복원 | 스크린샷에서 확인한 과거 대화의 주제별·시간순 복원 | [1차 복원본](archive/old-conversation-reconstruction-2025-2026-v1.md) |
-| 기억 운영 규칙 | 저장·검증·복원 절차 | [기억 저장 프로토콜](docs/memory-protocol.md) |\n| ChatGPT 내보내기 | 원본 대화 내보내기·보관·복원 | [내보내기·복원 절차](docs/chatgpt-export-and-restore.md) |\n| 기록 템플릿 | 원문 보존용 공통 양식 | [대화 기록 템플릿](templates/conversation-record-template.md) |
+| 기억 운영 규칙 | 저장·검증·복원 절차 | [기억 저장 프로토콜](docs/memory-protocol.md) |\n| ChatGPT 내보내기 | 원본 대화 내보내기·보관·복원 | [내보내기·복원 절차](docs/chatgpt-export-and-restore.md) |\n| 내보내기 변환기 | conversations.json을 Markdown으로 변환 | [변환 스크립트](scripts/import_chatgpt_export.py) · [GitHub Actions](.github/workflows/import-chatgpt-export.yml) |\n| 기록 템플릿 | 원문 보존용 공통 양식 | [대화 기록 템플릿](templates/conversation-record-template.md) |
 | 창작 원칙 | 시놉시스·소설의 지속 적용 원칙 | [창작 원칙](principles/creative-writing.md) |\n| 공소비당 | 소비권 중심 정치경제 구상 | [공소비당 구상](projects/commonsumption-party.md) |\n| 과학국가 | 과학기술·연구 자율성 중심 국가 구상 | [과학국가 구상](projects/science-state.md) |
 | 엔진 설계 | Atlas 엔진 구조·최적화·버전 관리 | [엔진 아키텍처](docs/architecture/ATLAS_ENGINE_ARCHITECTURE_OPTIMIZATION_VERSIONING_v1.0.md) |
 | 경제 시뮬레이터 | 경제 예측형 사회 시뮬레이터 개발 설계 | [개발 설계서](reports/economy-simulator/경제_예측형_사회_시뮬레이터_개발설계서_v1.0.md) |

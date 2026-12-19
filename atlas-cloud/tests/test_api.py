@@ -72,7 +72,6 @@ def test_engine_version_registry():
     assert engines["market"]["status"] == "prototype"
     assert engines["supply-chain"]["status"] == "prototype"
     assert engines["production"]["status"] == "prototype"
-    assert engines["production"]["status"] == "prototype"
     assert client.get("/system/engines").json()["total"] == len(engines)
 
 

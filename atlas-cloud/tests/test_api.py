@@ -6,7 +6,7 @@ from sqlalchemy.pool import StaticPool
 from app.database import Base, get_session
 from app.main import create_app
 from app.models import Citizen
-from app.prototype_models import Business, BusinessMonthlyLedger, CitizenMonthlyLedger, CitizenProfile, CitizenTie, EconomicRun, Household
+from app.prototype_models import Business, BusinessNarrativeEvent, BusinessMonthlyLedger, CitizenMonthlyLedger, CitizenProfile, CitizenTie, EconomicRun, Household
 
 
 def make_client():
@@ -199,6 +199,16 @@ def test_business_cycle_links_sales_payroll_and_layoffs():
         assert ledgers[0].labor_capacity_value > 0
         unemployed = session.query(Citizen).filter(Citizen.occupation == "구직").count()
         assert unemployed == 1
+
+    event_response = client.get("/businesses/1/events")
+    assert event_response.status_code == 200
+    assert event_response.json()["total"] >= 1
+    assert any(item["event_type"] == "layoffs" for item in event_response.json()["items"])
+    global_events = client.get("/business-events?period=2027-01")
+    assert global_events.status_code == 200
+    assert global_events.json()["total"] >= 1
+    with TestingSession() as session:
+        assert session.query(BusinessNarrativeEvent).count() >= 1
 
     second = client.post("/simulation/prototype/economy/run", json={"period": "2027-02"})
     assert second.status_code == 200

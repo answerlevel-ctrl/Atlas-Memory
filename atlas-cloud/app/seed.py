@@ -50,6 +50,11 @@ def seed(count: int = 300, seed_value: int = 20261220) -> int:
                 cash_assets=round(rng.uniform(5_000_000, 25_000_000), 2),
                 debt=round(rng.uniform(0, 15_000_000), 2),
                 is_active=True,
+                productivity_index=round(rng.uniform(0.72, 1.38), 3),
+                price_index=round(rng.uniform(0.78, 1.32), 3),
+                quality_index=round(rng.uniform(0.75, 1.35), 3),
+                monthly_capacity=round(rng.uniform(4_000_000, 13_000_000), 2),
+                market_share=0.0,
             ))
         session.add_all(households + businesses)
         session.flush()

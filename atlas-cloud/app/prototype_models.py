@@ -33,6 +33,7 @@ class Business(Base):
     cash_assets: Mapped[float] = mapped_column(Float, nullable=False, default=0)
     debt: Mapped[float] = mapped_column(Float, nullable=False, default=0)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    loss_streak: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
 
 class CitizenProfile(Base):
@@ -94,3 +95,30 @@ class CitizenTie(Base):
     citizen_b_id: Mapped[int] = mapped_column(ForeignKey("citizens.id", ondelete="CASCADE"), nullable=False, index=True)
     relationship_type: Mapped[str] = mapped_column(String(32), nullable=False)
     strength: Mapped[float] = mapped_column(Float, nullable=False, default=0.5)
+
+
+
+class BusinessMonthlyLedger(Base):
+    __tablename__ = "business_monthly_ledgers"
+    __table_args__ = (
+        UniqueConstraint("run_id", "business_id", name="uq_business_ledger_run_business"),
+        CheckConstraint(
+            "revenue >= 0 AND payroll >= 0 AND operating_cost >= 0 "
+            "AND closing_cash >= 0 AND closing_debt >= 0",
+            name="ck_business_ledger_nonnegative",
+        ),
+    )
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    run_id: Mapped[int] = mapped_column(ForeignKey("economic_runs.id", ondelete="CASCADE"), nullable=False, index=True)
+    business_id: Mapped[int] = mapped_column(ForeignKey("businesses.id", ondelete="CASCADE"), nullable=False, index=True)
+    revenue: Mapped[float] = mapped_column(Float, nullable=False)
+    payroll: Mapped[float] = mapped_column(Float, nullable=False)
+    operating_cost: Mapped[float] = mapped_column(Float, nullable=False)
+    profit: Mapped[float] = mapped_column(Float, nullable=False)
+    opening_cash: Mapped[float] = mapped_column(Float, nullable=False)
+    closing_cash: Mapped[float] = mapped_column(Float, nullable=False)
+    opening_debt: Mapped[float] = mapped_column(Float, nullable=False)
+    closing_debt: Mapped[float] = mapped_column(Float, nullable=False)
+    headcount: Mapped[int] = mapped_column(Integer, nullable=False)
+    layoffs: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    hires: Mapped[int] = mapped_column(Integer, nullable=False, default=0)

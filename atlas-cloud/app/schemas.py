@@ -70,3 +70,28 @@ class EconomyRunOut(BaseModel):
     business_count: int
     total_business_revenue: float
     total_business_cost: float
+
+
+class PrototypeCitizenProfileOut(BaseModel):
+    citizen_id: int
+    household_id: int
+    employer_id: int | None
+    personality: str
+    life_goal: str
+    health_status: str
+    migration_status: str
+    social_role: str
+    legal_status: str
+
+
+class PrototypeOverviewOut(BaseModel):
+    world_id: str
+    data_scope: str
+    citizens: int
+    households: int
+    businesses: int
+    citizen_profiles: int
+    social_ties: int
+    completed_economic_runs: int
+    occupations: list[dict[str, object]]
+    household_types: list[dict[str, object]]

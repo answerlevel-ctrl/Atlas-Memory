@@ -341,10 +341,10 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 market_share=allocation["market_share"],
                 capacity_utilization=allocation["capacity_utilization"] * supply_fill,
                 input_cost=input_cost, supply_fill_ratio=supply_fill,
-                production_units=consumer_revenue,
+                production_value=consumer_revenue,
             ))
             business.market_share = allocation["market_share"]
-            business.inventory_units = max(0.0, business.inventory_units + supply_fill * business.monthly_capacity - consumer_revenue)
+            business.inventory_value = max(0.0, business.inventory_value + input_cost - consumer_revenue)
             business.monthly_revenue = flow.revenue
             business.cash_assets = flow.closing_cash
             business.debt = flow.closing_debt

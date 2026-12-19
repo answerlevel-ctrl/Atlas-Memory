@@ -66,6 +66,10 @@ def upgrade_prototype_schema(target_engine=None) -> None:
                 "input_cost": "FLOAT NOT NULL DEFAULT 0.0",
                 "supply_fill_ratio": "FLOAT NOT NULL DEFAULT 1.0",
                 "production_value": "FLOAT NOT NULL DEFAULT 0.0",
+                "sales_from_inventory": "FLOAT NOT NULL DEFAULT 0.0",
+                "closing_inventory_value": "FLOAT NOT NULL DEFAULT 0.0",
+                "labor_capacity_value": "FLOAT NOT NULL DEFAULT 0.0",
+                "production_shortfall": "FLOAT NOT NULL DEFAULT 0.0",
             }
             for column, definition in ledger_additions.items():
                 if column not in columns:

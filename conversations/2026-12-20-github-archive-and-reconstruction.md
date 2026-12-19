@@ -65,3 +65,22 @@ https://github.com/answerlevel-ctrl/Atlas-Memory/blob/main/archive/old-conversat
 - 1차 복원 문서의 근거를 원본 스크린샷과 대조한다.
 - 대화 원문을 확보할 수 있는 범위에서 별도의 시간순 원문 파일을 만든다.
 - 이후 대화가 끝나기 전에 GitHub에 저장할 수 있도록 간단한 저장 절차를 정한다.
+
+
+## 7. 후속 정리 작업
+
+사용자가 문서 구조 정리를 승인해 저장소 문서 체계를 보완했다.
+
+새로 추가한 문서:
+- [저장소 안내서](../README.md): 문서 지도, 복원 상태, 운영 원칙.
+- [대화 저장 프로토콜](../docs/memory-protocol.md): 원문·전사·요약 구분, 수동 저장·검증·복원 절차. 자동 저장은 아직 구현되지 않았음을 명시.
+- [창작 원칙](../principles/creative-writing.md): 이야기 인과, 인물, 문장, 퇴고와 제목 원칙.
+- [공소비당 구상](../projects/commonsumption-party.md): 개념과 미결정 제도 질문을 분리.
+- [과학국가 구상](../projects/science-state.md): 원칙과 미결정 제도 질문을 분리.
+
+기존 1차 복원본과 원본 이미지 이슈는 삭제하거나 덮어쓰지 않았다. 새 문서는 확정된 최종 제도 설계가 아니라, 복원 자료를 바탕으로 분리한 개념 초안이다.
+
+저장소 안내서:
+https://github.com/answerlevel-ctrl/Atlas-Memory
+
+**현재 한계:** 이번 작업은 문서 구조와 운영 규칙을 정리한 것이다. 315장 전체 OCR, 대화 원문 전사, 자동 백업 구현은 여전히 미완료다.

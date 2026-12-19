@@ -168,6 +168,22 @@ def create_app(database_url: str | None = None) -> FastAPI:
         rows = session.scalars(stmt.order_by(Business.id)).all()
         return {"total": len(rows), "items": rows}
 
+    @app.get("/products")
+    def list_products(
+        category: str | None = None,
+        session: Session = Depends(get_session),
+    ):
+        stmt = select(Business).where(Business.is_active.is_(True))
+        if category:
+            stmt = stmt.where(Business.product_category == category)
+        rows = session.scalars(stmt.order_by(Business.product_category, Business.id)).all()
+        return {"total": len(rows), "items": [{
+            "product_id": row.id, "business_id": row.id, "business_name": row.name,
+            "name": row.product_name, "category": row.product_category,
+            "sector": row.sector, "price_index": row.price_index,
+            "quality_index": row.quality_index, "monthly_capacity_value": row.monthly_capacity,
+        } for row in rows]}
+
     @app.get("/supply-chain")
     def list_supply_chain(session: Session = Depends(get_session)):
         rows = session.execute(

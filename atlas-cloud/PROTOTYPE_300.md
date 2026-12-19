@@ -76,4 +76,14 @@ Each prototype firm now has distinct productivity, price, quality and monthly re
 
 Business accounts keep payroll separate from non-payroll operating costs. Firm losses consume cash first and then increase debt. Repeated losses combined with weak liquidity or excessive debt trigger layoffs; layoffs set the worker's next-period wage to zero and change their occupation to job-seeking. Profitable, liquid firms can hire one unemployed adult, with a provisional wage based on their existing workforce. Household income is recalculated after these employment changes for the next period.
 
+## Product and supply-chain prototype (economy engine 0.4.0)
+
+- Each firm has one named prototype product and a product category aligned to its sector.
+- The seed creates 25 supplier-to-buyer links. Each buyer requests intermediate inputs as a share of its planned output value; suppliers have monthly delivery caps.
+- Supplier capacity is shared across buyers proportionally. Delivered input value is recorded in a dedicated supply ledger; buyers' saleable output is reduced by their input fill ratio.
+- Intermediate-goods purchases are recorded as buyer input costs and supplier revenue. Firm gross revenue therefore includes both final consumer sales and intermediate sales; do not interpret the sum as GDP.
+- `GET /supply-chain` lists supplier relationships. `GET /businesses/{id}/supply-history` shows the firm's purchases and deliveries.
+- Supply accounting currently uses monetary values as a proxy, not physical kilograms/units. It is a one-tier procurement model: no multi-stage bill of materials, inventory depletion, transport delay, substitution, credit terms or dynamic supplier discovery.
+- Product identity is one prototype product per firm. There is no SKU catalogue, consumer-level choice model or endogenous price adjustment yet.
+
 The model is deliberately a small-town prototype, not an empirically calibrated macroeconomic model. Its demand allocation and hiring/layoff thresholds are transparent assumptions that must be calibrated against data before forecasting claims are made.

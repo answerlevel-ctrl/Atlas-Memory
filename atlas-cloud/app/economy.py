@@ -255,3 +255,74 @@ def allocate_supply_chain(links: list[dict], buyer_output: dict[int, float]) -> 
         "deliveries": deliveries, "buyer_input_cost": buyer_input_cost,
         "supplier_revenue": supplier_revenue, "buyer_fill_ratio": fill,
     }
+
+
+@dataclass(frozen=True, slots=True)
+class ProductionPlan:
+    demand_value: float
+    opening_finished_inventory: float
+    production_value: float
+    sales_value: float
+    sales_from_inventory: float
+    closing_finished_inventory: float
+    material_consumed: float
+    labor_capacity_value: float
+    capacity_utilization: float
+    unfilled_demand: float
+
+
+def calculate_production_plan(
+    demand_value: float,
+    opening_finished_inventory: float,
+    delivered_input_value: float,
+    input_cost_ratio: float,
+    monthly_capacity: float,
+    payroll: float,
+    productivity_index: float,
+    *,
+    labor_capacity_multiplier: float = 4.0,
+) -> ProductionPlan:
+    """Plan monthly output in monetary-value units, constrained by labor, plant and inputs.
+
+    The multiplier is an explicit prototype assumption, not a measured production function.
+    Finished inventory is sold before new production; unsold output remains in inventory.
+    """
+    values = (
+        demand_value, opening_finished_inventory, delivered_input_value,
+        monthly_capacity, payroll, productivity_index, labor_capacity_multiplier,
+    )
+    if min(values) < 0 or not 0 <= input_cost_ratio <= 1:
+        raise ValueError("production inputs must be nonnegative and input ratio must be in [0, 1]")
+    if productivity_index <= 0 or labor_capacity_multiplier <= 0:
+        raise ValueError("productivity and labor multiplier must be positive")
+
+    demand = round(demand_value, 2)
+    opening_inventory = round(opening_finished_inventory, 2)
+    inventory_sales = min(demand, opening_inventory)
+    remaining_demand = max(0.0, demand - inventory_sales)
+    labor_capacity = round(payroll * productivity_index * labor_capacity_multiplier, 2)
+    material_capacity = (
+        delivered_input_value / input_cost_ratio if input_cost_ratio > 0
+        else float("inf")
+    )
+    production = min(
+        remaining_demand, monthly_capacity, labor_capacity, material_capacity
+    )
+    production = round(max(0.0, production), 2)
+    new_sales = min(remaining_demand, production)
+    sales = round(inventory_sales + new_sales, 2)
+    closing_inventory = round(max(0.0, opening_inventory + production - sales), 2)
+    material_used = round(production * input_cost_ratio, 2)
+    utilization = round(production / monthly_capacity, 6) if monthly_capacity > 0 else 0.0
+    return ProductionPlan(
+        demand_value=demand,
+        opening_finished_inventory=opening_inventory,
+        production_value=production,
+        sales_value=sales,
+        sales_from_inventory=round(inventory_sales, 2),
+        closing_finished_inventory=closing_inventory,
+        material_consumed=material_used,
+        labor_capacity_value=labor_capacity,
+        capacity_utilization=utilization,
+        unfilled_demand=round(max(0.0, demand - sales), 2),
+    )

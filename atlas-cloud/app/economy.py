@@ -4,7 +4,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
-ENGINE_VERSION = "0.5.0"
+ENGINE_VERSION = "0.6.0"
 INVENTORY_TARGET_RATIO = 0.10
 
 
@@ -329,3 +329,89 @@ def calculate_production_plan(
         capacity_utilization=utilization,
         unfilled_demand=round(max(0.0, demand - sales), 2),
     )
+
+
+def derive_business_narrative_events(
+    *,
+    business_name: str,
+    sector: str,
+    period: str,
+    revenue: float,
+    profit: float,
+    loss_streak: int,
+    debt_increase: float,
+    layoffs: int,
+    hires: int,
+    supply_fill_ratio: float,
+    production_shortfall: float,
+    demand_value: float,
+    capacity_utilization: float,
+    closing_inventory: float,
+    opening_inventory: float,
+) -> list[dict[str, str | int]]:
+    """Turn completed monthly ledger outcomes into deterministic narrative events.
+
+    Events describe outcomes; they never change financial, employment, or production state.
+    Thresholds are transparent prototype rules, not empirically calibrated probabilities.
+    """
+    values = (revenue, debt_increase, supply_fill_ratio, production_shortfall,
+              demand_value, capacity_utilization, closing_inventory, opening_inventory)
+    if min(values) < 0 or min(profit, ) != profit:
+        raise ValueError("invalid narrative event inputs")
+    events: list[dict[str, str | int]] = []
+
+    def add(event_type: str, severity: int, title: str, narrative: str, basis: str) -> None:
+        events.append({
+            "event_type": event_type, "severity": max(1, min(5, severity)),
+            "title": title, "narrative": narrative, "economic_basis": basis,
+        })
+
+    if layoffs:
+        add("layoffs", 4, "구조조정과 일자리 상실",
+            f"{business_name}은(는) 경영 압박 속에서 {layoffs}명의 인력을 내보냈다. 남은 직원들은 업무 재배치와 추가 감원 가능성을 걱정하고, 지역 가계의 소득에도 여파가 번진다.",
+            f"당월 해고 {layoffs}명, 영업손익 {profit:.2f}")
+    elif hires:
+        add("hiring", 2, "새로운 채용",
+            f"{business_name}은(는) 수요와 현금 여력이 뒷받침되자 인력을 충원했다. 새 직원의 합류는 생산 여력을 넓히지만 고정 인건비도 함께 늘린다.",
+            f"당월 채용 {hires}명, 영업손익 {profit:.2f}")
+
+    if loss_streak >= 2:
+        add("repeated_loss", 4, "연속 적자와 생존 압박",
+            f"{business_name}은(는) 적자가 {loss_streak}개월 이어지며 사업 축소나 자금 조달을 검토해야 하는 상황에 놓였다. 경영진의 선택은 직원과 거래처에도 영향을 미치기 시작한다.",
+            f"연속 적자 {loss_streak}개월, 당월 손익 {profit:.2f}")
+    elif profit < 0:
+        add("monthly_loss", 2, "한 달의 적자",
+            f"{business_name}은(는) 이번 달 비용을 매출로 감당하지 못했다. 경영진은 비용을 줄일지, 다음 달 회복을 믿고 버틸지 판단해야 한다.",
+            f"매출 {revenue:.2f}, 손익 {profit:.2f}")
+
+    if debt_increase > 0:
+        add("debt_pressure", 3, "차입 의존도 상승",
+            f"{business_name}은(는) 현금 부족분을 차입으로 메웠다. 당장의 영업은 이어갈 수 있지만 이자와 상환 부담이 이후 투자 여력을 잠식할 수 있다.",
+            f"당월 부채 증가 {debt_increase:.2f}")
+
+    if supply_fill_ratio < 0.75:
+        add("input_shortage", 3, "핵심 원재료 조달 차질",
+            f"{business_name}은(는) 필요한 중간재를 제때 확보하지 못해 생산계획을 다시 짜야 했다. 구매 담당자는 대체 공급처를 찾고, 기존 거래처와 납기 조건을 협상한다.",
+            f"공급 충족률 {supply_fill_ratio:.3f}")
+
+    if demand_value > 0 and production_shortfall / demand_value >= 0.10:
+        add("production_shortfall", 3, "수요를 따라가지 못한 생산",
+            f"{business_name}은(는) 주문을 모두 처리하지 못했다. 고객 이탈 위험이 커지는 가운데 설비·인력·원재료 중 무엇이 병목인지 내부 논쟁이 시작된다.",
+            f"미충족 수요 {production_shortfall:.2f}, 예상 수요 {demand_value:.2f}")
+
+    if demand_value > 0 and capacity_utilization >= 0.95 and profit > 0:
+        add("capacity_strain", 2, "생산설비가 한계에 접근",
+            f"{business_name}의 생산설비 가동률이 한계에 가까워졌다. 신규 설비에 투자하면 성장 기회를 잡을 수 있지만 자금 조달과 수요 지속성을 확인해야 한다.",
+            f"설비 가동률 {capacity_utilization:.3f}")
+
+    if demand_value > 0 and closing_inventory > max(demand_value * 0.30, opening_inventory * 1.5):
+        add("inventory_buildup", 2, "팔리지 않은 재고의 누적",
+            f"{business_name}의 창고에 판매 속도를 웃도는 완제품이 쌓였다. 할인 판매로 현금을 회수할지, 수요 회복을 기다릴지 의견이 갈린다.",
+            f"기말 재고 {closing_inventory:.2f}, 당월 수요 {demand_value:.2f}")
+
+    if not events and profit >= 0:
+        add("steady_operation", 1, "큰 변동 없이 이어진 한 달",
+            f"{business_name}은(는) 이번 달 주요 운영을 유지했다. 눈에 띄는 도약은 없지만 거래처와 직원에게 약속한 일정을 지켜 다음 달을 준비한다.",
+            f"매출 {revenue:.2f}, 손익 {profit:.2f}")
+
+    return events

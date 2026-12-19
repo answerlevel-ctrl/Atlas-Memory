@@ -1,0 +1,66 @@
+"""Deterministic, bounded monthly household cash-flow prototype."""
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass
+
+ENGINE_VERSION = "0.1.0"
+
+
+@dataclass(frozen=True, slots=True)
+class CitizenFlow:
+    citizen_id: int
+    income: float
+    consumption: float
+    tax: float
+    transfers: float
+    opening_assets: float
+    closing_assets: float
+    opening_debt: float
+    closing_debt: float
+    net_worth_change: float
+
+
+def calculate_citizen_flow(
+    citizen_id: int,
+    income: float,
+    opening_assets: float,
+    opening_debt: float,
+    *,
+    seed: int,
+) -> CitizenFlow:
+    """Calculate one citizen's monthly balance without mutating source records."""
+    if min(income, opening_assets, opening_debt) < 0:
+        raise ValueError("income and opening balances must be nonnegative")
+    rng = random.Random(seed + citizen_id * 7919)
+    propensity = 0.72 if income >= 2_000_000 else 0.82
+    propensity += rng.uniform(-0.06, 0.06)
+    consumption = round(income * max(0.45, min(0.98, propensity)), 2)
+    tax = round(income * 0.08, 2)
+    transfers = 0.0
+    net_cash = round(income + transfers - consumption - tax, 2)
+
+    closing_assets = opening_assets
+    closing_debt = opening_debt
+    if net_cash >= 0:
+        closing_assets = round(opening_assets + net_cash, 2)
+    else:
+        shortfall = -net_cash
+        asset_draw = min(opening_assets, shortfall)
+        closing_assets = round(opening_assets - asset_draw, 2)
+        closing_debt = round(opening_debt + shortfall - asset_draw, 2)
+
+    net_worth_change = round(
+        (closing_assets - closing_debt) - (opening_assets - opening_debt), 2
+    )
+    expected_change = round(income + transfers - consumption - tax, 2)
+    if abs(net_worth_change - expected_change) > 0.02:
+        raise ArithmeticError("citizen balance identity violated")
+
+    return CitizenFlow(
+        citizen_id=citizen_id, income=round(income, 2),
+        consumption=consumption, tax=tax, transfers=transfers,
+        opening_assets=round(opening_assets, 2), closing_assets=closing_assets,
+        opening_debt=round(opening_debt, 2), closing_debt=closing_debt,
+        net_worth_change=net_worth_change,
+    )

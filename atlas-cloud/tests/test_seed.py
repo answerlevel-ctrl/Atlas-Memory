@@ -1,10 +1,12 @@
 from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+from fastapi.testclient import TestClient
 
-from app.database import Base
+from app.database import Base, get_session
 from app.models import Citizen
-from app.prototype_models import Business, CitizenProfile, CitizenTie, Household
+from app.prototype_models import Business, BusinessMonthlyLedger, CitizenMonthlyLedger, CitizenProfile, CitizenTie, Household
+from app.main import create_app
 from app import seed as seed_module
 
 
@@ -39,3 +41,24 @@ def test_seed_builds_complete_300_person_world(monkeypatch):
         assert len(actual_sizes) == 100
         assert sum(count for _, count in actual_sizes) == 300
         assert all(1 <= count <= 4 for _, count in actual_sizes)
+
+
+    app = create_app(database_url="sqlite://")
+
+    def override_session():
+        with TestingSession() as session:
+            yield session
+
+    app.dependency_overrides[get_session] = override_session
+    response = TestClient(app).post(
+        "/simulation/prototype/economy/run",
+        json={"period": "2027-01", "seed": 12345},
+    )
+    assert response.status_code == 200
+    result = response.json()
+    assert result["citizens_processed"] == 300
+    assert result["business_count"] == 25
+    assert result["total_business_payroll"] > 0
+    with TestingSession() as session:
+        assert session.scalar(select(func.count()).select_from(CitizenMonthlyLedger)) == 300
+        assert session.scalar(select(func.count()).select_from(BusinessMonthlyLedger)) == 25

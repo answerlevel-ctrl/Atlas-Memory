@@ -84,3 +84,16 @@ def test_calibration_rejects_missing_provenance_and_bad_scales():
         calibration(source_id="")
     with pytest.raises(ValueError):
         calibration(age_scale=0)
+
+
+
+def test_limit_order_matching_processes_multiple_symbol_books_independently():
+    now = datetime(2026, 12, 20, tzinfo=timezone.utc)
+    orders = [
+        LimitOrder("buy-a", 1, "AAA", "buy", 100, 2, now),
+        LimitOrder("sell-b", 2, "BBB", "sell", 80, 1, now),
+        LimitOrder("sell-a", 3, "AAA", "sell", 90, 2, now + timedelta(seconds=1)),
+        LimitOrder("buy-b", 4, "BBB", "buy", 85, 1, now + timedelta(seconds=2)),
+    ]
+    trades = match_limit_orders(orders)
+    assert {(trade.symbol, trade.quantity) for trade in trades} == {("AAA", 2), ("BBB", 1)}

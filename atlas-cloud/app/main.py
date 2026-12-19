@@ -15,14 +15,15 @@ from .schemas import (
     PrototypeCitizenProfileOut, PrototypeOverviewOut, BusinessOut, BusinessPage,
 )
 
-PLATFORM_VERSION = "0.5.0"
+PLATFORM_VERSION = "0.6.0"
 ENGINE_REGISTRY = EngineRegistry()
 for manifest in (
     EngineManifest("engine-kernel", "0.1.0", "1", 1, "implemented"),
     EngineManifest("citizens", "0.2.0", "1", 2, "prototype"),
     EngineManifest("economy", ECONOMY_ENGINE_VERSION, "1", 1, "prototype"),
     EngineManifest("social", "0.0.0", "1", 1, "planned"),
-    EngineManifest("market", "0.1.0", "1", 1, "prototype"),
+    EngineManifest("market", "0.2.0", "1", 2, "prototype"),
+    EngineManifest("supply-chain", "0.1.0", "1", 1, "prototype"),
     EngineManifest("company-news", "0.0.0", "1", 1, "planned"),
     EngineManifest("research", "0.0.0", "1", 1, "planned"),
     EngineManifest("forecasting", "0.0.0", "1", 1, "planned"),
@@ -384,7 +385,6 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 production_value=consumer_revenue,
             ))
             business.market_share = allocation["market_share"] * supply_fill
-            business.inventory_value = max(0.0, business.inventory_value + input_cost - consumer_revenue)
             business.monthly_revenue = flow.revenue
             business.cash_assets = flow.closing_cash
             business.debt = flow.closing_debt

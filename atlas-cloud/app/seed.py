@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 
 from .database import Base, SessionLocal, engine
 from .models import Citizen
-from .prototype_models import Business, CitizenProfile, CitizenTie, Household
+from .prototype_models import Business, BusinessSupplyLink, CitizenProfile, CitizenTie, Household
 
 FAMILY = ["김", "이", "박", "최", "정", "강", "조", "윤", "장", "임", "한", "오", "서", "신", "권"]
 GIVEN = ["민준", "서연", "도윤", "지우", "하준", "서윤", "주원", "하은", "지호", "수빈", "예준", "채원", "시우", "유진", "건우", "다은", "현우", "소율", "준서", "나은"]
@@ -55,9 +55,21 @@ def seed(count: int = 300, seed_value: int = 20261220) -> int:
                 quality_index=round(rng.uniform(0.75, 1.35), 3),
                 monthly_capacity=round(rng.uniform(4_000_000, 13_000_000), 2),
                 market_share=0.0,
+                product_name=f"{SECTORS[idx % len(SECTORS)]} 표준상품 {idx + 1:02d}",
+                product_category=SECTORS[idx % len(SECTORS)],
             ))
         session.add_all(households + businesses)
         session.flush()
+        supply_links = []
+        for idx, buyer in enumerate(businesses):
+            supplier = businesses[(idx - 1) % len(businesses)]
+            supply_links.append(BusinessSupplyLink(
+                supplier_id=supplier.id, buyer_id=buyer.id,
+                input_product=f"{supplier.sector} 중간재",
+                input_cost_ratio=round(rng.uniform(0.12, 0.28), 3),
+                monthly_supply_capacity=round(supplier.monthly_capacity * 0.22, 2),
+            ))
+        session.add_all(supply_links)
 
         family_sizes = [1] * 10 + [2] * 10 + [3] * 50 + [4] * 30
         rng.shuffle(family_sizes)

@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 
 from .database import Base, SessionLocal, engine
 from .models import Citizen
-from .prototype_models import Business, CitizenProfile, Household
+from .prototype_models import Business, CitizenProfile, CitizenTie, Household
 
 FAMILY = ["김", "이", "박", "최", "정", "강", "조", "윤", "장", "임", "한", "오", "서", "신", "권"]
 GIVEN = ["민준", "서연", "도윤", "지우", "하준", "서윤", "주원", "하은", "지호", "수빈", "예준", "채원", "시우", "유진", "건우", "다은", "현우", "소율", "준서", "나은"]
@@ -16,19 +16,18 @@ PERSONALITIES = ["신중하고 관찰력이 좋음", "사교적이고 협상에 
 GOALS = ["주거 안정", "가족 부양", "사업 확장", "전문성 확보", "경제적 독립", "건강 회복", "지역사회 기여", "새로운 삶의 시작"]
 HEALTH = ["양호", "만성질환 관리", "회복 중", "건강 취약"]
 MIGRATION = ["정착", "최근 이주", "외지 통근"]
+LEGAL = ["정상", "전과기록", "보호관찰", "수감"]
 
 
-def seed(count: int = 300, append: bool = False, seed_value: int = 20261220) -> int:
+def seed(count: int = 300, seed_value: int = 20261220) -> int:
     if count != 300:
         raise ValueError("the first Atlas prototype is fixed at 300 citizens")
     Base.metadata.create_all(bind=engine)
     rng = random.Random(seed_value)
     with SessionLocal() as session:
         existing = session.scalar(select(func.count()).select_from(Citizen)) or 0
-        if existing and not append:
-            raise RuntimeError(f"database already contains {existing} citizens; pass --append explicitly")
         if existing:
-            raise RuntimeError("prototype profile seeding requires an empty citizen database; refusing to mix datasets")
+            raise RuntimeError(f"database already contains {existing} citizens; refusing to mix prototype datasets")
         households = []
         for idx in range(100):
             household_type = rng.choices(["1인가구", "2인가구", "3인가구", "4인가구"], [24, 32, 28, 16])[0]
@@ -62,13 +61,18 @@ def seed(count: int = 300, append: bool = False, seed_value: int = 20261220) -> 
             household.household_type = household_types[size]
         citizen_rows = []
         for idx in range(count):
-            age = max(18, min(90, int(rng.gauss(43, 17))))
-            occupation = rng.choices(
-                OCCUPATIONS,
-                weights=[15, 17, 7, 14, 7, 9, 5, 5, 8, 5, 4, 4],
-            )[0]
+            age = max(0, min(90, int(rng.gauss(39, 21))))
+            if age < 7:
+                occupation = "아동"
+            elif age < 19:
+                occupation = "학생"
+            else:
+                occupation = rng.choices(
+                    OCCUPATIONS,
+                    weights=[15, 17, 7, 14, 7, 9, 5, 5, 8, 5, 4, 4],
+                )[0]
             sex = "남성" if rng.random() < 0.5 else "여성"
-            income = 0 if occupation in {"구직", "학생"} else round(max(0, rng.lognormvariate(13.05, 0.42)), 2)
+            income = 0 if occupation in {"아동", "구직", "학생"} else round(max(0, rng.lognormvariate(13.05, 0.42)), 2)
             citizen_rows.append(Citizen(
                 id=idx + 1,
                 full_name=f"{rng.choice(FAMILY)}{rng.choice(GIVEN)}{idx + 1:03d}",
@@ -91,7 +95,7 @@ def seed(count: int = 300, append: bool = False, seed_value: int = 20261220) -> 
                 citizen = citizen_rows[citizen_index]
                 citizen_index += 1
                 employer = None
-                if citizen.occupation not in {"구직", "학생"}:
+                if citizen.occupation not in {"아동", "구직", "학생"}:
                     employer = businesses[citizen_index % len(businesses)]
                     household.monthly_income += citizen.monthly_income
                 profiles.append(CitizenProfile(
@@ -103,8 +107,41 @@ def seed(count: int = 300, append: bool = False, seed_value: int = 20261220) -> 
                     health_status=rng.choices(HEALTH, [78, 12, 7, 3])[0],
                     migration_status=rng.choices(MIGRATION, [86, 9, 5])[0],
                     social_role="사업주" if citizen.occupation == "자영업" else "주민",
+                    legal_status=rng.choices(LEGAL, [94, 3, 2, 1])[0],
                 ))
         session.add_all(profiles)
+
+        # Household-member ties plus a small deterministic network of friends/coworkers.
+        ties = {}
+        household_members = {}
+        employer_members = {}
+        for profile in profiles:
+            household_members.setdefault(profile.household_id, []).append(profile.citizen_id)
+            if profile.employer_id is not None:
+                employer_members.setdefault(profile.employer_id, []).append(profile.citizen_id)
+
+        def add_tie(left, right, relation, strength):
+            if left == right:
+                return
+            a, b = sorted((left, right))
+            ties.setdefault((a, b), CitizenTie(
+                citizen_a_id=a, citizen_b_id=b,
+                relationship_type=relation, strength=strength,
+            ))
+
+        for members in household_members.values():
+            for i, left in enumerate(members):
+                for right in members[i + 1:]:
+                    add_tie(left, right, "가구원", round(rng.uniform(0.75, 1.0), 2))
+        for members in employer_members.values():
+            for i, left in enumerate(members):
+                if i >= 1:
+                    add_tie(left, members[i - 1], "직장동료", round(rng.uniform(0.35, 0.75), 2))
+        for citizen in citizen_rows:
+            candidates = [other.id for other in citizen_rows if other.id != citizen.id]
+            for other_id in rng.sample(candidates, k=rng.randint(1, 3)):
+                add_tie(citizen.id, other_id, "친구", round(rng.uniform(0.2, 0.8), 2))
+        session.add_all(list(ties.values()))
         session.commit()
         return count
 
@@ -112,9 +149,8 @@ def seed(count: int = 300, append: bool = False, seed_value: int = 20261220) -> 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--count", type=int, default=300)
-    parser.add_argument("--append", action="store_true")
     parser.add_argument("--seed", type=int, default=20261220)
     args = parser.parse_args()
     if args.count != 300:
         parser.error("the first Atlas prototype is fixed at exactly 300 citizens")
-    print(f"created {seed(args.count, args.append, args.seed)} prototype citizens")
+    print(f"created {seed(args.count, args.seed)} prototype citizens")

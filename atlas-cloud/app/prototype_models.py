@@ -163,6 +163,7 @@ class BusinessMonthlyLedger(Base):
     production_value: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     sales_from_inventory: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     closing_inventory_value: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    closing_raw_material_inventory_value: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     labor_capacity_value: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     production_shortfall: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
 

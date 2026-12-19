@@ -8,10 +8,11 @@ from .database import Base, engine, get_session
 from .engine_core import EngineManifest, EngineRegistry
 from .economy import ENGINE_VERSION as ECONOMY_ENGINE_VERSION, calculate_citizen_flow
 from .models import Citizen
-from .prototype_models import Business, CitizenMonthlyLedger, CitizenProfile, EconomicRun, Household
+from .prototype_models import Business, CitizenMonthlyLedger, CitizenProfile, CitizenTie, EconomicRun, Household
 from .schemas import (
     CitizenOut, CitizenPage, CitizenPatch, SummaryOut,
     EconomyRunRequest, EconomyRunOut,
+    PrototypeCitizenProfileOut, PrototypeOverviewOut,
 )
 
 PLATFORM_VERSION = "0.3.0"
@@ -120,6 +121,39 @@ def create_app(database_url: str | None = None) -> FastAPI:
             "total_assets": float(row[3]),
             "total_debt": float(row[4]),
         }
+
+    @app.get("/prototype/overview", response_model=PrototypeOverviewOut)
+    def prototype_overview(session: Session = Depends(get_session)):
+        occupation_rows = session.execute(
+            select(Citizen.occupation, func.count(Citizen.id))
+            .group_by(Citizen.occupation).order_by(Citizen.occupation)
+        ).all()
+        household_rows = session.execute(
+            select(Household.household_type, func.count(Household.id))
+            .group_by(Household.household_type).order_by(Household.household_type)
+        ).all()
+        return {
+            "world_id": "prototype-300", "data_scope": "virtual_sim",
+            "citizens": session.scalar(select(func.count()).select_from(Citizen)) or 0,
+            "households": session.scalar(select(func.count()).select_from(Household)) or 0,
+            "businesses": session.scalar(select(func.count()).select_from(Business)) or 0,
+            "citizen_profiles": session.scalar(select(func.count()).select_from(CitizenProfile)) or 0,
+            "social_ties": session.scalar(select(func.count()).select_from(CitizenTie)) or 0,
+            "completed_economic_runs": session.scalar(
+                select(func.count()).select_from(EconomicRun).where(EconomicRun.status == "completed")
+            ) or 0,
+            "occupations": [{"occupation": name, "count": count} for name, count in occupation_rows],
+            "household_types": [{"household_type": name, "count": count} for name, count in household_rows],
+        }
+
+    @app.get("/citizens/{citizen_id}/profile", response_model=PrototypeCitizenProfileOut)
+    def get_citizen_profile(citizen_id: int, session: Session = Depends(get_session)):
+        if session.get(Citizen, citizen_id) is None:
+            raise HTTPException(status_code=404, detail="citizen not found")
+        profile = session.get(CitizenProfile, citizen_id)
+        if profile is None:
+            raise HTTPException(status_code=404, detail="citizen profile not found")
+        return profile
 
     @app.post("/simulation/prototype/economy/run", response_model=EconomyRunOut)
     def run_prototype_economy(

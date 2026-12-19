@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 from app.database import Base, get_session
 from app.models import Citizen
-from app.prototype_models import Business, BusinessMonthlyLedger, BusinessSupplyLedger, BusinessSupplyLink, CitizenMonthlyLedger, CitizenProfile, CitizenTie, Household
+from app.prototype_models import Business, BusinessStory, BusinessMonthlyLedger, BusinessSupplyLedger, BusinessSupplyLink, CitizenMonthlyLedger, CitizenProfile, CitizenTie, Household
 from app.main import create_app
 from app import seed as seed_module
 
@@ -25,6 +25,7 @@ def test_seed_builds_complete_300_person_world(monkeypatch):
         assert session.scalar(select(func.count()).select_from(Citizen)) == 300
         assert session.scalar(select(func.count()).select_from(Household)) == 100
         assert session.scalar(select(func.count()).select_from(Business)) == 25
+        assert session.scalar(select(func.count()).select_from(BusinessStory)) == 25
         assert session.scalar(select(func.count()).select_from(BusinessSupplyLink)) == 25
         firms = session.scalars(select(Business).order_by(Business.id)).all()
         assert len({firm.productivity_index for firm in firms}) > 1
@@ -76,6 +77,16 @@ def test_seed_builds_complete_300_person_world(monkeypatch):
     supply_history = TestClient(app).get("/businesses/1/supply-history")
     assert supply_history.status_code == 200
     assert len(supply_history.json()["items"]) >= 1
+    stories_page = TestClient(app).get("/business-stories")
+    assert stories_page.status_code == 200
+    assert stories_page.json()["total"] == 25
+    story = TestClient(app).get("/businesses/1/story")
+    assert story.status_code == 200
+    assert story.json()["founder_name"]
+    assert story.json()["founding_reason"]
+    assert story.json()["defining_event"]
+    assert story.json()["current_conflict"]
+    assert len({item["founding_reason"] for item in stories_page.json()["items"]}) > 1
     product_page = TestClient(app).get("/products")
     assert product_page.status_code == 200
     assert product_page.json()["total"] == 25

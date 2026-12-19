@@ -76,6 +76,9 @@ class EconomyRunOut(BaseModel):
     hires: int = 0
     unserved_market_demand: float = 0
     market_concentration_hhi: float = 0
+    intermediate_goods_trade: float = 0
+    supply_chain_fill_ratio: float = 1
+    supply_links_processed: int = 0
 
 
 class PrototypeCitizenProfileOut(BaseModel):

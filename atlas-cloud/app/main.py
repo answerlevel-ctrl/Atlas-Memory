@@ -6,13 +6,13 @@ from sqlalchemy.orm import Session
 
 from .database import Base, engine, get_session
 from .engine_core import EngineManifest, EngineRegistry
-from .economy import ENGINE_VERSION as ECONOMY_ENGINE_VERSION, calculate_citizen_flow
+from .economy import ENGINE_VERSION as ECONOMY_ENGINE_VERSION, calculate_business_flow, calculate_citizen_flow
 from .models import Citizen
-from .prototype_models import Business, CitizenMonthlyLedger, CitizenProfile, CitizenTie, EconomicRun, Household
+from .prototype_models import Business, BusinessMonthlyLedger, CitizenMonthlyLedger, CitizenProfile, CitizenTie, EconomicRun, Household
 from .schemas import (
     CitizenOut, CitizenPage, CitizenPatch, SummaryOut,
     EconomyRunRequest, EconomyRunOut,
-    PrototypeCitizenProfileOut, PrototypeOverviewOut,
+    PrototypeCitizenProfileOut, PrototypeOverviewOut, BusinessOut, BusinessPage,
 )
 
 PLATFORM_VERSION = "0.3.0"
@@ -155,6 +155,42 @@ def create_app(database_url: str | None = None) -> FastAPI:
             raise HTTPException(status_code=404, detail="citizen profile not found")
         return profile
 
+    @app.get("/businesses", response_model=BusinessPage)
+    def list_businesses(
+        active_only: bool = True,
+        session: Session = Depends(get_session),
+    ):
+        stmt = select(Business)
+        if active_only:
+            stmt = stmt.where(Business.is_active.is_(True))
+        rows = session.scalars(stmt.order_by(Business.id)).all()
+        return {"total": len(rows), "items": rows}
+
+    @app.get("/businesses/{business_id}/ledger")
+    def get_business_ledger(
+        business_id: int,
+        limit: int = Query(default=12, ge=1, le=120),
+        session: Session = Depends(get_session),
+    ):
+        if session.get(Business, business_id) is None:
+            raise HTTPException(status_code=404, detail="business not found")
+        rows = session.execute(
+            select(BusinessMonthlyLedger, EconomicRun.period)
+            .join(EconomicRun, BusinessMonthlyLedger.run_id == EconomicRun.id)
+            .where(BusinessMonthlyLedger.business_id == business_id)
+            .order_by(EconomicRun.period.desc()).limit(limit)
+        ).all()
+        return {"business_id": business_id, "items": [
+            {
+                "period": period, "revenue": ledger.revenue,
+                "payroll": ledger.payroll, "operating_cost": ledger.operating_cost,
+                "profit": ledger.profit, "opening_cash": ledger.opening_cash,
+                "closing_cash": ledger.closing_cash, "opening_debt": ledger.opening_debt,
+                "closing_debt": ledger.closing_debt, "headcount": ledger.headcount,
+                "layoffs": ledger.layoffs, "hires": ledger.hires,
+            } for ledger, period in rows
+        ]}
+
     @app.post("/simulation/prototype/economy/run", response_model=EconomyRunOut)
     def run_prototype_economy(
         payload: EconomyRunRequest,
@@ -171,6 +207,17 @@ def create_app(database_url: str | None = None) -> FastAPI:
             raise HTTPException(status_code=409, detail="seed the prototype citizens first")
         if any(citizen.data_origin != "synthetic" for citizen in citizens):
             raise HTTPException(status_code=409, detail="prototype economy accepts synthetic virtual data only")
+
+        businesses = session.scalars(
+            select(Business).where(Business.is_active.is_(True)).order_by(Business.id)
+        ).all()
+        profiles = session.scalars(select(CitizenProfile)).all()
+        profile_by_citizen = {profile.citizen_id: profile for profile in profiles}
+        employees_by_business = {business.id: [] for business in businesses}
+        for citizen in citizens:
+            profile = profile_by_citizen.get(citizen.id)
+            if profile and profile.employer_id in employees_by_business:
+                employees_by_business[profile.employer_id].append(citizen)
 
         run = EconomicRun(
             world_id=payload.world_id, data_scope="virtual_sim",
@@ -190,7 +237,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
         for row in previous_rows:
             previous.setdefault(row.citizen_id, row)
 
-        flows = []
+        citizen_flows = []
         for citizen in citizens:
             prior = previous.get(citizen.id)
             opening_assets = prior.closing_assets if prior else citizen.assets
@@ -199,7 +246,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 citizen.id, citizen.monthly_income, opening_assets, opening_debt,
                 seed=payload.seed,
             )
-            flows.append(flow)
+            citizen_flows.append(flow)
             session.add(CitizenMonthlyLedger(
                 run_id=run.id, citizen_id=citizen.id,
                 income=flow.income, consumption=flow.consumption,
@@ -209,21 +256,102 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 net_worth_change=flow.net_worth_change,
             ))
 
+        # Local consumer demand is allocated evenly across active firms. A modest
+        # external-demand allowance represents sales outside the 300-person town.
+        total_consumption = sum(flow.consumption for flow in citizen_flows)
+        total_payroll = sum(
+            citizen.monthly_income
+            for employees in employees_by_business.values()
+            for citizen in employees
+        )
+        external_demand = total_payroll * 0.15
+        business_flows = []
+        newly_unemployed = []
+        unemployed = [
+            citizen for citizen in citizens
+            if citizen.occupation in {"구직", "실업"}
+            and profile_by_citizen.get(citizen.id) is not None
+            and profile_by_citizen[citizen.id].employer_id is None
+            and citizen.age >= 19
+        ]
+
+        for business in businesses:
+            employees = employees_by_business[business.id]
+            payroll = sum(citizen.monthly_income for citizen in employees)
+            revenue = (
+                (total_consumption + external_demand) / len(businesses)
+                if businesses else 0.0
+            )
+            flow = calculate_business_flow(
+                business.id, revenue, payroll, business.operating_cost,
+                business.cash_assets, business.debt, business.loss_streak,
+                len(employees),
+            )
+            business_flows.append(flow)
+            session.add(BusinessMonthlyLedger(
+                run_id=run.id, business_id=business.id,
+                revenue=flow.revenue, payroll=flow.payroll,
+                operating_cost=flow.operating_cost, profit=flow.profit,
+                opening_cash=flow.opening_cash, closing_cash=flow.closing_cash,
+                opening_debt=flow.opening_debt, closing_debt=flow.closing_debt,
+                headcount=flow.headcount, layoffs=flow.layoffs, hires=flow.hires,
+            ))
+            business.monthly_revenue = flow.revenue
+            business.cash_assets = flow.closing_cash
+            business.debt = flow.closing_debt
+            business.loss_streak = flow.loss_streak
+
+            if flow.layoffs:
+                ordered = sorted(employees, key=lambda item: (item.monthly_income, item.id))
+                for citizen in ordered[:flow.layoffs]:
+                    citizen.occupation = "구직"
+                    citizen.monthly_income = 0.0
+                    profile = profile_by_citizen.get(citizen.id)
+                    if profile:
+                        profile.employer_id = None
+                    newly_unemployed.append(citizen)
+
+            if flow.hires and unemployed:
+                candidate = unemployed.pop(0)
+                wage_pool = [item.monthly_income for item in employees if item.monthly_income > 0]
+                wage = round(sorted(wage_pool)[len(wage_pool) // 2], 2) if wage_pool else 1_800_000.0
+                candidate.occupation = business.sector
+                candidate.monthly_income = wage
+                profile = profile_by_citizen.get(candidate.id)
+                if profile:
+                    profile.employer_id = business.id
+
+        # Refresh household income after employment decisions; current-month wages
+        # remain recorded in the citizen ledger, while this is next month's run rate.
+        household_income = {}
+        for citizen in citizens:
+            profile = profile_by_citizen.get(citizen.id)
+            if profile:
+                household_income[profile.household_id] = (
+                    household_income.get(profile.household_id, 0.0) + citizen.monthly_income
+                )
+        households = session.scalars(select(Household)).all()
+        for household in households:
+            household.monthly_income = round(household_income.get(household.id, 0.0), 2)
+
         run.status = "completed"
-        businesses = session.scalars(select(Business).where(Business.is_active.is_(True))).all()
         session.commit()
         return {
             "run_id": run.id, "world_id": run.world_id, "data_scope": run.data_scope,
             "period": run.period, "engine_version": run.engine_version,
-            "citizens_processed": len(flows),
-            "total_income": round(sum(x.income for x in flows), 2),
-            "total_consumption": round(sum(x.consumption for x in flows), 2),
-            "total_tax": round(sum(x.tax for x in flows), 2),
-            "total_assets": round(sum(x.closing_assets for x in flows), 2),
-            "total_debt": round(sum(x.closing_debt for x in flows), 2),
-            "business_count": len(businesses),
-            "total_business_revenue": round(sum(x.monthly_revenue for x in businesses), 2),
-            "total_business_cost": round(sum(x.operating_cost for x in businesses), 2),
+            "citizens_processed": len(citizen_flows),
+            "total_income": round(sum(x.income for x in citizen_flows), 2),
+            "total_consumption": round(total_consumption, 2),
+            "total_tax": round(sum(x.tax for x in citizen_flows), 2),
+            "total_assets": round(sum(x.closing_assets for x in citizen_flows), 2),
+            "total_debt": round(sum(x.closing_debt for x in citizen_flows), 2),
+            "business_count": len(business_flows),
+            "total_business_revenue": round(sum(x.revenue for x in business_flows), 2),
+            "total_business_cost": round(sum(x.payroll + x.operating_cost for x in business_flows), 2),
+            "total_business_payroll": round(sum(x.payroll for x in business_flows), 2),
+            "total_business_profit": round(sum(x.profit for x in business_flows), 2),
+            "layoffs": sum(x.layoffs for x in business_flows),
+            "hires": sum(x.hires for x in business_flows),
         }
 
     return app

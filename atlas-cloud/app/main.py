@@ -422,8 +422,10 @@ def create_app(database_url: str | None = None) -> FastAPI:
                 opening_cash=flow.opening_cash, closing_cash=flow.closing_cash,
                 opening_debt=flow.opening_debt, closing_debt=flow.closing_debt,
                 headcount=flow.headcount, layoffs=flow.layoffs, hires=flow.hires,
-                market_share=(consumer_revenue / allocation["sector_demand"])
-                    if allocation.get("sector_demand", 0) > 0 else 0.0,
+                market_share=(
+                    consumer_revenue / allocation["sector_demand"]
+                    if allocation.get("sector_demand", 0) > 0 else 0.0
+                ),
                 capacity_utilization=production_plan.capacity_utilization,
                 input_cost=input_cost, supply_fill_ratio=supply_fill,
                 production_value=production_plan.production_value,

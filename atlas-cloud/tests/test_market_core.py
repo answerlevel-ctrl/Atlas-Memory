@@ -97,3 +97,13 @@ def test_limit_order_matching_processes_multiple_symbol_books_independently():
     ]
     trades = match_limit_orders(orders)
     assert {(trade.symbol, trade.quantity) for trade in trades} == {("AAA", 2), ("BBB", 1)}
+
+
+
+def test_order_matcher_prevents_a_citizen_trading_with_themselves():
+    now = datetime(2026, 12, 20, tzinfo=timezone.utc)
+    orders = [
+        LimitOrder("own-buy", 7, "SELF", "buy", 110, 1, now),
+        LimitOrder("own-sell", 7, "SELF", "sell", 90, 1, now + timedelta(seconds=1)),
+    ]
+    assert match_limit_orders(orders) == []

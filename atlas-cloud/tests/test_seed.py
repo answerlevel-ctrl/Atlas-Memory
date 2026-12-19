@@ -6,7 +6,7 @@ import pytest
 
 from app.database import Base, get_session
 from app.models import Citizen
-from app.prototype_models import Business, BusinessStory, BusinessMonthlyLedger, BusinessSupplyLedger, BusinessSupplyLink, CitizenMonthlyLedger, CitizenProfile, CitizenTie, Household
+from app.prototype_models import Business, BusinessStory, BusinessMonthlyLedger, BusinessSupplyLedger, BusinessSupplyLink, CitizenLifeEvent, CitizenMonthlyLedger, CitizenProfile, CitizenTie, Household
 from app.main import create_app
 from app import seed as seed_module
 
@@ -74,6 +74,15 @@ def test_seed_builds_complete_300_person_world(monkeypatch):
         assert session.scalar(select(func.count()).select_from(CitizenProfile)) == 300
 
 
+    # Force one deterministic household cash shortfall so event persistence is exercised.
+    with TestingSession() as session:
+        stressed = session.get(Citizen, 1)
+        stressed.monthly_income = 0
+        stressed.assets = 0
+        profile = session.get(CitizenProfile, 1)
+        profile.employer_id = None
+        session.commit()
+
     app = create_app(database_url="sqlite://")
 
     def override_session():
@@ -95,6 +104,18 @@ def test_seed_builds_complete_300_person_world(monkeypatch):
     assert 0 <= result["supply_chain_fill_ratio"] <= 1
     assert result["total_production_value"] > 0
     assert result["total_production_shortfall"] >= 0
+    with TestingSession() as session:
+        events = session.scalars(
+            select(CitizenLifeEvent).where(CitizenLifeEvent.citizen_id == 1)
+        ).all()
+        assert any(event.event_type == "financial_strain" for event in events)
+        assert all(1 <= event.severity <= 5 for event in events)
+    citizen_events = TestClient(app).get("/citizens/1/events")
+    assert citizen_events.status_code == 200
+    assert any(item["event_type"] == "financial_strain" for item in citizen_events.json()["items"])
+    event_feed = TestClient(app).get("/citizen-events", params={"period": "2027-01"})
+    assert event_feed.status_code == 200
+    assert event_feed.json()["total"] >= 1
     supply_api = TestClient(app).get("/supply-chain")
     assert supply_api.status_code == 200
     assert supply_api.json()["total"] == 25

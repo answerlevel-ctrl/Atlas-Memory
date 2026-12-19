@@ -41,7 +41,7 @@ class Business(Base):
     market_share: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     product_name: Mapped[str] = mapped_column(String(100), nullable=False, default="기본상품")
     product_category: Mapped[str] = mapped_column(String(80), nullable=False, default="일반재화")
-    inventory_units: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    inventory_value: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
 
 
 class BusinessSupplyLink(Base):
@@ -152,7 +152,7 @@ class BusinessMonthlyLedger(Base):
     capacity_utilization: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     input_cost: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     supply_fill_ratio: Mapped[float] = mapped_column(Float, nullable=False, default=1.0)
-    production_units: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
+    production_value: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
 
 
 class BusinessSupplyLedger(Base):

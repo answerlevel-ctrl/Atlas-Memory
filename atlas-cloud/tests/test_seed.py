@@ -2,6 +2,7 @@ from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 from fastapi.testclient import TestClient
+import pytest
 
 from app.database import Base, get_session
 from app.models import Citizen
@@ -48,6 +49,29 @@ def test_seed_builds_complete_300_person_world(monkeypatch):
         assert len(actual_sizes) == 100
         assert sum(count for _, count in actual_sizes) == 300
         assert all(1 <= count <= 4 for _, count in actual_sizes)
+        size_by_household = dict(actual_sizes)
+        expected_types = {1: "1인가구", 2: "2인가구", 3: "3인가구", 4: "4인가구"}
+        households = session.scalars(select(Household)).all()
+        assert all(
+            household.household_type == expected_types[size_by_household[household.id]]
+            for household in households
+        )
+        profiles = session.scalars(select(CitizenProfile)).all()
+        assert all(profile.personality and profile.life_goal for profile in profiles)
+        assert all(profile.health_status and profile.migration_status and profile.legal_status for profile in profiles)
+        assert all(profile.employer_id is None or profile.employer_id in {firm.id for firm in firms} for profile in profiles)
+        assert all(citizen.scientist_field for citizen in session.scalars(select(Citizen)).all())
+        assert all(
+            tie.citizen_a_id < tie.citizen_b_id
+            for tie in session.scalars(select(CitizenTie)).all()
+        )
+
+    # A second seed must fail closed without duplicating or mixing records.
+    with pytest.raises(RuntimeError, match="already contains 300 citizens"):
+        seed_module.seed(300, 12345)
+    with TestingSession() as session:
+        assert session.scalar(select(func.count()).select_from(Citizen)) == 300
+        assert session.scalar(select(func.count()).select_from(CitizenProfile)) == 300
 
 
     app = create_app(database_url="sqlite://")

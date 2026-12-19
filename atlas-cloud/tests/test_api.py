@@ -72,6 +72,7 @@ def test_engine_version_registry():
     assert engines["market"]["status"] == "prototype"
     assert engines["supply-chain"]["status"] == "prototype"
     assert engines["production"]["status"] == "prototype"
+    assert engines["production"]["status"] == "prototype"
     assert client.get("/system/engines").json()["total"] == len(engines)
 
 
@@ -185,6 +186,8 @@ def test_business_cycle_links_sales_payroll_and_layoffs():
     first_data = first.json()
     assert first_data["total_business_payroll"] == 5000000
     assert first_data["total_business_revenue"] > 0
+    assert first_data["total_production_value"] > 0
+    assert first_data["total_production_shortfall"] >= 0
     assert first_data["layoffs"] == 1
 
     with TestingSession() as session:
@@ -192,6 +195,9 @@ def test_business_cycle_links_sales_payroll_and_layoffs():
         assert len(ledgers) == 1
         assert ledgers[0].payroll == 5000000
         assert ledgers[0].layoffs == 1
+        assert ledgers[0].production_value > 0
+        assert ledgers[0].closing_inventory_value >= 0
+        assert ledgers[0].labor_capacity_value > 0
         unemployed = session.query(Citizen).filter(Citizen.occupation == "구직").count()
         assert unemployed == 1
 
@@ -212,3 +218,5 @@ def test_business_cycle_links_sales_payroll_and_layoffs():
     assert len(history.json()["items"]) == 2
     assert "market_share" in history.json()["items"][0]
     assert "capacity_utilization" in history.json()["items"][0]
+    assert "production_shortfall" in history.json()["items"][0]
+    assert "closing_inventory_value" in history.json()["items"][0]

@@ -35,7 +35,7 @@ def calculate_citizen_flow(
     rng = random.Random(seed + citizen_id * 7919)
     propensity = 0.72 if income >= 2_000_000 else 0.82
     propensity += rng.uniform(-0.06, 0.06)
-    consumption = round(income * max(0.45, min(0.98, propensity)), 2)
+    consumption = round(max(250_000.0, income * max(0.45, min(0.98, propensity))), 2)
     tax = round(income * 0.08, 2)
     transfers = 0.0
     net_cash = round(income + transfers - consumption - tax, 2)

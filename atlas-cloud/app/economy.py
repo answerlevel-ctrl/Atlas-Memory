@@ -225,10 +225,8 @@ def allocate_supply_chain(links: list[dict], buyer_output: dict[int, float]) -> 
     buyer_requested = {}
     buyer_delivered = {}
     for supplier_id, entries in sorted(by_supplier.items()):
-        remaining = min(float(entry[0]["monthly_supply_capacity"]) for entry in entries)
-        # A supplier's available capacity is shared by all its buyers. Each link's
-        # stated capacity is an upper bound, while the supplier's total output cap
-        # is the sum of link capacities.
+        # A supplier's available capacity is shared across its buyers. Each link
+        # has its own upper bound; total supplier output is the sum of link caps.
         remaining = sum(float(entry[0]["monthly_supply_capacity"]) for entry in entries)
         total_requested = sum(requested for _, requested in entries)
         for link, requested in entries:

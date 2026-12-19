@@ -15,7 +15,7 @@ from .schemas import (
     PrototypeCitizenProfileOut, PrototypeOverviewOut, BusinessOut, BusinessPage,
 )
 
-PLATFORM_VERSION = "0.4.0"
+PLATFORM_VERSION = "0.5.0"
 ENGINE_REGISTRY = EngineRegistry()
 for manifest in (
     EngineManifest("engine-kernel", "0.1.0", "1", 1, "implemented"),

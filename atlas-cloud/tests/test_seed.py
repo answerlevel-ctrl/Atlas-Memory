@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 from app.database import Base, get_session
 from app.models import Citizen
-from app.prototype_models import Business, BusinessMonthlyLedger, CitizenMonthlyLedger, CitizenProfile, CitizenTie, Household
+from app.prototype_models import Business, BusinessMonthlyLedger, BusinessSupplyLedger, BusinessSupplyLink, CitizenMonthlyLedger, CitizenProfile, CitizenTie, Household
 from app.main import create_app
 from app import seed as seed_module
 
@@ -25,6 +25,7 @@ def test_seed_builds_complete_300_person_world(monkeypatch):
         assert session.scalar(select(func.count()).select_from(Citizen)) == 300
         assert session.scalar(select(func.count()).select_from(Household)) == 100
         assert session.scalar(select(func.count()).select_from(Business)) == 25
+        assert session.scalar(select(func.count()).select_from(BusinessSupplyLink)) == 25
         firms = session.scalars(select(Business).order_by(Business.id)).all()
         assert len({firm.productivity_index for firm in firms}) > 1
         assert len({firm.price_index for firm in firms}) > 1
@@ -64,9 +65,19 @@ def test_seed_builds_complete_300_person_world(monkeypatch):
     assert result["citizens_processed"] == 300
     assert result["business_count"] == 25
     assert result["total_business_payroll"] > 0
+    assert result["supply_links_processed"] == 25
+    assert result["intermediate_goods_trade"] > 0
+    assert 0 <= result["supply_chain_fill_ratio"] <= 1
+    supply_api = TestClient(app).get("/supply-chain")
+    assert supply_api.status_code == 200
+    assert supply_api.json()["total"] == 25
     with TestingSession() as session:
         assert session.scalar(select(func.count()).select_from(CitizenMonthlyLedger)) == 300
         assert session.scalar(select(func.count()).select_from(BusinessMonthlyLedger)) == 25
+        assert session.scalar(select(func.count()).select_from(BusinessSupplyLedger)) == 25
+        supply_rows = session.query(BusinessSupplyLedger).all()
+        assert sum(row.delivered_amount for row in supply_rows) > 0
+        assert all(row.delivered_amount <= row.requested_amount for row in supply_rows)
         firm_ledgers = session.query(BusinessMonthlyLedger).all()
         assert len({row.revenue for row in firm_ledgers}) > 1
         assert all(0 <= row.capacity_utilization <= 1 for row in firm_ledgers)

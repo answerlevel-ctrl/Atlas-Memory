@@ -2,6 +2,8 @@
 
 대화에서 확정된 프로젝트 지식과 공개 가능한 설계 자료를 장기 보존하는 저장소다.
 
+> **저장소 진입 규칙:** 저장소에 접속하는 AI 에이전트는 작업을 시작하기 전에 [AGENTS.md](AGENTS.md)를 읽고, 필수 확인 절차와 생활 연구를 수행한다.
+
 > **공개 저장소 원칙:** 이 저장소는 Public이다. 대화 원문, 스크린샷, 계정·연락처·금융·건강 정보, ChatGPT 내보내기 파일, 인증정보는 올리지 않는다. 공개 가능한 비식별 요약과 기술 문서만 보관한다.
 
 > GitHub에 저장했다고 ChatGPT가 새 대화에서 자동으로 읽거나 기억하는 것은 아니다. 새 대화에서 관련 파일을 다시 불러와야 한다.
@@ -10,6 +12,7 @@
 
 | 영역 | 목적 | 시작 문서 |
 |---|---|---|
+| 저장소 진입 지침 | 접속 직후 읽기·점검·연구·저장·검증 절차 | [AGENTS.md](AGENTS.md) |
 | 대화 기록 | 공개 가능한 결정·진행·미완료 사항 | [conversations/](conversations/) |
 | 과거 대화 복원 | 개인정보를 제외한 주제별 복원 | [1차 복원본](archive/old-conversation-reconstruction-2025-2026-v1.md) |
 | 기억 운영 규칙 | 저장·검증·복원 절차 | [기억 저장 프로토콜](docs/memory-protocol.md) |
@@ -17,6 +20,7 @@
 | 내보내기 변환기 | 로컬에서 내보내기 파일을 변환하는 도구 | [변환 스크립트](scripts/import_chatgpt_export.py) · [워크플로](.github/workflows/import-chatgpt-export.yml) |
 | 기록 템플릿 | 공개 가능한 기록 양식 | [대화 기록 템플릿](templates/conversation-record-template.md) |
 | 창작 원칙 | 시놉시스·소설의 지속 적용 원칙 | [창작 원칙](principles/creative-writing.md) |
+| 생활 연구 | 실제 사람들의 하루·노동·돈·공간·도구·관계를 조사해 창작에 활용 | [생활 연구 자료집](research/everyday-life/README.md) |
 | 공소비당 | 소비권 중심 정치경제 구상 | [공소비당 구상](projects/commonsumption-party.md) |
 | 과학국가 | 과학기술·연구 자율성 중심 국가 구상 | [과학국가 구상](projects/science-state.md) |
 | 엔진 설계 | Atlas 엔진 구조·최적화·버전 관리 | [엔진 아키텍처](docs/architecture/ATLAS_ENGINE_ARCHITECTURE_OPTIMIZATION_VERSIONING_v1.0.md) |

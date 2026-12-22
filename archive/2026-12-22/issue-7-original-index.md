@@ -6,7 +6,7 @@
 - 확인일: 2026-12-22
 - 원본 이미지: 15장
 - 보존 원칙: GitHub Issue 첨부 원본은 수정·삭제하지 않는다. 아래 순서는 Issue 본문에 나타난 순서다.
-- 전사본: [issue-7-transcription.md](./issue-7-transcription.md)
+- 전사본: [issue-7-transcription.md](./issue-7-transcription.md) — 15장 화면의 판독 가능한 텍스트와 검수 메모.
 
 ## 원본 목록
 
@@ -42,5 +42,5 @@
 - Issue #7의 원본 첨부 15장 확인 및 다운로드 완료.
 - Library 폴더 `/Atlas-Memory/원본/2026-12-22-Issue-7/` 생성.
 - Library 업로드는 15장 모두 일일 업로드 한도 오류(throttled)로 실패했다. GitHub Issue 첨부가 원본으로 유지된다. 추후 업로드 한도 해제 후 재시도한다.
-- GitHub 전사본 `archive/2026-12-22/issue-7-transcription.md` 저장 후 재확인할 예정이다.
+- GitHub 전사본 `archive/2026-12-22/issue-7-transcription.md` 작성·저장·재열람 검증 완료.
 - 전사본은 화면에 보이는 텍스트만 포함하며, 가림·잘림·판독 불가 부분은 추측하지 않고 표시한다.

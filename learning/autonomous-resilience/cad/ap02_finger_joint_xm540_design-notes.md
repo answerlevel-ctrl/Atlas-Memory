@@ -58,3 +58,30 @@ This actuator is a candidate for a small-scale finger-joint motion prototype onl
 ## 5. Verification status
 
 The OpenSCAD source and this note are committed to GitHub and re-fetched for content verification. The source has not been compiled in OpenSCAD, and no physical fit or load test has been performed.
+
+
+## 6. Manufacturer assembly constraints and CAD revision 0.2
+
+The official e-Manual assembly section adds important constraints:
+- The hinge frame FR13-H101K is driven from the horn and requires the idler horn on the actuator's rear case.
+- The thrust washer must be correctly seated during horn installation.
+- Spacer rings fill the gap between the assembled frame and actuator case to protect the frame.
+- Screw length must account for the combined horn/frame thickness; an overlong screw can damage the case or destroy the actuator during operation.
+- The manual's side-tab mounting warning identifies a 3 mm mounting-depth constraint. This must be checked against the exact screw and frame stack-up; it is not permission to use a generic M3 screw of arbitrary length.
+
+Source: https://emanual.robotis.com/docs/kr/dxl/x/xm540-w270/ (sections “혼 조립하기”, “프레임 조립하기”, “도면”).
+
+CAD revision 0.2:
+- New file: `ap02_finger_joint_clevis_rev02.scad`
+- Corrected the pivot geometry so the two cheek bores and link bore share one Z-axis centerline.
+- Added a coaxial pivot pin envelope.
+- Compiled with OpenSCAD CGAL to STL successfully: 636 vertices, 327 facets, simple manifold result.
+- This compile validates mesh generation only. It does not validate vendor fit, pin strength, bearing selection, fatigue life, or payload.
+
+## 7. Source STEP retrieval status
+
+The official manual lists the actuator STEP and three frame STEP files, but the web-readable page extraction exposes the filenames rather than a retrievable binary URL. A direct binary download was attempted in the working environment but did not succeed. Accordingly, no vendor STEP has been committed and no vendor geometry has been imported. This remains the blocking step before a dimensionally faithful assembly model.
+
+## 8. Corrected boundary
+
+Revision 0.2 is a geometrically coherent concept clevis around the published XM540 outer envelope. It is not a dimensionally compatible XM540 bracket. The manufacturer drawing must govern all motor mounting holes, horn spline, frame interfaces, screw lengths and engagement. Do not manufacture this revision.

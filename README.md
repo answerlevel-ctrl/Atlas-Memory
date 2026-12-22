@@ -13,6 +13,7 @@
 | 영역 | 목적 | 시작 문서 |
 |---|---|---|
 | 저장소 진입 지침 | 접속 직후 읽기·점검·연구·저장·검증 절차 | [AGENTS.md](AGENTS.md) |
+| 저장소 전체 감사 | 공개 노출·보안·자료 복원·연구 검증·기술 구현·창작 운영의 우선순위 backlog | [점검 및 후속 작업 목록](docs/repository-audit-backlog-2026-12-23.md) |
 | 대화 기록 | 공개 가능한 결정·진행·미완료 사항 | [conversations/](conversations/) |
 | 과거 대화 복원 | 개인정보를 제외한 주제별 복원 | [1차 복원본](archive/old-conversation-reconstruction-2025-2026-v1.md) |
 | 기억 운영 규칙 | 저장·검증·복원 절차 | [기억 저장 프로토콜](docs/memory-protocol.md) |

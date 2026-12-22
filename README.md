@@ -21,7 +21,7 @@
 | 내보내기 변환기 | 로컬에서 내보내기 파일을 변환하는 도구 | [변환 스크립트](scripts/import_chatgpt_export.py) · [워크플로](.github/workflows/import-chatgpt-export.yml) |
 | 기록 템플릿 | 공개 가능한 기록 양식 | [대화 기록 템플릿](templates/conversation-record-template.md) |
 | 창작 원칙 | 필사본 선독·적극적 문장 모방·시놉시스와 소설 집필 원칙 | [창작 원칙](principles/creative-writing.md) |
-| 창작 작품 | 필사본 모방을 적용한 단편과 자체 비평 | [마지막 헹굼](creative/short-fiction/last-rinse-2026-12-23.md) |
+| 창작 작품 | 필사본 모방을 적용한 단편과 자체 비평 | [마지막 헹굼](creative/short-fiction/last-rinse-2026-12-23.md) · [뒤쪽 문](creative/short-fiction/back-door-2026-12-23.md) |
 | 소설 필사본 | 창작 전 읽고 문장·문단 기법을 모방할 현재 보관 텍스트 | [필사본 모음](archive/2026-12-23/fiction-transcriptions/) |
 | 생활 연구 | 실제 사람들의 하루·노동·돈·공간·도구·관계를 조사해 창작에 활용 | [생활 연구 자료집](research/everyday-life/README.md) |
 | 공소비당 | 소비권 중심 정치경제 구상 | [공소비당 구상](projects/commonsumption-party.md) |

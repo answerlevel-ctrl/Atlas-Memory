@@ -27,14 +27,15 @@ module y_hole(d,h){
   rotate([90,0,0]) cylinder(d=d,h=h,center=true);
 }
 module bearing_envelope(){
-  difference(){
+  // Bearing axis is Y, matching the pivot datum.
+  rotate([90,0,0]) difference(){
     cylinder(d=BEARING_OD,h=BEARING_W,center=true);
     cylinder(d=BEARING_ID,h=BEARING_W+1,center=true);
   }
 }
 module pivot_pin(){
-  // Plain cylindrical pin only; no retaining feature is implied.
-  cylinder(d=PIN_D,h=CLEVIS_GAP+2*CHEEK_T+6,center=true);
+  // Plain cylindrical pin along Y; no retaining feature is implied.
+  rotate([90,0,0]) cylinder(d=PIN_D,h=CLEVIS_GAP+2*CHEEK_T+6,center=true);
 }
 module palm_adapter(){
   difference(){

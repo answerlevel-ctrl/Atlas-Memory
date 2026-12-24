@@ -219,7 +219,7 @@ class SocialSimulation:
                 shortfalls[member.citizen_id] = expected - contribution
             else:
                 self._event(day, member, "household_contribution", None, contribution,
-                    f"{member.name}는 소득 비중에 따른 가구 월세·공과금 {contribution:,}원을 부담했다.")
+                    f"{_topic(member.name)} 소득 비중에 따른 가구 월세·공과금 {contribution:,}원을 부담했다.")
 
         # Household members may voluntarily cover another member's shortfall.
         # Willingness is a personal trait, not an automatic redistribution rule.
@@ -255,7 +255,7 @@ class SocialSimulation:
             if shortage:
                 member.stress = min(100, member.stress + 8)
                 self._event(day, member, "household_shortfall", None, shortage,
-                    f"{member.name}는 가구 분담 부족분 {shortage:,}원을 해결하지 못해 미납금이 남았다.")
+                    f"{_topic(member.name)} 가구 분담 부족분 {shortage:,}원을 해결하지 못해 미납금이 남았다.")
 
         if household.shared_cash:
             event_id = self._id(day, household.household_id, "household_bills", len(self.events))
@@ -303,7 +303,7 @@ class SocialSimulation:
         if unpaid:
             person.stress = min(100, person.stress + 6)
             self._event(day, person, "debt_payment_shortfall", None, unpaid,
-                        f"{person.name}는 상환 예정액 {unpaid:,}원을 내지 못했다. 빚은 그대로 남았다.")
+                        f"{_topic(person.name)} 상환 예정액 {unpaid:,}원을 내지 못했다. 빚은 그대로 남았다.")
 
     def _choose(self, person: Citizen, day: date) -> tuple[str, Citizen | None, int, str]:
         # Candidate scores depend on current state, not a fixed diary template.
@@ -352,10 +352,10 @@ class SocialSimulation:
             if person.cash >= food:
                 person.cash -= food
                 person.stress = min(100, person.stress + 2)
-                self._event(day, person, "meal", None, food, f"{person.name}가 식비 {food:,}원을 썼다.")
+                self._event(day, person, "meal", None, food, f"{_subject(person.name)} 식비 {food:,}원을 썼다.")
             else:
                 person.stress = min(100, person.stress + 12)
-                self._event(day, person, "shortage", None, 0, f"{person.name}는 식비가 부족했다.")
+                self._event(day, person, "shortage", None, 0, f"{_topic(person.name)} 식비가 부족했다.")
             kind, target, amount, description = self._choose(person, day)
             if kind == "help" and target is not None and amount:
                 self._transfer(day, person, target, amount, "가족 생활비 이전")
@@ -369,7 +369,7 @@ class SocialSimulation:
                 person.savings += amount
                 person.progress += amount
                 self._event(day, person, "save", None, amount,
-                            f"{person.name}가 {person.desire}을 위해 {amount:,}원을 저축했다.")
+                            f"{_subject(person.name)} {_object(person.desire)} 위해 {amount:,}원을 저축했다.")
             elif kind == "rest" and person.cash >= amount:
                 person.cash -= amount
                 person.stress = max(0, person.stress - 18)

@@ -31,6 +31,9 @@ class Household:
     household_id: str
     members: list[str]
     shared_cash: int = 0
+    monthly_rent: int = 0
+    monthly_utilities: int = 0
+    arrears: int = 0
 
 
 @dataclass
@@ -99,6 +102,37 @@ class SocialSimulation:
         self._event(day, receiver, "received_help", sender, amount,
                     f"{sender.name}에게서 생활비 {amount:,}원을 받았다.")
 
+    def _settle_household(self, day: date, household: Household) -> None:
+        due = household.monthly_rent + household.monthly_utilities + household.arrears
+        if due <= 0:
+            return
+        members = [self.citizens[pid] for pid in sorted(household.members)]
+        share = (due + len(members) - 1) // len(members)
+        collected = 0
+        for member in members:
+            contribution = min(member.cash, share)
+            if contribution:
+                event_id = self._id(day, member.citizen_id, "household_contribution", len(self.events))
+                self.ledger.extend([
+                    LedgerLine(event_id, day.isoformat(), f"cash:{member.citizen_id}", -contribution, "가구 공동생활비 분담"),
+                    LedgerLine(event_id, day.isoformat(), f"household:{household.household_id}", contribution, "가구 공동생활비 분담"),
+                ])
+                member.cash -= contribution
+                household.shared_cash += contribution
+                collected += contribution
+            self._event(day, member, "household_contribution", None, contribution,
+                        f"{household.household_id} 가구의 월세·공과금 분담금 {contribution:,}원을 냈다.")
+        paid = min(due, household.shared_cash)
+        if paid:
+            event_id = self._id(day, household.household_id, "household_bills", len(self.events))
+            household.shared_cash -= paid
+            self.ledger.extend([
+                LedgerLine(event_id, day.isoformat(), f"household:{household.household_id}", -paid, "월세·공과금 납부"),
+                LedgerLine(event_id, day.isoformat(), f"expense:household:{household.household_id}", paid, "월세·공과금 납부"),
+            ])
+        household.arrears = due - paid
+        household.shared_cash = 0
+
     def _choose(self, person: Citizen, day: date) -> tuple[str, Citizen | None, int, str]:
         # Candidate scores depend on current state, not a fixed diary template.
         candidates: list[tuple[int, str, Citizen | None, int, str]] = []
@@ -128,12 +162,18 @@ class SocialSimulation:
         return kind, target, amount, description
 
     def advance_day(self, day: date) -> None:
-        for person in sorted(self.citizens.values(), key=lambda p: p.citizen_id):
-            person.day_index += 1
+        ordered_people = sorted(self.citizens.values(), key=lambda p: p.citizen_id)
+        for person in ordered_people:
             if day.weekday() < 5 and person.daily_wage:
                 person.cash += person.daily_wage
                 self._event(day, person, "work", None, person.daily_wage,
                             f"{person.name}가 {person.occupation} 일을 하고 {person.daily_wage:,}원을 벌었다.")
+        from calendar import monthrange
+        if day.day == monthrange(day.year, day.month)[1]:
+            for household in sorted(self.households.values(), key=lambda h: h.household_id):
+                self._settle_household(day, household)
+        for person in ordered_people:
+            person.day_index += 1
             food = 4_000 + (int(hashlib.sha256(f"{self.seed}:{person.citizen_id}:{day}".encode()).hexdigest()[:4], 16) % 3_001)
             if person.cash >= food:
                 person.cash -= food
@@ -209,9 +249,9 @@ def make_ten_citizens() -> tuple[list[Citizen], list[Household]]:
         ("기철", 67, "은퇴·간헐적 경비", 18000, "월세 연체 막기", 120000, 82),
     ]
     households = [
-        Household("home-01", ["c01", "c03", "c04"]),
-        Household("home-02", ["c02", "c05"]),
-        Household("home-03", ["c06", "c07", "c08", "c09", "c10"]),
+        Household("home-01", ["c01", "c03", "c04"], monthly_rent=420_000, monthly_utilities=110_000),
+        Household("home-02", ["c02", "c05"], monthly_rent=360_000, monthly_utilities=90_000),
+        Household("home-03", ["c06", "c07", "c08", "c09", "c10"], monthly_rent=600_000, monthly_utilities=150_000),
     ]
     links = {
         "c01": ["c03"], "c02": ["c05"], "c03": ["c01", "c04"],

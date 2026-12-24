@@ -3,7 +3,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from atlas_sim.social import SocialSimulation, make_ten_citizens
+from atlas_sim.social import LedgerLine, SocialSimulation, make_ten_citizens
 
 
 class SocialSimulationTests(unittest.TestCase):
@@ -476,6 +476,7 @@ class SocialSimulationTests(unittest.TestCase):
         self.assertTrue(all(total == 0 for total in totals.values()))
         self.assertTrue(all(p.cash >= 0 and p.savings >= 0 for p in sim.citizens.values()))
         self.assertTrue(all(h.shared_cash >= 0 and h.arrears >= 0 for h in sim.households.values()))
+        sim.assert_invariants(deep=True)
 
     def test_invalid_household_membership_is_rejected(self):
         citizens, households = make_ten_citizens()
@@ -492,6 +493,44 @@ class SocialSimulationTests(unittest.TestCase):
             self.assertGreater(len((Path(tmp) / "events.jsonl").read_text().splitlines()), 10)
             self.assertEqual(len((Path(tmp) / "diaries.jsonl").read_text().splitlines()), 20)
 
+
+
+    def test_event_index_preserves_pre_day_events_and_diary_order(self):
+        sim = self.build()
+        day = date(2026, 12, 28)
+        sim.lay_off("c01", day, "현장 계약 종료")
+        sim.advance_day(day)
+        self.assertTrue(sim.diaries["c01"][-1]["body"].startswith(
+            "민서는 현장 계약 종료으로 일을 잃었다."
+        ))
+        for citizen_id in sim.diaries:
+            indexed = sim._events_by_day_actor.get((day.isoformat(), citizen_id), [])
+            expected_index = [
+                event.description for event in sim.events
+                if event.day == day.isoformat() and event.actor_id == citizen_id
+            ]
+            self.assertEqual(indexed, expected_index)
+
+    def test_incremental_ledger_index_matches_full_audit(self):
+        sim = self.build()
+        sim.run(date(2026, 12, 28), 5)
+        recomputed = {}
+        for line in sim.ledger:
+            recomputed[line.event_id] = recomputed.get(line.event_id, 0) + line.amount
+        self.assertEqual(sim._ledger_event_totals, recomputed)
+        self.assertFalse(sim._unbalanced_ledger_events)
+        sim.assert_invariants(deep=True)
+
+    def test_incremental_ledger_index_rejects_unbalanced_post(self):
+        sim = self.build()
+        sim._post_ledger([
+            # A deliberately incomplete journal event must fail the fast invariant check.
+            LedgerLine(
+                "broken-event", "2026-12-28", "cash:c01", -1, "test"
+            )
+        ])
+        with self.assertRaises(AssertionError):
+            sim.assert_invariants()
 
 
 class GoalLifecycleTests(unittest.TestCase):

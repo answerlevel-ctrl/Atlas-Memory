@@ -138,41 +138,67 @@ class SocialSimulation:
         self.events: list[SocialEvent] = []
         self.ledger: list[LedgerLine] = []
         self.diaries: dict[str, list[dict[str, str]]] = {pid: [] for pid in self.citizens}
+        # Hot-path indexes avoid rescanning the complete event and ledger histories.
+        self._events_by_day_actor: dict[tuple[str, str], list[str]] = {}
+        self._ledger_event_totals: dict[str, int] = {}
+        self._unbalanced_ledger_events: set[str] = set()
+        self._ordered_citizens = sorted(self.citizens.values(), key=lambda p: p.citizen_id)
 
     @property
     def population(self) -> int:
         return len(self.citizens)
 
-    def assert_invariants(self) -> None:
+    def assert_invariants(self, deep: bool = False) -> None:
         for person in self.citizens.values():
             if person.cash < 0 or person.savings < 0 or person.cash_floor < 0 or person.debt_balance < 0:
                 raise AssertionError(f"negative citizen balance: {person.citizen_id}")
         for household in self.households.values():
             if household.shared_cash < 0 or household.arrears < 0:
                 raise AssertionError(f"negative household balance: {household.household_id}")
-        event_totals: dict[str, int] = {}
-        for line in self.ledger:
-            event_totals[line.event_id] = event_totals.get(line.event_id, 0) + line.amount
-        unbalanced = {event_id: amount for event_id, amount in event_totals.items() if amount != 0}
-        if unbalanced:
-            raise AssertionError(f"unbalanced ledger events: {unbalanced}")
+        if self._unbalanced_ledger_events:
+            details = {event_id: self._ledger_event_totals[event_id]
+                       for event_id in sorted(self._unbalanced_ledger_events)}
+            raise AssertionError(f"unbalanced ledger events: {details}")
+        if deep:
+            # Full historical audit is intentionally available for tests and checkpoints.
+            audited: dict[str, int] = {}
+            for line in self.ledger:
+                audited[line.event_id] = audited.get(line.event_id, 0) + line.amount
+            if audited != self._ledger_event_totals:
+                raise AssertionError("ledger balance index does not match the full ledger")
+            unbalanced = {event_id: amount for event_id, amount in audited.items() if amount}
+            if unbalanced:
+                raise AssertionError(f"unbalanced ledger events: {unbalanced}")
 
 
     def _id(self, day: date, actor: str, kind: str, ordinal: int) -> str:
         raw = f"{self.seed}|{day}|{actor}|{kind}|{ordinal}"
         return hashlib.sha256(raw.encode()).hexdigest()[:20]
 
+    def _post_ledger(self, lines: list[LedgerLine]) -> None:
+        """Append ledger lines while maintaining an incremental balance index."""
+        self.ledger.extend(lines)
+        for line in lines:
+            total = self._ledger_event_totals.get(line.event_id, 0) + line.amount
+            self._ledger_event_totals[line.event_id] = total
+            if total:
+                self._unbalanced_ledger_events.add(line.event_id)
+            else:
+                self._unbalanced_ledger_events.discard(line.event_id)
+
     def _event(self, day: date, actor: Citizen, kind: str, target: Citizen | None,
                amount: int, description: str) -> None:
-        self.events.append(SocialEvent(day.isoformat(), actor.citizen_id, kind,
+        day_key = day.isoformat()
+        self.events.append(SocialEvent(day_key, actor.citizen_id, kind,
                                        target.citizen_id if target else None, amount, description))
+        self._events_by_day_actor.setdefault((day_key, actor.citizen_id), []).append(description)
 
     def _transfer(self, day: date, sender: Citizen, receiver: Citizen, amount: int, reason: str) -> None:
         if amount <= 0 or sender.cash < amount:
             raise ValueError("invalid or unaffordable transfer")
         event_id = self._id(day, sender.citizen_id, "transfer", len(self.events))
         # Two-sided entries: sender credit and receiver debit sum to zero.
-        self.ledger.extend([
+        self._post_ledger([
             LedgerLine(event_id, day.isoformat(), f"cash:{sender.citizen_id}", -amount, reason),
             LedgerLine(event_id, day.isoformat(), f"cash:{receiver.citizen_id}", amount, reason),
         ])
@@ -225,7 +251,7 @@ class SocialSimulation:
             contribution = min(expected, available)
             if contribution:
                 event_id = self._id(day, member.citizen_id, "household_contribution", len(self.events))
-                self.ledger.extend([
+                self._post_ledger([
                     LedgerLine(event_id, day.isoformat(), f"cash:{member.citizen_id}", -contribution, "가구 공동생활비 분담"),
                     LedgerLine(event_id, day.isoformat(), f"household:{household.household_id}", contribution, "가구 공동생활비 분담"),
                 ])
@@ -256,7 +282,7 @@ class SocialSimulation:
                 amount = min(budget, shortfalls[recipient_id])
                 event_id = self._id(day, donor.citizen_id, "household_support", len(self.events))
                 recipient = self.citizens[recipient_id]
-                self.ledger.extend([
+                self._post_ledger([
                     LedgerLine(event_id, day.isoformat(), f"cash:{donor.citizen_id}", -amount, "가족 월세·공과금 대신 부담"),
                     LedgerLine(event_id, day.isoformat(), f"household:{household.household_id}", amount, "가족 월세·공과금 대신 부담"),
                 ])
@@ -280,7 +306,7 @@ class SocialSimulation:
         if household.shared_cash:
             event_id = self._id(day, household.household_id, "household_bills", len(self.events))
             amount = household.shared_cash
-            self.ledger.extend([
+            self._post_ledger([
                 LedgerLine(event_id, day.isoformat(), f"household:{household.household_id}", -amount, "월세·공과금 납부"),
                 LedgerLine(event_id, day.isoformat(), f"expense:household:{household.household_id}", amount, "월세·공과금 납부"),
             ])
@@ -299,7 +325,7 @@ class SocialSimulation:
         interest = (person.debt_balance * person.debt_interest_bps + 9_999) // 10_000
         if interest:
             event_id = self._id(day, person.citizen_id, "debt_interest", len(self.events))
-            self.ledger.extend([
+            self._post_ledger([
                 LedgerLine(event_id, day.isoformat(), f"expense:interest:{person.citizen_id}", interest, "월간 부채 이자"),
                 LedgerLine(event_id, day.isoformat(), f"debt:{person.citizen_id}", -interest, "월간 부채 이자"),
             ])
@@ -311,7 +337,7 @@ class SocialSimulation:
         payment = min(scheduled, available)
         if payment:
             event_id = self._id(day, person.citizen_id, "debt_payment", len(self.events))
-            self.ledger.extend([
+            self._post_ledger([
                 LedgerLine(event_id, day.isoformat(), f"cash:{person.citizen_id}", -payment, "월간 부채 상환"),
                 LedgerLine(event_id, day.isoformat(), f"debt:{person.citizen_id}", payment, "월간 부채 상환"),
             ])
@@ -349,7 +375,7 @@ class SocialSimulation:
             return
         if cost:
             event_id = self._id(day, person.citizen_id, "job_search_cost", len(self.events))
-            self.ledger.extend([
+            self._post_ledger([
                 LedgerLine(event_id, day.isoformat(), f"cash:{person.citizen_id}", -cost, "구직 비용"),
                 LedgerLine(event_id, day.isoformat(), f"expense:job_search:{person.citizen_id}", cost, "구직 비용"),
             ])
@@ -395,7 +421,7 @@ class SocialSimulation:
         memo = ("부채 상환" if debt_repayment_goal else
                 "비상금 자산 적립" if emergency_fund_goal else
                 "독립 보증금 자산 전환" if retained_asset else "목표 실행 비용")
-        self.ledger.extend([
+        self._post_ledger([
             LedgerLine(event_id, day.isoformat(), f"savings:{person.citizen_id}", -amount, memo),
             LedgerLine(event_id, day.isoformat(), destination, amount, memo),
         ])
@@ -438,7 +464,7 @@ class SocialSimulation:
             raise ValueError("independent household already exists")
         deposit_event = self._id(day, person.citizen_id, "deposit_contract", len(self.events))
         deposit_amount = person.goal_history[0]["target_amount"]
-        self.ledger.extend([
+        self._post_ledger([
             LedgerLine(deposit_event, day.isoformat(), "asset:goal:c01", -deposit_amount, "임대보증금 계약 자산 대체"),
             LedgerLine(deposit_event, day.isoformat(), "asset:deposit:c01", deposit_amount, "임대보증금 계약 자산 대체"),
         ])
@@ -506,13 +532,13 @@ class SocialSimulation:
         return kind, target, amount, description
 
     def advance_day(self, day: date) -> None:
-        ordered_people = sorted(self.citizens.values(), key=lambda p: p.citizen_id)
+        ordered_people = self._ordered_citizens
         for person in ordered_people:
             self._consider_follow_up_goal(person, day)
             if day.weekday() < 5:
                 if person.employment_status == "employed" and person.daily_wage:
                     event_id = self._id(day, person.citizen_id, "wage_payment", len(self.events))
-                    self.ledger.extend([
+                    self._post_ledger([
                         LedgerLine(event_id, day.isoformat(), f"cash:{person.citizen_id}", person.daily_wage, "일급 지급"),
                         LedgerLine(event_id, day.isoformat(), f"income:wages:{person.citizen_id}", -person.daily_wage, "일급 지급"),
                     ])
@@ -542,7 +568,7 @@ class SocialSimulation:
                 self._transfer(day, person, target, amount, "가족 생활비 이전")
             elif kind == "save" and amount and person.cash >= amount:
                 event_id = self._id(day, person.citizen_id, "save", len(self.events))
-                self.ledger.extend([
+                self._post_ledger([
                     LedgerLine(event_id, day.isoformat(), f"cash:{person.citizen_id}", -amount, "목표 저축"),
                     LedgerLine(event_id, day.isoformat(), f"savings:{person.citizen_id}", amount, "목표 저축"),
                 ])
@@ -565,8 +591,8 @@ class SocialSimulation:
             self.diaries[person.citizen_id].append({
                 "date": day.isoformat(),
                 "title": f"{day.month}월 {day.day}일",
-                "body": " ".join(e.description for e in self.events
-                                 if e.day == day.isoformat() and e.actor_id == person.citizen_id)
+                "body": " ".join(self._events_by_day_actor.get(
+                    (day.isoformat(), person.citizen_id), ()))
             })
         self.assert_invariants()
 

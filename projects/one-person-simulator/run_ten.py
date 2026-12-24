@@ -36,7 +36,7 @@ def main() -> None:
         diary = entries.get("2026-12-31") or next(reversed(list(entries.values())))
         report.extend([
             f"### {citizen.citizen_id} {citizen.name}",
-            f"- 현금: {citizen.cash:,}원 / 저축: {citizen.savings:,}원 / 스트레스: {citizen.stress}",
+            f"- 현금: {citizen.cash:,}원 / 저축: {citizen.savings:,}원 / 부채: {citizen.debt_balance:,}원 / 스트레스: {citizen.stress}",
             "",
             diary["body"],
             "",
@@ -56,7 +56,7 @@ def main() -> None:
         )
     print("citizens:")
     for citizen in sorted(simulation.citizens.values(), key=lambda p: p.citizen_id):
-        print(f"{citizen.citizen_id} {citizen.name}: cash={citizen.cash} savings={citizen.savings} stress={citizen.stress}")
+        print(f"{citizen.citizen_id} {citizen.name}: cash={citizen.cash} savings={citizen.savings} debt={citizen.debt_balance} stress={citizen.stress}")
         print(simulation.diaries[citizen.citizen_id][-1]["body"])
 
 

@@ -65,9 +65,18 @@ class SocialSimulation:
         self.households = {h.household_id: h for h in households}
         if len(self.citizens) != len(citizens) or len(self.households) != len(households):
             raise ValueError("duplicate citizen or household id")
+        membership_counts: dict[str, int] = {pid: 0 for pid in self.citizens}
+        for household in self.households.values():
+            if len(set(household.members)) != len(household.members):
+                raise ValueError(f"duplicate member in household: {household.household_id}")
+            for pid in household.members:
+                if pid not in self.citizens:
+                    raise ValueError(f"unknown household member: {pid}")
+                membership_counts[pid] += 1
+        for pid, count in membership_counts.items():
+            if count != 1 or self.citizens[pid].household_id not in self.households or pid not in self.households[self.citizens[pid].household_id].members:
+                raise ValueError(f"citizen must belong to exactly one declared household: {pid}")
         for p in self.citizens.values():
-            if p.household_id not in self.households or p.citizen_id not in self.households[p.household_id].members:
-                raise ValueError(f"invalid household membership: {p.citizen_id}")
             if any(r not in self.citizens for r in p.relationships):
                 raise ValueError(f"unknown relationship for {p.citizen_id}")
         for household in self.households.values():
@@ -88,6 +97,21 @@ class SocialSimulation:
     @property
     def population(self) -> int:
         return len(self.citizens)
+
+    def assert_invariants(self) -> None:
+        for person in self.citizens.values():
+            if person.cash < 0 or person.savings < 0 or person.cash_floor < 0:
+                raise AssertionError(f"negative citizen balance: {person.citizen_id}")
+        for household in self.households.values():
+            if household.shared_cash < 0 or household.arrears < 0:
+                raise AssertionError(f"negative household balance: {household.household_id}")
+        event_totals: dict[str, int] = {}
+        for line in self.ledger:
+            event_totals[line.event_id] = event_totals.get(line.event_id, 0) + line.amount
+        unbalanced = {event_id: amount for event_id, amount in event_totals.items() if amount != 0}
+        if unbalanced:
+            raise AssertionError(f"unbalanced ledger events: {unbalanced}")
+
 
     def _id(self, day: date, actor: str, kind: str, ordinal: int) -> str:
         raw = f"{self.seed}|{day}|{actor}|{kind}|{ordinal}"
@@ -145,7 +169,7 @@ class SocialSimulation:
             return
         members = [self.citizens[pid] for pid in sorted(household.members)]
         shares = self._household_shares(household, due, members)
-        paid = 0
+        paid = household.shared_cash
         for member in members:
             expected = shares[member.citizen_id]
             available = max(0, member.cash - member.cash_floor)
@@ -259,6 +283,7 @@ class SocialSimulation:
                 "body": " ".join(e.description for e in self.events
                                  if e.day == day.isoformat() and e.actor_id == person.citizen_id)
             })
+        self.assert_invariants()
 
     def run(self, start: date, days: int) -> None:
         if days < 0:

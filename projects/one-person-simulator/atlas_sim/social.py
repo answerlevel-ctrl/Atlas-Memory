@@ -96,7 +96,8 @@ class SocialEvent:
 class SocialSimulation:
     """Small multi-agent daily simulation with explicit decisions and auditable transfers."""
 
-    def __init__(self, citizens: list[Citizen], households: list[Household], seed: int = 19,\n                 storage_path: str | Path | None = None, _resume: bool = False):
+    def __init__(self, citizens: list[Citizen], households: list[Household], seed: int = 19,
+                 storage_path: str | Path | None = None, _resume: bool = False):
         self.citizens = {p.citizen_id: p for p in citizens}
         self.households = {h.household_id: h for h in households}
         if len(self.citizens) != len(citizens) or len(self.households) != len(households):

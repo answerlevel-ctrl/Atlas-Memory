@@ -321,6 +321,17 @@ class SocialSimulationTests(unittest.TestCase):
         self.assertIn("빚을 갚는 데 25,000원을 냈다.", sim.diaries["c02"][0]["body"])
         sim.assert_invariants()
 
+    def test_monthly_interest_rounds_up_to_whole_won(self):
+        sim = self.build()
+        person = sim.citizens["c01"]
+        person.debt_balance = 1
+        person.debt_interest_bps = 1
+        person.monthly_debt_payment = 0
+        sim._settle_debt(date(2026, 12, 31), person)
+        self.assertEqual(person.debt_balance, 2)
+        self.assertTrue(any(e.kind == "debt_interest" and e.amount == 1 for e in sim.events))
+        sim.assert_invariants()
+
     def test_unaffordable_transfer_is_atomic(self):
         sim = self.build()
         sender, receiver = sim.citizens["c01"], sim.citizens["c03"]

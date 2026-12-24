@@ -48,6 +48,12 @@ class Citizen:
     debt_balance: int = 0
     monthly_debt_payment: int = 0
     debt_interest_bps: int = 0  # monthly rate in basis points; synthetic input
+    employment_status: str = "employed"  # employed | unemployed
+    job_search_progress: int = 0
+    job_search_threshold: int = 10  # successful search effort days; synthetic rule
+    job_search_daily_cost: int = 0
+    reemployment_daily_wage: int = 0
+    reemployment_occupation: str = ""
 
 
 @dataclass
@@ -110,8 +116,12 @@ class SocialSimulation:
             if any(weight < 0 for weight in household.contribution_weights.values()):
                 raise ValueError(f"negative contribution weight: {household.household_id}")
         for p in self.citizens.values():
-            if p.cash < 0 or p.savings < 0 or p.cash_floor < 0 or p.debt_balance < 0 or p.monthly_debt_payment < 0 or p.debt_interest_bps < 0:
-                raise ValueError(f"negative financial state for {p.citizen_id}")
+            if p.cash < 0 or p.savings < 0 or p.cash_floor < 0 or p.debt_balance < 0 or p.monthly_debt_payment < 0 or p.debt_interest_bps < 0 or p.job_search_progress < 0 or p.job_search_threshold <= 0 or p.job_search_daily_cost < 0 or p.reemployment_daily_wage < 0:
+                raise ValueError(f"negative financial or job-search state for {p.citizen_id}")
+            if p.employment_status not in {"employed", "unemployed"}:
+                raise ValueError(f"invalid employment status for {p.citizen_id}")
+            if p.employment_status == "unemployed" and p.daily_wage != 0:
+                raise ValueError(f"unemployed citizen cannot receive a wage: {p.citizen_id}")
             if not 0 <= p.support_willingness <= 100:
                 raise ValueError(f"invalid support willingness for {p.citizen_id}")
         self.seed = seed
@@ -305,6 +315,46 @@ class SocialSimulation:
             self._event(day, person, "debt_payment_shortfall", None, unpaid,
                         f"{_topic(person.name)} 상환 예정액 {unpaid:,}원을 내지 못했다. 빚은 그대로 남았다.")
 
+    def lay_off(self, citizen_id: str, day: date, reason: str = "계약 종료") -> None:
+        """Apply an explicit external job-loss event; no probability is fabricated."""
+        person = self.citizens[citizen_id]
+        if person.employment_status == "unemployed":
+            raise ValueError(f"citizen is already unemployed: {citizen_id}")
+        person.employment_status = "unemployed"
+        person.daily_wage = 0
+        person.job_search_progress = 0
+        person.stress = min(100, person.stress + 12)
+        self._event(day, person, "job_loss", None, 0,
+                    f"{_topic(person.name)} {reason}으로 일을 잃었다. 다음 일자리부터 다시 찾아야 한다.")
+        self.assert_invariants()
+
+    def _search_for_work(self, day: date, person: Citizen) -> None:
+        """A deterministic search effort advances only when its direct cost is affordable."""
+        cost = person.job_search_daily_cost
+        available = max(0, person.cash - person.cash_floor)
+        if cost > available:
+            person.stress = min(100, person.stress + 2)
+            self._event(day, person, "job_search_blocked", None, cost,
+                        f"{_topic(person.name)} 구직 교통·통신비 {cost:,}원을 마련하지 못해 오늘 지원을 미뤘다.")
+            return
+        if cost:
+            event_id = self._id(day, person.citizen_id, "job_search_cost", len(self.events))
+            self.ledger.extend([
+                LedgerLine(event_id, day.isoformat(), f"cash:{person.citizen_id}", -cost, "구직 비용"),
+                LedgerLine(event_id, day.isoformat(), f"expense:job_search:{person.citizen_id}", cost, "구직 비용"),
+            ])
+            person.cash -= cost
+        person.job_search_progress += 1
+        self._event(day, person, "job_search", None, cost,
+                    f"{_topic(person.name)} 일자리를 알아보고 지원했다. 구직 진행 {person.job_search_progress}/{person.job_search_threshold}일.")
+        if person.job_search_progress >= person.job_search_threshold:
+            person.employment_status = "employed"
+            person.daily_wage = person.reemployment_daily_wage
+            if person.reemployment_occupation:
+                person.occupation = person.reemployment_occupation
+            self._event(day, person, "reemployment", None, person.daily_wage,
+                        f"{_subject(person.name)} 새 일자리를 구했다. {person.occupation} 일을 시작하며 일급은 {person.daily_wage:,}원이다.")
+
     def _choose(self, person: Citizen, day: date) -> tuple[str, Citizen | None, int, str]:
         # Candidate scores depend on current state, not a fixed diary template.
         candidates: list[tuple[int, str, Citizen | None, int, str]] = []
@@ -336,10 +386,13 @@ class SocialSimulation:
     def advance_day(self, day: date) -> None:
         ordered_people = sorted(self.citizens.values(), key=lambda p: p.citizen_id)
         for person in ordered_people:
-            if day.weekday() < 5 and person.daily_wage:
-                person.cash += person.daily_wage
-                self._event(day, person, "work", None, person.daily_wage,
-                            f"{_subject(person.name)} {person.occupation} 일을 하고 {person.daily_wage:,}원을 벌었다.")
+            if day.weekday() < 5:
+                if person.employment_status == "employed" and person.daily_wage:
+                    person.cash += person.daily_wage
+                    self._event(day, person, "work", None, person.daily_wage,
+                                f"{_subject(person.name)} {person.occupation} 일을 하고 {person.daily_wage:,}원을 벌었다.")
+                elif person.employment_status == "unemployed":
+                    self._search_for_work(day, person)
         from calendar import monthrange
         if day.day == monthrange(day.year, day.month)[1]:
             for household in sorted(self.households.values(), key=lambda h: h.household_id):

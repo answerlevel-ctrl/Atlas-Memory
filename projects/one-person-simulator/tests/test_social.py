@@ -533,6 +533,119 @@ class SocialSimulationTests(unittest.TestCase):
             sim.assert_invariants()
 
 
+
+    def test_sqlite_history_bounds_ram_and_preserves_queryable_history(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "social.sqlite3"
+            citizens, households = make_ten_citizens()
+            sim = SocialSimulation(citizens, households, seed=23, storage_path=database)
+            sim.run(date(2026, 12, 1), 5)
+
+            self.assertEqual(sim.events, [])
+            self.assertEqual(sim.ledger, [])
+            self.assertTrue(all(len(rows) <= 1 for rows in sim.diaries.values()))
+            counts = sim.store.counts()
+            self.assertEqual(counts["citizens"], 10)
+            self.assertEqual(counts["households"], 3)
+            self.assertEqual(counts["diaries"], 50)
+            self.assertGreater(counts["events"], 0)
+            self.assertGreater(counts["ledger"], 0)
+            self.assertEqual(len(sim.history_diaries("c01")), 5)
+            self.assertTrue(sim.history_events(day="2026-12-01", citizen_id="c01"))
+            self.assertTrue(sim.history_ledger(day="2026-12-01"))
+            sim.assert_invariants(deep=True)
+            sim.store.close()
+
+    def test_sqlite_checkpoint_resumes_and_continues_next_day(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "resume.sqlite3"
+            citizens, households = make_ten_citizens()
+            first = SocialSimulation(citizens, households, seed=31, storage_path=database)
+            first.run(date(2026, 12, 1), 2)
+            before = {
+                pid: (person.cash, person.savings, person.debt_balance, person.day_index)
+                for pid, person in first.citizens.items()
+            }
+            first.store.close()
+
+            resumed = SocialSimulation.resume(database)
+            after = {
+                pid: (person.cash, person.savings, person.debt_balance, person.day_index)
+                for pid, person in resumed.citizens.items()
+            }
+            self.assertEqual(after, before)
+            resumed.run_from_checkpoint(2)
+            self.assertEqual(resumed.store.last_day, "2026-12-04")
+            self.assertEqual(len(resumed.history_diaries("c01")), 4)
+            self.assertEqual(resumed.citizens["c01"].day_index, 4)
+            resumed.assert_invariants(deep=True)
+            resumed.store.close()
+
+    def test_resumed_run_matches_uninterrupted_run_and_event_ids(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "deterministic.sqlite3"
+            memory_citizens, memory_households = make_ten_citizens()
+            memory_run = SocialSimulation(memory_citizens, memory_households, seed=37)
+            memory_run.run(date(2026, 12, 1), 4)
+
+            stored_citizens, stored_households = make_ten_citizens()
+            stored_run = SocialSimulation(
+                stored_citizens, stored_households, seed=37, storage_path=database
+            )
+            stored_run.run(date(2026, 12, 1), 2)
+            stored_run.store.close()
+
+            resumed = SocialSimulation.resume(database)
+            resumed.run_from_checkpoint(2)
+            self.assertEqual(
+                resumed.history_events(), memory_run.history_events()
+            )
+            self.assertEqual(
+                resumed.history_ledger(), memory_run.history_ledger()
+            )
+            self.assertEqual(
+                resumed.history_diaries(), memory_run.history_diaries()
+            )
+            self.assertEqual(
+                {pid: vars(person) for pid, person in resumed.citizens.items()},
+                {pid: vars(person) for pid, person in memory_run.citizens.items()},
+            )
+            resumed.store.close()
+
+    def test_sqlite_rejects_replayed_day_before_changing_state(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "replay.sqlite3"
+            citizens, households = make_ten_citizens()
+            sim = SocialSimulation(citizens, households, storage_path=database)
+            day = date(2026, 12, 1)
+            sim.advance_day(day)
+            cash_before = {pid: person.cash for pid, person in sim.citizens.items()}
+            with self.assertRaises(ValueError):
+                sim.advance_day(day)
+            self.assertEqual(
+                {pid: person.cash for pid, person in sim.citizens.items()}, cash_before
+            )
+            sim.store.close()
+
+    def test_sqlite_jsonl_export_contains_full_persisted_history(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "export.sqlite3"
+            citizens, households = make_ten_citizens()
+            sim = SocialSimulation(citizens, households, storage_path=database)
+            sim.run(date(2026, 12, 1), 3)
+            output = Path(directory) / "jsonl"
+            sim.save_jsonl(output)
+            self.assertEqual(
+                sum(1 for _ in (output / "diaries.jsonl").open(encoding="utf-8")),
+                30,
+            )
+            self.assertEqual(
+                sum(1 for _ in (output / "events.jsonl").open(encoding="utf-8")),
+                len(sim.history_events()),
+            )
+            sim.store.close()
+
+
 class GoalLifecycleTests(unittest.TestCase):
     def build(self):
         citizens, households = make_ten_citizens()

@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from .goals import GOALS
+from .storage import SQLiteHistoryStore
 
 
 def _has_final_consonant(value: str) -> bool:
@@ -95,7 +96,8 @@ class SocialEvent:
 class SocialSimulation:
     """Small multi-agent daily simulation with explicit decisions and auditable transfers."""
 
-    def __init__(self, citizens: list[Citizen], households: list[Household], seed: int = 19):
+    def __init__(self, citizens: list[Citizen], households: list[Household], seed: int = 19,
+                 storage_path: str | Path | None = None, _resume: bool = False):
         self.citizens = {p.citizen_id: p for p in citizens}
         self.households = {h.household_id: h for h in households}
         if len(self.citizens) != len(citizens) or len(self.households) != len(households):
@@ -135,6 +137,7 @@ class SocialSimulation:
             if not 0 <= p.support_willingness <= 100:
                 raise ValueError(f"invalid support willingness for {p.citizen_id}")
         self.seed = seed
+        self._event_ordinal = 0
         self.events: list[SocialEvent] = []
         self.ledger: list[LedgerLine] = []
         self.diaries: dict[str, list[dict[str, str]]] = {pid: [] for pid in self.citizens}
@@ -143,6 +146,70 @@ class SocialSimulation:
         self._ledger_event_totals: dict[str, int] = {}
         self._unbalanced_ledger_events: set[str] = set()
         self._ordered_citizens = sorted(self.citizens.values(), key=lambda p: p.citizen_id)
+        self.store = SQLiteHistoryStore(storage_path) if storage_path is not None else None
+        if self.store is not None and self.store.last_day is not None and not _resume:
+            self.store.close()
+            raise ValueError("database already contains a run; use SocialSimulation.resume()")
+        if self.store is not None and _resume and self.store.last_day is None:
+            self.store.close()
+            raise ValueError("cannot resume a database without a completed day")
+
+    @classmethod
+    def resume(cls, storage_path: str | Path, seed: int | None = None) -> "SocialSimulation":
+        """Restore the latest committed citizen/household checkpoint from SQLite."""
+        with SQLiteHistoryStore(storage_path) as store:
+            citizens_data, households_data, saved_seed, last_day, event_ordinal = store.load_state()
+        if last_day is None or not citizens_data or not households_data:
+            raise ValueError("database has no committed simulation checkpoint")
+        citizens = [Citizen(**row) for row in citizens_data]
+        households = [Household(**row) for row in households_data]
+        simulation = cls(citizens, households, seed=saved_seed if seed is None else seed,
+                         storage_path=storage_path, _resume=True)
+        simulation._event_ordinal = event_ordinal
+        return simulation
+
+    def run_from_checkpoint(self, days: int) -> None:
+        if self.store is None or self.store.last_day is None:
+            raise ValueError("run_from_checkpoint requires an existing SQLite checkpoint")
+        if days < 0:
+            raise ValueError("days must be non-negative")
+        next_day = date.fromisoformat(self.store.last_day) + timedelta(days=1)
+        self.run(next_day, days)
+
+    def history_events(self, day: str | None = None, citizen_id: str | None = None) -> list[dict]:
+        if self.store is None:
+            return [asdict(event) for event in self.events
+                    if (day is None or event.day == day)
+                    and (citizen_id is None or event.actor_id == citizen_id)]
+        return self.store.history_events(day=day, citizen_id=citizen_id)
+
+    def history_ledger(self, day: str | None = None, event_id: str | None = None) -> list[dict]:
+        if self.store is None:
+            return [asdict(line) for line in self.ledger
+                    if (day is None or line.day == day)
+                    and (event_id is None or line.event_id == event_id)]
+        return self.store.history_ledger(day=day, event_id=event_id)
+
+    def history_diaries(self, citizen_id: str | None = None,
+                        start_day: str | None = None, end_day: str | None = None) -> list[dict]:
+        if self.store is None:
+            rows = []
+            for pid, entries in self.diaries.items():
+                if citizen_id is not None and pid != citizen_id:
+                    continue
+                for entry in entries:
+                    if start_day is not None and entry["date"] < start_day:
+                        continue
+                    if end_day is not None and entry["date"] > end_day:
+                        continue
+                    rows.append({"citizen_id": pid, **entry})
+            rows.sort(key=lambda row: (row["date"], row["citizen_id"]))
+            return rows
+        return [
+            {"citizen_id": row["citizen_id"], "date": row["day"],
+             "title": row["title"], "body": row["body"]}
+            for row in self.store.history_diaries(citizen_id, start_day, end_day)
+        ]
 
     @property
     def population(self) -> int:
@@ -169,6 +236,8 @@ class SocialSimulation:
             unbalanced = {event_id: amount for event_id, amount in audited.items() if amount}
             if unbalanced:
                 raise AssertionError(f"unbalanced ledger events: {unbalanced}")
+            if self.store is not None:
+                self.store.audit_ledger()
 
 
     def _id(self, day: date, actor: str, kind: str, ordinal: int) -> str:
@@ -192,11 +261,12 @@ class SocialSimulation:
         self.events.append(SocialEvent(day_key, actor.citizen_id, kind,
                                        target.citizen_id if target else None, amount, description))
         self._events_by_day_actor.setdefault((day_key, actor.citizen_id), []).append(description)
+        self._event_ordinal += 1
 
     def _transfer(self, day: date, sender: Citizen, receiver: Citizen, amount: int, reason: str) -> None:
         if amount <= 0 or sender.cash < amount:
             raise ValueError("invalid or unaffordable transfer")
-        event_id = self._id(day, sender.citizen_id, "transfer", len(self.events))
+        event_id = self._id(day, sender.citizen_id, "transfer", self._event_ordinal)
         # Two-sided entries: sender credit and receiver debit sum to zero.
         self._post_ledger([
             LedgerLine(event_id, day.isoformat(), f"cash:{sender.citizen_id}", -amount, reason),
@@ -250,7 +320,7 @@ class SocialSimulation:
             available = max(0, member.cash - member.cash_floor)
             contribution = min(expected, available)
             if contribution:
-                event_id = self._id(day, member.citizen_id, "household_contribution", len(self.events))
+                event_id = self._id(day, member.citizen_id, "household_contribution", self._event_ordinal)
                 self._post_ledger([
                     LedgerLine(event_id, day.isoformat(), f"cash:{member.citizen_id}", -contribution, "가구 공동생활비 분담"),
                     LedgerLine(event_id, day.isoformat(), f"household:{household.household_id}", contribution, "가구 공동생활비 분담"),
@@ -280,7 +350,7 @@ class SocialSimulation:
                 if recipient_id == donor.citizen_id or shortfalls[recipient_id] <= 0 or budget <= 0:
                     continue
                 amount = min(budget, shortfalls[recipient_id])
-                event_id = self._id(day, donor.citizen_id, "household_support", len(self.events))
+                event_id = self._id(day, donor.citizen_id, "household_support", self._event_ordinal)
                 recipient = self.citizens[recipient_id]
                 self._post_ledger([
                     LedgerLine(event_id, day.isoformat(), f"cash:{donor.citizen_id}", -amount, "가족 월세·공과금 대신 부담"),
@@ -304,7 +374,7 @@ class SocialSimulation:
                     f"{_topic(member.name)} 가구 분담 부족분 {shortage:,}원을 해결하지 못해 미납금이 남았다.")
 
         if household.shared_cash:
-            event_id = self._id(day, household.household_id, "household_bills", len(self.events))
+            event_id = self._id(day, household.household_id, "household_bills", self._event_ordinal)
             amount = household.shared_cash
             self._post_ledger([
                 LedgerLine(event_id, day.isoformat(), f"household:{household.household_id}", -amount, "월세·공과금 납부"),
@@ -324,7 +394,7 @@ class SocialSimulation:
             return
         interest = (person.debt_balance * person.debt_interest_bps + 9_999) // 10_000
         if interest:
-            event_id = self._id(day, person.citizen_id, "debt_interest", len(self.events))
+            event_id = self._id(day, person.citizen_id, "debt_interest", self._event_ordinal)
             self._post_ledger([
                 LedgerLine(event_id, day.isoformat(), f"expense:interest:{person.citizen_id}", interest, "월간 부채 이자"),
                 LedgerLine(event_id, day.isoformat(), f"debt:{person.citizen_id}", -interest, "월간 부채 이자"),
@@ -336,7 +406,7 @@ class SocialSimulation:
         available = max(0, person.cash - person.cash_floor)
         payment = min(scheduled, available)
         if payment:
-            event_id = self._id(day, person.citizen_id, "debt_payment", len(self.events))
+            event_id = self._id(day, person.citizen_id, "debt_payment", self._event_ordinal)
             self._post_ledger([
                 LedgerLine(event_id, day.isoformat(), f"cash:{person.citizen_id}", -payment, "월간 부채 상환"),
                 LedgerLine(event_id, day.isoformat(), f"debt:{person.citizen_id}", payment, "월간 부채 상환"),
@@ -374,7 +444,7 @@ class SocialSimulation:
                         f"{_topic(person.name)} 구직 교통·통신비 {cost:,}원을 마련하지 못해 오늘 지원을 미뤘다.")
             return
         if cost:
-            event_id = self._id(day, person.citizen_id, "job_search_cost", len(self.events))
+            event_id = self._id(day, person.citizen_id, "job_search_cost", self._event_ordinal)
             self._post_ledger([
                 LedgerLine(event_id, day.isoformat(), f"cash:{person.citizen_id}", -cost, "구직 비용"),
                 LedgerLine(event_id, day.isoformat(), f"expense:job_search:{person.citizen_id}", cost, "구직 비용"),
@@ -411,7 +481,7 @@ class SocialSimulation:
             "c10": ("rent_arrears_payment_ready", "월세 체납 일부를 갚을 돈을 마련했다.", False),
         }
         state_key, description, retained_asset = outcomes.get(person.citizen_id, ("personal_goal_funded", f"{person.desire} 목표액을 마련했다.", False))
-        event_id = self._id(day, person.citizen_id, "goal_completion", len(self.events))
+        event_id = self._id(day, person.citizen_id, "goal_completion", self._event_ordinal)
         debt_repayment_goal = person.desire == "밀린 빚 상환 여력 마련"
         emergency_fund_goal = person.desire == "생활비 비상금 마련"
         destination = (f"debt:{person.citizen_id}" if debt_repayment_goal else
@@ -462,7 +532,7 @@ class SocialSimulation:
         new_id = "home-c01-independent"
         if new_id in self.households:
             raise ValueError("independent household already exists")
-        deposit_event = self._id(day, person.citizen_id, "deposit_contract", len(self.events))
+        deposit_event = self._id(day, person.citizen_id, "deposit_contract", self._event_ordinal)
         deposit_amount = person.goal_history[0]["target_amount"]
         self._post_ledger([
             LedgerLine(deposit_event, day.isoformat(), "asset:goal:c01", -deposit_amount, "임대보증금 계약 자산 대체"),
@@ -532,12 +602,14 @@ class SocialSimulation:
         return kind, target, amount, description
 
     def advance_day(self, day: date) -> None:
+        if self.store is not None and self.store.last_day is not None and day.isoformat() <= self.store.last_day:
+            raise ValueError(f"day {day.isoformat()} is not after persisted day {self.store.last_day}")
         ordered_people = self._ordered_citizens
         for person in ordered_people:
             self._consider_follow_up_goal(person, day)
             if day.weekday() < 5:
                 if person.employment_status == "employed" and person.daily_wage:
-                    event_id = self._id(day, person.citizen_id, "wage_payment", len(self.events))
+                    event_id = self._id(day, person.citizen_id, "wage_payment", self._event_ordinal)
                     self._post_ledger([
                         LedgerLine(event_id, day.isoformat(), f"cash:{person.citizen_id}", person.daily_wage, "일급 지급"),
                         LedgerLine(event_id, day.isoformat(), f"income:wages:{person.citizen_id}", -person.daily_wage, "일급 지급"),
@@ -567,7 +639,7 @@ class SocialSimulation:
             if kind == "help" and target is not None and amount:
                 self._transfer(day, person, target, amount, "가족 생활비 이전")
             elif kind == "save" and amount and person.cash >= amount:
-                event_id = self._id(day, person.citizen_id, "save", len(self.events))
+                event_id = self._id(day, person.citizen_id, "save", self._event_ordinal)
                 self._post_ledger([
                     LedgerLine(event_id, day.isoformat(), f"cash:{person.citizen_id}", -amount, "목표 저축"),
                     LedgerLine(event_id, day.isoformat(), f"savings:{person.citizen_id}", amount, "목표 저축"),
@@ -595,6 +667,20 @@ class SocialSimulation:
                     (day.isoformat(), person.citizen_id), ()))
             })
         self.assert_invariants()
+        if self.store is not None:
+            self.store.commit_day(
+                day.isoformat(), self.seed, self._event_ordinal,
+                self.citizens.values(), self.households.values(),
+                self.events, self.ledger,
+                ((pid, rows[-1]) for pid, rows in self.diaries.items() if rows),
+            )
+            # Durable history now lives in SQLite; keep only bounded working state in RAM.
+            self.events.clear()
+            self.ledger.clear()
+            self.diaries = {pid: rows[-1:] for pid, rows in self.diaries.items()}
+            self._events_by_day_actor.clear()
+            self._ledger_event_totals.clear()
+            self._unbalanced_ledger_events.clear()
 
     def run(self, start: date, days: int) -> None:
         if days < 0:
@@ -605,12 +691,22 @@ class SocialSimulation:
     def save_jsonl(self, directory: str | Path) -> None:
         root = Path(directory)
         root.mkdir(parents=True, exist_ok=True)
+        event_rows = (self.store.iter_events() if self.store is not None
+                      else (asdict(event) for event in self.events))
+        ledger_rows = (self.store.iter_ledger() if self.store is not None
+                       else (asdict(line) for line in self.ledger))
+        diary_rows = (self.store.iter_diaries() if self.store is not None else
+                      ({"citizen_id": pid, **entry} for pid in sorted(self.diaries)
+                       for entry in self.diaries[pid]))
+        if self.store is not None:
+            diary_rows = ({"citizen_id": row["citizen_id"], "date": row["day"],
+                           "title": row["title"], "body": row["body"]} for row in diary_rows)
         datasets = {
             "citizens.jsonl": (asdict(p) for p in sorted(self.citizens.values(), key=lambda x: x.citizen_id)),
             "households.jsonl": (asdict(h) for h in sorted(self.households.values(), key=lambda x: x.household_id)),
-            "events.jsonl": (asdict(e) for e in self.events),
-            "ledger.jsonl": (asdict(e) for e in self.ledger),
-            "diaries.jsonl": ({"citizen_id": pid, **entry} for pid in sorted(self.diaries) for entry in self.diaries[pid]),
+            "events.jsonl": event_rows,
+            "ledger.jsonl": ledger_rows,
+            "diaries.jsonl": diary_rows,
         }
         for filename, rows in datasets.items():
             with (root / filename).open("w", encoding="utf-8") as stream:

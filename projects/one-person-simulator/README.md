@@ -178,3 +178,21 @@ python run_one.py
 
 이번 최적화는 기록 조회와 검증의 반복 비용을 줄이는 단계다. 행동 규칙의 현실성, 관계망 영향, 장기 생애 모델을 완성했다는 뜻은 아니다.
 
+## 장기 실행용 SQLite 영속 저장
+
+기본 메모리 모드는 기존 테스트·짧은 실험과의 호환성을 위해 유지한다. 장기 실행은 SQLite 저장 모드를 사용한다.
+
+```bash
+python run_persistent.py --days 31 --database runs/persistent/social.sqlite3
+python run_persistent.py --resume --days 30 --database runs/persistent/social.sqlite3
+```
+
+- 하루 진행이 끝나면 시민·가구의 최신 상태, 사건, 복식 원장, 시민별 일기를 **하나의 SQLite 트랜잭션**으로 저장한다.
+- 하루 저장이 성공한 뒤에만 완료된 사건·원장·일기 기록을 메모리에서 비운다. 메모리에는 시민·가구 현재 상태, 현재 처리일의 작업 기록, 시민별 최근 일기만 남긴다.
+- 중간에 프로세스가 종료되면 마지막으로 커밋된 날짜부터 `SocialSimulation.resume(path)` 및 `run_from_checkpoint(days)`로 이어서 실행한다. 이미 저장된 날짜를 재실행하거나 과거 날짜로 되돌리는 것은 상태를 변경하기 전에 거부한다.
+- 과거 자료는 `history_events()`, `history_ledger()`, `history_diaries()`로 조회한다. SQLite 저장 모드의 `save_jsonl()`은 DB 전체 기록을 JSONL로 내보낸다.
+- `assert_invariants(deep=True)`는 SQLite에 저장된 원장 전체를 SQL 집계로 다시 감사한다.
+- DB는 WAL 모드다. 실행 중에는 DB 파일만 단독 복사하지 말고, 정상 종료 후 백업한다. WAL·SHM 파일이 함께 존재할 수 있다.
+
+`python benchmark_persistent.py`는 10·100·1,000·10,000명으로 7일을 실행해 Python 추적 메모리, DB 크기, 처리시간, 저장된 기록 수를 측정한다. 이 벤치마크의 시민은 기존 10개 합성 프로필 복제본이므로 엔진의 장기 기록 처리량·메모리 특성만 측정한다. 실제 인구통계와 행동 다양성을 입증하지 않는다.
+

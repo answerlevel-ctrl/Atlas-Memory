@@ -58,6 +58,26 @@ class SimulationTests(unittest.TestCase):
         self.assertEqual(sim.people["person-000001"].day_index, 1)
         self.assertEqual(sim.people["person-010000"].day_index, 1)
 
+    def test_rejected_expense_does_not_change_ledger_or_cash(self):
+        sim = self.build()
+        person = sim.people["person-000001"]
+        before_cash = person.cash
+        before_ledger = len(sim.ledger)
+        with self.assertRaises(ValueError):
+            sim._record(date(2026, 12, 1), person, "expense", before_cash + 1, "불가능한 지출")
+        self.assertEqual(person.cash, before_cash)
+        self.assertEqual(len(sim.ledger), before_ledger)
+
+    def test_jsonl_records_are_separate_valid_lines(self):
+        import json
+        sim = self.build()
+        sim.run(date(2026, 12, 1), 2)
+        with tempfile.TemporaryDirectory() as tmp:
+            sim.save_jsonl(tmp)
+            rows = (Path(tmp) / "diaries.jsonl").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(rows), 2)
+            self.assertEqual([json.loads(row)["date"] for row in rows], ["2026-12-01", "2026-12-02"])
+
 
 if __name__ == "__main__":
     unittest.main()

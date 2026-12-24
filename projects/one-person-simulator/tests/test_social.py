@@ -332,6 +332,37 @@ class SocialSimulationTests(unittest.TestCase):
         self.assertTrue(any(e.kind == "debt_interest" and e.amount == 1 for e in sim.events))
         sim.assert_invariants()
 
+    def test_diary_uses_correct_korean_particles_for_final_consonants(self):
+        sim = self.build()
+        person = sim.citizens["c02"]
+        person.cash, person.cash_floor = 100_000, 0
+        person.daily_wage = 0
+        person.debt_balance = 0
+        person.relationships = []
+        person.progress = 0
+        person.desire_cost = 1
+        sim.run(date(2026, 12, 28), 1)
+        body = sim.diaries["c02"][0]["body"]
+        self.assertIn("도윤이 오토바이 수리를 위해 10,000원을 저축했다.", body)
+        self.assertNotIn("도윤가", body)
+        self.assertNotIn("오토바이 수리을", body)
+
+    def test_diary_uses_topic_particle_for_debt_shortfall(self):
+        sim = self.build()
+        person = sim.citizens["c02"]
+        person.cash, person.cash_floor = 15_000, 15_000
+        person.daily_wage = 0
+        person.debt_balance = 100_000
+        person.monthly_debt_payment = 30_000
+        person.debt_interest_bps = 0
+        for household in sim.households.values():
+            household.monthly_rent = 0
+            household.monthly_utilities = 0
+        sim.run(date(2026, 12, 31), 1)
+        body = sim.diaries["c02"][0]["body"]
+        self.assertIn("도윤은 상환 예정액 30,000원을 내지 못했다.", body)
+        self.assertNotIn("도윤는", body)
+
     def test_unaffordable_transfer_is_atomic(self):
         sim = self.build()
         sender, receiver = sim.citizens["c01"], sim.citizens["c03"]

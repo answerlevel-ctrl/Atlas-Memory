@@ -142,6 +142,30 @@ class SocialSimulationTests(unittest.TestCase):
         self.assertEqual(household.shared_cash, 0)
         self.assertEqual(sum(line.amount for line in sim.ledger), 0)
 
+    def test_household_arrears_roll_into_next_month_and_can_be_cleared(self):
+        sim = self.build()
+        household = sim.households["home-01"]
+        household.monthly_rent = 300_000
+        household.monthly_utilities = 0
+        household.contribution_weights = {pid: 1 for pid in household.members}
+        for pid in household.members:
+            person = sim.citizens[pid]
+            person.cash = 0
+            person.cash_floor = 0
+            person.daily_wage = 0
+        for other in ("home-02", "home-03"):
+            sim.households[other].monthly_rent = 0
+            sim.households[other].monthly_utilities = 0
+        sim.run(date(2026, 12, 31), 1)
+        self.assertEqual(household.arrears, 300_000)
+        for pid in household.members:
+            sim.citizens[pid].cash = 300_000
+        sim.run(date(2027, 1, 31), 1)
+        self.assertEqual(household.arrears, 0)
+        self.assertEqual(household.shared_cash, 0)
+        self.assertEqual(sum(line.amount for line in sim.ledger), 0)
+        self.assertTrue(all(sim.citizens[pid].cash >= 0 for pid in household.members))
+
     def test_unaffordable_transfer_is_atomic(self):
         sim = self.build()
         sender, receiver = sim.citizens["c01"], sim.citizens["c03"]

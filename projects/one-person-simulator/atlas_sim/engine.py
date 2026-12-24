@@ -160,7 +160,7 @@ class Simulation:
         for filename, rows in datasets.items():
             with (root / filename).open("w", encoding="utf-8") as stream:
                 for row in rows:
-                    stream.write(json.dumps(row, ensure_ascii=False) + "\\n")
+                    stream.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
 def make_seed_person() -> tuple[Person, Household]:

@@ -79,6 +79,49 @@ class SocialSimulationTests(unittest.TestCase):
         ))
         self.assertIn("월세·공과금 분담금", sim.diaries["c01"][0]["body"])
 
+    def test_household_contributions_follow_income_weights_and_protect_cash_floor(self):
+        sim = self.build()
+        household = sim.households["home-01"]
+        household.monthly_rent = 100_000
+        household.monthly_utilities = 0
+        household.contribution_weights = {"c01": 1, "c03": 3, "c04": 0}
+        sim.citizens["c01"].cash = 40_000
+        sim.citizens["c03"].cash = 100_000
+        sim.citizens["c04"].cash = 100_000
+        for other in ("home-02", "home-03"):
+            sim.households[other].monthly_rent = 0
+            sim.households[other].monthly_utilities = 0
+        sim.run(date(2026, 12, 31), 1)
+        paid = {
+            line.account.removeprefix("cash:"): -line.amount
+            for line in sim.ledger
+            if line.reason == "가구 공동생활비 분담"
+        }
+        self.assertEqual(paid["c01"], 25_000)
+        self.assertEqual(paid["c03"], 75_000)
+        self.assertNotIn("c04", paid)
+        self.assertGreaterEqual(sim.citizens["c01"].cash, sim.citizens["c01"].cash_floor)
+        self.assertEqual(household.arrears, 0)
+        self.assertEqual(sum(line.amount for line in sim.ledger), 0)
+
+    def test_household_shortfall_increases_stress_and_records_diary(self):
+        sim = self.build()
+        household = sim.households["home-01"]
+        household.monthly_rent = 300_000
+        household.monthly_utilities = 90_000
+        for pid in household.members:
+            sim.citizens[pid].cash = 0
+        for other in ("home-02", "home-03"):
+            sim.households[other].monthly_rent = 0
+            sim.households[other].monthly_utilities = 0
+        before = sim.citizens["c01"].stress
+        sim.run(date(2026, 12, 31), 1)
+        self.assertGreater(sim.citizens["c01"].stress, before)
+        self.assertIn("미납금이 남았다", sim.diaries["c01"][0]["body"])
+        self.assertTrue(any(e.kind == "household_shortfall" for e in sim.events))
+        self.assertGreater(household.arrears, 0)
+        self.assertEqual(sum(line.amount for line in sim.ledger), 0)
+
     def test_household_shortfall_becomes_arrears(self):
         sim = self.build()
         household = sim.households["home-01"]

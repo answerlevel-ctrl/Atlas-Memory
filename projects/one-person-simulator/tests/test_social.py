@@ -341,6 +341,7 @@ class SocialSimulationTests(unittest.TestCase):
         person.relationships = []
         person.progress = 0
         person.desire_cost = 1
+        person.stress = 0
         sim.run(date(2026, 12, 28), 1)
         body = sim.diaries["c02"][0]["body"]
         self.assertIn("도윤이 오토바이 수리를 위해 10,000원을 저축했다.", body)

@@ -592,6 +592,8 @@ class SocialSimulation:
         return kind, target, amount, description
 
     def advance_day(self, day: date) -> None:
+        if self.store is not None and self.store.last_day is not None and day.isoformat() <= self.store.last_day:
+            raise ValueError(f"day {day.isoformat()} is not after persisted day {self.store.last_day}")
         ordered_people = self._ordered_citizens
         for person in ordered_people:
             self._consider_follow_up_goal(person, day)

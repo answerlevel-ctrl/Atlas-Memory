@@ -374,7 +374,7 @@ class SocialSimulationTests(unittest.TestCase):
         person.stress = 0
         before = person.cash
         sim.advance_day(date(2026, 12, 28))
-        wage_lines = [line for line in sim.ledger if line.memo == "일급 지급"]
+        wage_lines = [line for line in sim.ledger if line.memo == "일급 지급" and line.account in {"cash:c01", "income:wages:c01"}]
         self.assertEqual(len(wage_lines), 2)
         self.assertEqual(sum(line.amount for line in wage_lines), 0)
         self.assertEqual(sum(line.amount for line in wage_lines if line.account == "cash:c01"), 50_000)

@@ -416,7 +416,7 @@ class SocialSimulation:
 
     def _execute_motorcycle_repair(self, person: Citizen, day: date, amount: int) -> None:
         """Apply the funded c02 repair as a durable vehicle-state transition."""
-        if person.citizen_id != "c02" or person.life_state.get("motorcycle_repaired"):
+        if person.citizen_id != "c02" or person.life_state.get("motorcycle_operational"):
             return
         person.life_state["motorcycle_repaired"] = True
         person.life_state["motorcycle_operational"] = True

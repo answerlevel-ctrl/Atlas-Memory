@@ -46,7 +46,8 @@ python run_one.py
 - 가족 간 송금과 목표 저축은 현금 계정과 상대 계정에 같은 event_id의 반대 부호 원장을 남긴다.
 - 일기는 고정 문장이 아니라 해당 시민이 그날 실제로 발생시킨 이벤트에서 조립한다.
 - 재현성, 송금 원자성, 가구별 소득 가중 분담, 현금 최소 잔액 보호, 체납·스트레스 반영, 거래별 원장 균형, JSONL 저장을 자동 테스트한다.
-- CI 실행은 `runs/ten-agent/`의 시민·가구·사건·원장·일기 JSONL을 30일 보관 아티팩트로 게시한다.
+- `python run_ten.py`는 2026년 12월 1일부터 31일까지 한 달을 실행하고, 시민·가구·사건·원장·일기 JSONL과 읽기용 `summary.md`를 생성한다.
+- CI는 `runs/ten-agent/` 결과를 30일 보관 아티팩트로 게시한다.
 
 실행 예시는 `python -c "from datetime import date; from atlas_sim.social import SocialSimulation, make_ten_citizens; p,h=make_ten_citizens(); s=SocialSimulation(p,h); s.run(date(2026,12,28),3); print(s.diaries['c01'])"` 이다.
 

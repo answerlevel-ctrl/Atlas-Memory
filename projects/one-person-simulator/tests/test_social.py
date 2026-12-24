@@ -203,6 +203,7 @@ class SocialSimulationTests(unittest.TestCase):
         donor.cash, donor.cash_floor, donor.support_willingness = 100_000, 15_000, 0
         recipient.cash, recipient.cash_floor = 40_000, 15_000
         donor.daily_wage = recipient.daily_wage = sim.citizens["c04"].daily_wage = 0
+        sim.citizens["c04"].support_willingness = 0
         for other in ("home-02", "home-03"):
             sim.households[other].monthly_rent = 0
             sim.households[other].monthly_utilities = 0
@@ -222,6 +223,7 @@ class SocialSimulationTests(unittest.TestCase):
         donor.cash, donor.cash_floor, donor.support_willingness = 45_000, 15_000, 100
         recipient.cash, recipient.cash_floor = 0, 0
         donor.daily_wage = recipient.daily_wage = sim.citizens["c04"].daily_wage = 0
+        sim.citizens["c04"].support_willingness = 0
         for other in ("home-02", "home-03"):
             sim.households[other].monthly_rent = 0
             sim.households[other].monthly_utilities = 0

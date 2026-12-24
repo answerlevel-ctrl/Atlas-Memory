@@ -20,6 +20,15 @@ class SocialSimulationTests(unittest.TestCase):
         self.assertTrue(all(len(rows) == 3 for rows in sim.diaries.values()))
         self.assertGreater(len({row["body"] for rows in sim.diaries.values() for row in rows}), 10)
 
+    def test_goal_saving_moves_cash_into_a_separate_balance(self):
+        sim = self.build()
+        sim.run(date(2026, 12, 28), 1)
+        self.assertGreater(sum(p.savings for p in sim.citizens.values()), 0)
+        for citizen in sim.citizens.values():
+            self.assertGreaterEqual(citizen.cash, 0)
+            self.assertGreaterEqual(citizen.savings, 0)
+        self.assertEqual(sum(line.amount for line in sim.ledger), 0)
+
     def test_family_transfers_are_balanced_and_change_both_people(self):
         sim = self.build()
         sender, receiver = sim.citizens["c01"], sim.citizens["c03"]

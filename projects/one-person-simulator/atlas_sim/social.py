@@ -220,8 +220,11 @@ def make_ten_citizens() -> tuple[list[Citizen], list[Household]]:
     for i, row in enumerate(rows, 1):
         name, age, job, wage, desire, target, stress = row
         home = "home-01" if i in (1, 3, 4) else "home-02" if i in (2, 5) else "home-03"
-        citizens.append(Citizen(f"c{i:02d}", name, age, job, home,
-                                18_000 + i * 7_300, wage, desire, target,
-                                "가족의 생활비와 자신의 계획이 충돌하는 것",
-                                links[f"c{i:02d}"], stress))
+        citizens.append(Citizen(
+            citizen_id=f"c{i:02d}", name=name, age=age, occupation=job,
+            household_id=home, cash=18_000 + i * 7_300, daily_wage=wage,
+            desire=desire, desire_cost=target,
+            fear="가족의 생활비와 자신의 계획이 충돌하는 것",
+            relationships=links[f"c{i:02d}"], stress=stress,
+        ))
     return citizens, households

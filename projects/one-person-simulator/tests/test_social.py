@@ -523,9 +523,16 @@ class GoalLifecycleTests(unittest.TestCase):
         person.savings = person.desire_cost
         person.progress = person.desire_cost
         sim._complete_goal(person, date(2026, 12, 25))
-        self.assertTrue(person.life_state['motorcycle_repair_funded'])
+        self.assertTrue(person.life_state['motorcycle_repaired'])
+        self.assertTrue(person.life_state['motorcycle_operational'])
+        self.assertEqual(person.life_state['motorcycle_repair_completed_on'], '2026-12-25')
+        self.assertTrue(any(event.kind == 'motorcycle_repair' and event.actor_id == 'c02' and event.amount == 320_000 for event in sim.events))
         self.assertTrue(any(line.account == 'expense:goal:c02' for line in sim.ledger))
         self.assertEqual(person.savings, 0)
+        self.assertEqual(person.occupation, '택배 상하차')
+        self.assertEqual(person.daily_wage, 72_000)
+        sim._complete_goal(person, date(2026, 12, 26))
+        self.assertEqual(sum(event.kind == 'motorcycle_repair' for event in sim.events), 1)
         sim.assert_invariants()
 
     def test_follow_up_requires_wait_and_hardship(self):

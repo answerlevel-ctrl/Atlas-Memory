@@ -27,6 +27,7 @@ jobs:
       - run: python benchmark_scale.py
       - run: python benchmark_persistent.py
       - run: python run_persistent.py --days 31 --database runs/persistent/ci.sqlite3
+      - run: python run_persistent.py --resume --days 1 --database runs/persistent/ci.sqlite3
       - uses: actions/upload-artifact@v4
         with:
           name: ten-agent-simulation-run

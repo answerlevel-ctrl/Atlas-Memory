@@ -7,6 +7,25 @@ import json
 from pathlib import Path
 
 
+def _has_final_consonant(value: str) -> bool:
+    if not value:
+        return False
+    code = ord(value[-1])
+    return 0xAC00 <= code <= 0xD7A3 and (code - 0xAC00) % 28 != 0
+
+
+def _subject(value: str) -> str:
+    return value + ("이" if _has_final_consonant(value) else "가")
+
+
+def _topic(value: str) -> str:
+    return value + ("은" if _has_final_consonant(value) else "는")
+
+
+def _object(value: str) -> str:
+    return value + ("을" if _has_final_consonant(value) else "를")
+
+
 @dataclass
 class Citizen:
     citizen_id: str
@@ -140,7 +159,7 @@ class SocialSimulation:
         sender.cash -= amount
         receiver.cash += amount
         self._event(day, sender, "help", receiver, amount,
-                    f"{sender.name}가 {receiver.name}에게 {amount:,}원을 보냈다.")
+                    f"{_subject(sender.name)} {receiver.name}에게 {amount:,}원을 보냈다.")
         self._event(day, receiver, "received_help", sender, amount,
                     f"{sender.name}에게서 생활비 {amount:,}원을 받았다.")
 
@@ -195,7 +214,7 @@ class SocialSimulation:
                 paid += contribution
             if expected == 0:
                 self._event(day, member, "household_exempt", None, 0,
-                    f"{member.name}는 가구의 소득분담 합의에 따라 이번 월세·공과금 부담에서 제외됐다.")
+                    f"{_topic(member.name)} 가구의 소득분담 합의에 따라 이번 월세·공과금 부담에서 제외됐다.")
             elif contribution < expected:
                 shortfalls[member.citizen_id] = expected - contribution
             else:
@@ -227,9 +246,9 @@ class SocialSimulation:
                 budget -= amount
                 shortfalls[recipient_id] -= amount
                 self._event(day, donor, "household_support", recipient, amount,
-                    f"{donor.name}는 {recipient.name}의 가구 분담 부족분 중 {amount:,}원을 대신 부담했다.")
+                    f"{_topic(donor.name)} {recipient.name}의 가구 분담 부족분 중 {amount:,}원을 대신 부담했다.")
                 self._event(day, recipient, "received_household_support", donor, amount,
-                    f"{donor.name}가 내 분담 부족분 {amount:,}원을 대신 냈다.")
+                    f"{_subject(donor.name)} 내 분담 부족분 {amount:,}원을 대신 냈다.")
 
         for member in members:
             shortage = shortfalls.get(member.citizen_id, 0)
@@ -279,7 +298,7 @@ class SocialSimulation:
             person.cash -= payment
             person.debt_balance -= payment
             self._event(day, person, "debt_payment", None, payment,
-                        f"{person.name}는 빚을 갚는 데 {payment:,}원을 냈다.")
+                        f"{_topic(person.name)} 빚을 갚는 데 {payment:,}원을 냈다.")
         unpaid = scheduled - payment
         if unpaid:
             person.stress = min(100, person.stress + 6)
@@ -291,7 +310,7 @@ class SocialSimulation:
         candidates: list[tuple[int, str, Citizen | None, int, str]] = []
         if person.progress < person.desire_cost:
             candidates.append((min(100, 35 + person.stress // 2), "save", None, min(10_000, person.cash),
-                               f"{person.desire}을 위해 실제로 저축했다."))
+                               f"{_object(person.desire)} 위해 실제로 저축했다."))
         if person.relationships and person.cash >= 5_000:
             needy = min((self.citizens[r] for r in person.relationships),
                         key=lambda p: (p.cash, p.citizen_id))
@@ -320,7 +339,7 @@ class SocialSimulation:
             if day.weekday() < 5 and person.daily_wage:
                 person.cash += person.daily_wage
                 self._event(day, person, "work", None, person.daily_wage,
-                            f"{person.name}가 {person.occupation} 일을 하고 {person.daily_wage:,}원을 벌었다.")
+                            f"{_subject(person.name)} {person.occupation} 일을 하고 {person.daily_wage:,}원을 벌었다.")
         from calendar import monthrange
         if day.day == monthrange(day.year, day.month)[1]:
             for household in sorted(self.households.values(), key=lambda h: h.household_id):

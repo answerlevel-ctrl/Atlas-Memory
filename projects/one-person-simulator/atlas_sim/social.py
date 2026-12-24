@@ -374,7 +374,7 @@ class SocialSimulation:
             raise ValueError(f"goal progress is not backed by savings: {person.citizen_id}")
         outcomes = {
             "c01": ("independent_housing_fund_ready", "독립 보증금 목표액을 마련했다. 실제 계약 전까지 보증금 자산으로 보관한다.", True),
-            "c02": ("motorcycle_repair_funded", "오토바이 수리비를 마련해 수리를 진행할 수 있게 됐다.", False),
+            "c02": ("motorcycle_repaired", "오토바이 수리를 마쳐 다시 운행할 수 있게 됐다.", False),
             "c03": ("daughter_tuition_contribution_ready", "딸의 등록금에 보탤 돈을 마련했다.", False),
             "c04": ("utility_arrears_payment_ready", "밀린 공과금을 갚을 돈을 마련했다.", False),
             "c05": ("tuition_fund_ready", "등록금에 보탤 돈을 마련했다.", False),

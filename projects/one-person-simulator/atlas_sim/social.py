@@ -203,8 +203,13 @@ class SocialSimulation:
                     if end_day is not None and entry["date"] > end_day:
                         continue
                     rows.append({"citizen_id": pid, **entry})
+            rows.sort(key=lambda row: (row["date"], row["citizen_id"]))
             return rows
-        return self.store.history_diaries(citizen_id, start_day, end_day)
+        return [
+            {"citizen_id": row["citizen_id"], "date": row["day"],
+             "title": row["title"], "body": row["body"]}
+            for row in self.store.history_diaries(citizen_id, start_day, end_day)
+        ]
 
     @property
     def population(self) -> int:

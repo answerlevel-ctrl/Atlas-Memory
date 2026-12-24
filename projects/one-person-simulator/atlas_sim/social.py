@@ -183,7 +183,10 @@ class SocialSimulation:
                 member.cash -= contribution
                 household.shared_cash += contribution
                 paid += contribution
-            if contribution < expected:
+            if expected == 0:
+                self._event(day, member, "household_exempt", None, 0,
+                    f"{member.name}는 가구의 소득분담 합의에 따라 이번 월세·공과금 부담에서 제외됐다.")
+            elif contribution < expected:
                 shortage = expected - contribution
                 member.stress = min(100, member.stress + 8)
                 self._event(day, member, "household_shortfall", None, shortage,

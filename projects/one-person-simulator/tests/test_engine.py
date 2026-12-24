@@ -3,7 +3,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from atlas_sim.engine import Simulation, make_seed_person
+from atlas_sim.engine import Person, Simulation, make_seed_person
 
 
 class SimulationTests(unittest.TestCase):
@@ -39,7 +39,7 @@ class SimulationTests(unittest.TestCase):
 
     def test_duplicate_person_id_is_rejected(self):
         person, household = make_seed_person()
-        duplicate = PersonCopy = person
+        duplicate = Person(**{**person.__dict__, "name": "중복 ID 테스트"})
         with self.assertRaises(ValueError):
             Simulation([person, duplicate], [household], seed=11)
 

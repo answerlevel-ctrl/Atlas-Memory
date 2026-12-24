@@ -1,0 +1,25 @@
+name: One-person simulator tests
+
+on:
+  push:
+    paths:
+      - "projects/one-person-simulator/**"
+      - ".github/workflows/one-person-simulator.yml"
+  pull_request:
+    paths:
+      - "projects/one-person-simulator/**"
+      - ".github/workflows/one-person-simulator.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/one-person-simulator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s tests -v
+      - run: python run_one.py

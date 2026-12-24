@@ -681,11 +681,11 @@ class SocialSimulation:
     def save_jsonl(self, directory: str | Path) -> None:
         root = Path(directory)
         root.mkdir(parents=True, exist_ok=True)
-        event_rows = (self.history_events() if self.store is not None
+        event_rows = (self.store.iter_events() if self.store is not None
                       else (asdict(event) for event in self.events))
-        ledger_rows = (self.history_ledger() if self.store is not None
+        ledger_rows = (self.store.iter_ledger() if self.store is not None
                        else (asdict(line) for line in self.ledger))
-        diary_rows = (self.history_diaries() if self.store is not None else
+        diary_rows = (self.store.iter_diaries() if self.store is not None else
                       ({"citizen_id": pid, **entry} for pid in sorted(self.diaries)
                        for entry in self.diaries[pid]))
         if self.store is not None:

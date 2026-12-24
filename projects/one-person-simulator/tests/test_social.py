@@ -95,7 +95,7 @@ class SocialSimulationTests(unittest.TestCase):
         paid = {
             line.account.removeprefix("cash:"): -line.amount
             for line in sim.ledger
-            if line.reason == "가구 공동생활비 분담"
+            if line.memo == "가구 공동생활비 분담"
         }
         self.assertEqual(paid["c01"], 25_000)
         self.assertEqual(paid["c03"], 75_000)

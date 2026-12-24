@@ -46,7 +46,7 @@ class Citizen:
     progress: int = 0
     goal_status: str = "active"  # active | completed
     goal_history: list[dict] = field(default_factory=list)
-    life_state: dict[str, bool] = field(default_factory=dict)
+    life_state: dict[str, bool | str] = field(default_factory=dict)
     goal_wait_days: int = 0
     day_index: int = 0
     cash_floor: int = 15_000
@@ -409,8 +409,20 @@ class SocialSimulation:
         person.goal_history.append({"goal": person.desire, "target_amount": amount, "completed_on": day.isoformat(), "outcome": state_key, "retained_as_asset": retained_asset})
         person.goal_wait_days = person.day_index + 14
         self._event(day, person, "goal_completed", None, amount, description)
+        if person.citizen_id == "c02" and person.desire == "오토바이 수리":
+            self._execute_motorcycle_repair(person, day, amount)
         if person.citizen_id == "c01" and person.desire == "독립 이사 실행비 마련":
             self._execute_independent_move(person, day)
+
+    def _execute_motorcycle_repair(self, person: Citizen, day: date, amount: int) -> None:
+        """Apply the funded c02 repair as a durable vehicle-state transition."""
+        if person.citizen_id != "c02" or person.life_state.get("motorcycle_repaired"):
+            return
+        person.life_state["motorcycle_repaired"] = True
+        person.life_state["motorcycle_operational"] = True
+        person.life_state["motorcycle_repair_completed_on"] = day.isoformat()
+        self._event(day, person, "motorcycle_repair", None, amount,
+                    f"오토바이 수리를 마쳤다. 수리비 {amount:,}원을 지출했고 다시 운행할 수 있게 됐다.")
 
     def _execute_independent_move(self, person: Citizen, day: date) -> None:
         """Move c01 into a separately billed studio after deposit and moving costs are funded."""

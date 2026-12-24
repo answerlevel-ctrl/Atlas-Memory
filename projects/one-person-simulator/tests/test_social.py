@@ -239,6 +239,56 @@ class SocialSimulationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             SocialSimulation(citizens, households)
 
+
+    def test_monthly_debt_interest_and_payment_have_balanced_entries(self):
+        sim = self.build()
+        person = sim.citizens["c01"]
+        person.cash, person.cash_floor, person.daily_wage = 100_000, 15_000, 0
+        person.debt_balance, person.monthly_debt_payment, person.debt_interest_bps = 100_000, 20_000, 100
+        sim._settle_debt(date(2026, 12, 31), person)
+        self.assertEqual(person.debt_balance, 81_000)
+        self.assertEqual(person.cash, 80_000)
+        self.assertTrue(any(e.kind == "debt_interest" and e.amount == 1_000 for e in sim.events))
+        self.assertTrue(any(e.kind == "debt_payment" and e.amount == 20_000 for e in sim.events))
+        sim.assert_invariants()
+
+    def test_debt_payment_respects_cash_floor_and_records_shortfall(self):
+        sim = self.build()
+        person = sim.citizens["c01"]
+        person.cash, person.cash_floor, person.debt_balance = 25_000, 15_000, 80_000
+        person.monthly_debt_payment, person.debt_interest_bps = 30_000, 0
+        before = person.stress
+        sim._settle_debt(date(2026, 12, 31), person)
+        self.assertEqual(person.cash, 15_000)
+        self.assertEqual(person.debt_balance, 70_000)
+        self.assertGreater(person.stress, before)
+        self.assertTrue(any(e.kind == "debt_payment_shortfall" and e.amount == 20_000 for e in sim.events))
+        sim.assert_invariants()
+
+    def test_zero_balance_and_final_partial_payment(self):
+        sim = self.build()
+        person = sim.citizens["c01"]
+        person.debt_balance, person.monthly_debt_payment = 0, 50_000
+        sim._settle_debt(date(2026, 12, 31), person)
+        self.assertFalse(sim.events)
+        person.debt_balance, person.monthly_debt_payment = 10_000, 50_000
+        person.cash, person.cash_floor, person.debt_interest_bps = 100_000, 15_000, 0
+        sim._settle_debt(date(2026, 12, 31), person)
+        self.assertEqual(person.debt_balance, 0)
+        self.assertTrue(any(e.kind == "debt_payment" and e.amount == 10_000 for e in sim.events))
+        sim.assert_invariants()
+
+    def test_debt_settlement_replays_deterministically(self):
+        a, b = self.build(), self.build()
+        for sim in (a, b):
+            p = sim.citizens["c01"]
+            p.debt_balance, p.monthly_debt_payment, p.debt_interest_bps = 123_456, 12_000, 75
+            p.daily_wage = 0
+            sim.run(date(2026, 12, 31), 1)
+        self.assertEqual(a.citizens["c01"].debt_balance, b.citizens["c01"].debt_balance)
+        self.assertEqual(a.ledger, b.ledger)
+        self.assertEqual(a.diaries, b.diaries)
+
     def test_unaffordable_transfer_is_atomic(self):
         sim = self.build()
         sender, receiver = sim.citizens["c01"], sim.citizens["c03"]

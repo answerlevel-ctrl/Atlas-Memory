@@ -77,7 +77,7 @@ class SocialSimulationTests(unittest.TestCase):
             event.kind == "household_contribution" and event.actor_id == "c01"
             for event in sim.events
         ))
-        self.assertIn("월세·공과금 분담금", sim.diaries["c01"][0]["body"])
+        self.assertIn("소득 비중에 따른 가구 월세·공과금", sim.diaries["c01"][0]["body"])
 
     def test_household_contributions_follow_income_weights_and_protect_cash_floor(self):
         sim = self.build()
@@ -151,6 +151,24 @@ class SocialSimulationTests(unittest.TestCase):
         b.run(date(2026, 12, 28), 5)
         self.assertEqual(a.diaries, b.diaries)
         self.assertEqual(a.ledger, b.ledger)
+
+    def test_every_ledger_event_balances_individually(self):
+        sim = self.build()
+        sim.run(date(2026, 12, 28), 7)
+        sim.assert_invariants()
+        totals = {}
+        for line in sim.ledger:
+            totals[line.event_id] = totals.get(line.event_id, 0) + line.amount
+        self.assertTrue(totals)
+        self.assertTrue(all(total == 0 for total in totals.values()))
+        self.assertTrue(all(p.cash >= 0 and p.savings >= 0 for p in sim.citizens.values()))
+        self.assertTrue(all(h.shared_cash >= 0 and h.arrears >= 0 for h in sim.households.values()))
+
+    def test_invalid_household_membership_is_rejected(self):
+        citizens, households = make_ten_citizens()
+        households[0].members.append("c02")
+        with self.assertRaises(ValueError):
+            SocialSimulation(citizens, households)
 
     def test_jsonl_persists_population_events_and_diaries(self):
         sim = self.build()

@@ -289,6 +289,38 @@ class SocialSimulationTests(unittest.TestCase):
         self.assertEqual(a.ledger, b.ledger)
         self.assertEqual(a.diaries, b.diaries)
 
+    def test_negative_debt_parameters_are_rejected(self):
+        citizens, households = make_ten_citizens()
+        citizens[0].debt_balance = -1
+        with self.assertRaises(ValueError):
+            SocialSimulation(citizens, households)
+        citizens, households = make_ten_citizens()
+        citizens[0].monthly_debt_payment = -1
+        with self.assertRaises(ValueError):
+            SocialSimulation(citizens, households)
+        citizens, households = make_ten_citizens()
+        citizens[0].debt_interest_bps = -1
+        with self.assertRaises(ValueError):
+            SocialSimulation(citizens, households)
+
+    def test_month_end_run_applies_debt_after_household_settlement(self):
+        sim = self.build()
+        person = sim.citizens["c02"]
+        person.cash = 300_000
+        person.daily_wage = 0
+        person.cash_floor = 15_000
+        person.debt_balance = 100_000
+        person.monthly_debt_payment = 25_000
+        person.debt_interest_bps = 0
+        for household in sim.households.values():
+            household.monthly_rent = 0
+            household.monthly_utilities = 0
+        sim.run(date(2026, 12, 31), 1)
+        self.assertEqual(person.debt_balance, 75_000)
+        self.assertTrue(any(e.kind == "debt_payment" and e.actor_id == "c02" for e in sim.events))
+        self.assertIn("빚을 갚는 데 25,000원을 냈다.", sim.diaries["c02"][0]["body"])
+        sim.assert_invariants()
+
     def test_unaffordable_transfer_is_atomic(self):
         sim = self.build()
         sender, receiver = sim.citizens["c01"], sim.citizens["c03"]

@@ -24,3 +24,9 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: python run_one.py
       - run: python run_ten.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ten-agent-simulation-run
+          path: projects/one-person-simulator/runs/ten-agent/
+          if-no-files-found: error
+          retention-days: 30

@@ -96,6 +96,8 @@ class SocialSimulation:
         receiver.cash += amount
         self._event(day, sender, "help", receiver, amount,
                     f"{sender.name}가 {receiver.name}에게 {amount:,}원을 보냈다.")
+        self._event(day, receiver, "received_help", sender, amount,
+                    f"{sender.name}에게서 생활비 {amount:,}원을 받았다.")
 
     def _choose(self, person: Citizen, day: date) -> tuple[str, Citizen | None, int, str]:
         # Candidate scores depend on current state, not a fixed diary template.

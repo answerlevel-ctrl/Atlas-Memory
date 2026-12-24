@@ -494,6 +494,40 @@ class SocialSimulationTests(unittest.TestCase):
 
 
 
+    def test_event_index_preserves_pre_day_events_and_diary_order(self):
+        sim = self.build()
+        day = date(2026, 12, 28)
+        sim.lay_off("c01", day, "현장 계약 종료")
+        sim.advance_day(day)
+        for citizen_id, rows in sim.diaries.items():
+            expected = " ".join(
+                event.description for event in sim.events
+                if event.day == day.isoformat() and event.actor_id == citizen_id
+            )
+            self.assertEqual(rows[-1]["body"], expected)
+
+    def test_incremental_ledger_index_matches_full_audit(self):
+        sim = self.build()
+        sim.run(date(2026, 12, 28), 5)
+        recomputed = {}
+        for line in sim.ledger:
+            recomputed[line.event_id] = recomputed.get(line.event_id, 0) + line.amount
+        self.assertEqual(sim._ledger_event_totals, recomputed)
+        self.assertFalse(sim._unbalanced_ledger_events)
+        sim.assert_invariants(deep=True)
+
+    def test_incremental_ledger_index_rejects_unbalanced_post(self):
+        sim = self.build()
+        sim._post_ledger([
+            # A deliberately incomplete journal event must fail the fast invariant check.
+            __import__("atlas_sim.social", fromlist=["LedgerLine"]).LedgerLine(
+                "broken-event", "2026-12-28", "cash:c01", -1, "test"
+            )
+        ])
+        with self.assertRaises(AssertionError):
+            sim.assert_invariants()
+
+
 class GoalLifecycleTests(unittest.TestCase):
     def build(self):
         citizens, households = make_ten_citizens()

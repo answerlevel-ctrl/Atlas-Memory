@@ -378,7 +378,9 @@ class SocialSimulationTests(unittest.TestCase):
         self.assertEqual(len(wage_lines), 2)
         self.assertEqual(sum(line.amount for line in wage_lines), 0)
         self.assertEqual(sum(line.amount for line in wage_lines if line.account == "cash:c01"), 50_000)
-        self.assertEqual(person.cash, before + 50_000 - next(e.amount for e in sim.events if e.kind == "meal" and e.actor_id == "c01"))
+        food = next(e.amount for e in sim.events if e.kind == "meal" and e.actor_id == "c01")
+        hobby = sum(e.amount for e in sim.events if e.kind == "hobby" and e.actor_id == "c01")
+        self.assertEqual(person.cash, before + 50_000 - food - hobby)
         self.assertTrue(any(e.kind == "work" and e.amount == 50_000 for e in sim.events))
         sim.assert_invariants()
 

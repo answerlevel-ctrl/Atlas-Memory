@@ -100,6 +100,11 @@ class SocialSimulationTests(unittest.TestCase):
         self.assertEqual(paid["c01"], 25_000)
         self.assertEqual(paid["c03"], 75_000)
         self.assertNotIn("c04", paid)
+        self.assertTrue(any(
+            event.actor_id == "c04" and event.kind == "household_exempt"
+            for event in sim.events
+        ))
+        self.assertIn("부담에서 제외됐다", sim.diaries["c04"][0]["body"])
         self.assertGreaterEqual(sim.citizens["c01"].cash, sim.citizens["c01"].cash_floor)
         self.assertEqual(household.arrears, 0)
         self.assertEqual(sum(line.amount for line in sim.ledger), 0)

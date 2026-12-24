@@ -676,9 +676,10 @@ class SocialSimulation:
         # crosses a crisis threshold, or a consequential event occurs.
         critical_events = {
             "shortage", "household_shortfall", "household_exempt",
-            "household_contribution", "debt_missed_payment", "layoff",
-            "reemployment", "goal_completed", "goal_created", "housing_move",
-            "motorcycle_repair", "help", "received_help", "job_search_blocked",
+            "household_contribution", "household_arrears", "debt_payment_shortfall",
+            "job_loss", "job_search", "job_search_blocked", "reemployment",
+            "goal_completed", "goal_created", "housing_move", "motorcycle_repair",
+            "help", "received_help", "household_support", "received_household_support",
         }
         for person in ordered_people:
             pid = person.citizen_id
@@ -720,7 +721,8 @@ class SocialSimulation:
                 day.isoformat(), self.seed, self._event_ordinal,
                 self.citizens.values(), self.households.values(),
                 self.events, self.ledger,
-                ((pid, rows[-1]) for pid, rows in self.diaries.items() if rows),
+                ((pid, entry) for pid, rows in self.diaries.items()
+                 for entry in rows if entry["date"] == day.isoformat()),
             )
             # Durable history now lives in SQLite; keep only bounded working state in RAM.
             self.events.clear()

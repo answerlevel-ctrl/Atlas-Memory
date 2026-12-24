@@ -386,13 +386,24 @@ class SocialSimulation:
         }
         state_key, description, retained_asset = outcomes.get(person.citizen_id, ("personal_goal_funded", f"{person.desire} 목표액을 마련했다.", False))
         event_id = self._id(day, person.citizen_id, "goal_completion", len(self.events))
-        destination = f"asset:goal:{person.citizen_id}" if retained_asset else f"expense:goal:{person.citizen_id}"
-        memo = "독립 보증금 자산 전환" if retained_asset else "목표 실행 비용"
+        debt_repayment_goal = person.desire == "밀린 빚 상환 여력 마련"
+        emergency_fund_goal = person.desire == "생활비 비상금 마련"
+        destination = (f"debt:{person.citizen_id}" if debt_repayment_goal else
+                       f"asset:emergency_fund:{person.citizen_id}" if emergency_fund_goal else
+                       f"asset:goal:{person.citizen_id}" if retained_asset else
+                       f"expense:goal:{person.citizen_id}")
+        memo = ("부채 상환" if debt_repayment_goal else
+                "비상금 자산 적립" if emergency_fund_goal else
+                "독립 보증금 자산 전환" if retained_asset else "목표 실행 비용")
         self.ledger.extend([
             LedgerLine(event_id, day.isoformat(), f"savings:{person.citizen_id}", -amount, memo),
             LedgerLine(event_id, day.isoformat(), destination, amount, memo),
         ])
         person.savings -= amount
+        if debt_repayment_goal:
+            person.debt_balance -= amount
+        if emergency_fund_goal:
+            person.life_state["emergency_fund_ready"] = True
         person.goal_status = "completed"
         person.life_state[state_key] = True
         person.goal_history.append({"goal": person.desire, "target_amount": amount, "completed_on": day.isoformat(), "outcome": state_key, "retained_as_asset": retained_asset})

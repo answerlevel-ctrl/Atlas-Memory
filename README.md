@@ -40,6 +40,7 @@
 | 생활 연구 | 실제 사람들의 하루·노동·돈·공간·도구·관계를 조사해 창작에 활용 | [생활 연구 자료집](research/everyday-life/README.md) |
 | 공소비당 | 소비권 중심 정치경제 구상 | [공소비당 구상](projects/commonsumption-party.md) |
 | 과학국가 | 과학기술·연구 자율성 중심 국가 구상 | [과학국가 구상](projects/science-state.md) |
+| 사용자 입력형 시뮬레이션 플랫폼 | 뉴스·정보 입력으로 사회 실험을 수행하는 서비스 방향과 다음 개발 수순 | [플랫폼 인수인계](docs/platform/user-input-simulation-platform-handoff-2026-12-25.md) |
 | 엔진 설계 | Atlas 엔진 구조·최적화·버전 관리 | [엔진 아키텍처](docs/architecture/ATLAS_ENGINE_ARCHITECTURE_OPTIMIZATION_VERSIONING_v1.0.md) |
 | 경제 시뮬레이터 | 경제 예측형 사회 시뮬레이터 개발 설계 | [개발 설계서](reports/economy-simulator/경제_예측형_사회_시뮬레이터_개발설계서_v1.0.md) |
 

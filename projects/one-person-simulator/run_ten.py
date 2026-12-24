@@ -7,8 +7,8 @@ from atlas_sim.social import SocialSimulation, make_ten_citizens
 def main() -> None:
     citizens, households = make_ten_citizens()
     simulation = SocialSimulation(citizens, households, seed=23)
-    start = date(2026, 12, 28)
-    days = 7
+    start = date(2026, 12, 1)
+    days = 31
     simulation.run(start, days)
     output = Path("runs/ten-agent")
     simulation.save_jsonl(output)

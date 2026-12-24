@@ -19,8 +19,26 @@ class SocialSimulationTests(unittest.TestCase):
         self.assertEqual(sim.population, 10)
         self.assertEqual(len({p.name for p in sim.citizens.values()}), 10)
         self.assertTrue(all(p.day_index == 3 for p in sim.citizens.values()))
-        self.assertTrue(all(len(rows) == 3 for rows in sim.diaries.values()))
-        self.assertGreater(len({row["body"] for rows in sim.diaries.values() for row in rows}), 10)
+        self.assertLess(sum(len(rows) for rows in sim.diaries.values()), 30)
+        self.assertGreater(len({row["body"] for rows in sim.diaries.values() for row in rows}), 0)
+
+    def test_diaries_focus_on_acceleration_not_every_stable_day(self):
+        sim = self.build()
+        for person in sim.citizens.values():
+            person.relationships = []
+            person.goal_status = "completed"
+            person.daily_wage = 0
+            person.stress = 0
+            person.cash = 1_000_000
+        sim.advance_day(date(2026, 12, 28))
+        self.assertEqual(sum(len(rows) for rows in sim.diaries.values()), 0)
+
+        # A sudden stress reversal is an acceleration in the person's life state.
+        sim.citizens["c01"].stress = 70
+        sim.advance_day(date(2026, 12, 29))
+        self.assertEqual(len(sim.diaries["c01"]), 1)
+        self.assertIn("퇴근 뒤 작은 휴식", sim.diaries["c01"][0]["body"])
+        self.assertTrue(all(len(rows) == 0 for pid, rows in sim.diaries.items() if pid != "c01"))
 
     def test_goal_saving_moves_cash_into_a_separate_balance(self):
         sim = self.build()

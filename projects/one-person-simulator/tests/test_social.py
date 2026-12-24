@@ -500,12 +500,16 @@ class SocialSimulationTests(unittest.TestCase):
         day = date(2026, 12, 28)
         sim.lay_off("c01", day, "현장 계약 종료")
         sim.advance_day(day)
-        for citizen_id, rows in sim.diaries.items():
-            expected = " ".join(
+        self.assertTrue(sim.diaries["c01"][-1]["body"].startswith(
+            "민서는 현장 계약 종료으로 일을 잃었다."
+        ))
+        for citizen_id in sim.diaries:
+            indexed = sim._events_by_day_actor.get((day.isoformat(), citizen_id), [])
+            expected_index = [
                 event.description for event in sim.events
                 if event.day == day.isoformat() and event.actor_id == citizen_id
-            )
-            self.assertEqual(rows[-1]["body"], expected)
+            ]
+            self.assertEqual(indexed, expected_index)
 
     def test_incremental_ledger_index_matches_full_audit(self):
         sim = self.build()

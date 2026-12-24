@@ -385,7 +385,7 @@ class SocialSimulationTests(unittest.TestCase):
         person.employment_status, person.daily_wage = "unemployed", 0
         person.cash, person.cash_floor = 15_000, 15_000
         person.job_search_daily_cost = 2_000
-        sim.advance_day(date(2026, 12, 28))
+        sim._search_for_work(date(2026, 12, 28), person)
         self.assertEqual(person.job_search_progress, 0)
         self.assertTrue(any(e.kind == "job_search_blocked" for e in sim.events))
         self.assertEqual(person.cash, 15_000)

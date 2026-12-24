@@ -8,6 +8,7 @@ from atlas_sim.social import SocialSimulation, make_ten_citizens
 
 class SocialSimulationTests(unittest.TestCase):
     # CI exercises the multi-agent engine on every project change.
+    # Keep a regression assertion for each real state transition.
     def build(self):
         citizens, households = make_ten_citizens()
         return SocialSimulation(citizens, households, seed=23)

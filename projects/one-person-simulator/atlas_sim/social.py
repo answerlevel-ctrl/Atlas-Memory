@@ -137,6 +137,7 @@ class SocialSimulation:
             if not 0 <= p.support_willingness <= 100:
                 raise ValueError(f"invalid support willingness for {p.citizen_id}")
         self.seed = seed
+        self._event_ordinal = 0
         self.events: list[SocialEvent] = []
         self.ledger: list[LedgerLine] = []
         self.diaries: dict[str, list[dict[str, str]]] = {pid: [] for pid in self.citizens}
@@ -157,13 +158,15 @@ class SocialSimulation:
     def resume(cls, storage_path: str | Path, seed: int | None = None) -> "SocialSimulation":
         """Restore the latest committed citizen/household checkpoint from SQLite."""
         with SQLiteHistoryStore(storage_path) as store:
-            citizens_data, households_data, saved_seed, last_day = store.load_state()
+            citizens_data, households_data, saved_seed, last_day, event_ordinal = store.load_state()
         if last_day is None or not citizens_data or not households_data:
             raise ValueError("database has no committed simulation checkpoint")
         citizens = [Citizen(**row) for row in citizens_data]
         households = [Household(**row) for row in households_data]
-        return cls(citizens, households, seed=saved_seed if seed is None else seed,
-                   storage_path=storage_path, _resume=True)
+        simulation = cls(citizens, households, seed=saved_seed if seed is None else seed,
+                         storage_path=storage_path, _resume=True)
+        simulation._event_ordinal = event_ordinal
+        return simulation
 
     def run_from_checkpoint(self, days: int) -> None:
         if self.store is None or self.store.last_day is None:
@@ -253,11 +256,12 @@ class SocialSimulation:
         self.events.append(SocialEvent(day_key, actor.citizen_id, kind,
                                        target.citizen_id if target else None, amount, description))
         self._events_by_day_actor.setdefault((day_key, actor.citizen_id), []).append(description)
+        self._event_ordinal += 1
 
     def _transfer(self, day: date, sender: Citizen, receiver: Citizen, amount: int, reason: str) -> None:
         if amount <= 0 or sender.cash < amount:
             raise ValueError("invalid or unaffordable transfer")
-        event_id = self._id(day, sender.citizen_id, "transfer", len(self.events))
+        event_id = self._id(day, sender.citizen_id, "transfer", self._event_ordinal)
         # Two-sided entries: sender credit and receiver debit sum to zero.
         self._post_ledger([
             LedgerLine(event_id, day.isoformat(), f"cash:{sender.citizen_id}", -amount, reason),
@@ -660,7 +664,8 @@ class SocialSimulation:
         self.assert_invariants()
         if self.store is not None:
             self.store.commit_day(
-                day.isoformat(), self.seed, self.citizens.values(), self.households.values(),
+                day.isoformat(), self.seed, self._event_ordinal,
+                self.citizens.values(), self.households.values(),
                 self.events, self.ledger,
                 ((pid, rows[-1]) for pid, rows in self.diaries.items() if rows),
             )

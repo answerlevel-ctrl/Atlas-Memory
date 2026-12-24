@@ -555,6 +555,32 @@ class GoalLifecycleTests(unittest.TestCase):
         self.assertTrue(any(line.account == "debt:c04" and line.amount == 100_000 for line in sim.ledger))
         sim.assert_invariants()
 
+    def test_independent_housing_goal_leads_to_real_household_move(self):
+        citizens, households = make_ten_citizens()
+        sim = SocialSimulation(citizens, households, seed=44)
+        person = sim.citizens["c01"]
+        person.savings = person.desire_cost
+        person.progress = person.desire_cost
+        sim._complete_goal(person, date(2026, 12, 25))
+        self.assertTrue(person.life_state["independent_housing_fund_ready"])
+        self.assertEqual(person.household_id, "home-01")
+        person.day_index = person.goal_wait_days
+        sim._consider_follow_up_goal(person, date(2027, 1, 8))
+        self.assertEqual(person.desire, "독립 이사 실행비 마련")
+        self.assertEqual(person.desire_cost, 300_000)
+        person.savings = person.desire_cost
+        person.progress = person.desire_cost
+        sim._complete_goal(person, date(2027, 1, 9))
+        self.assertEqual(person.household_id, "home-c01-independent")
+        self.assertNotIn("c01", sim.households["home-01"].members)
+        new_home = sim.households["home-c01-independent"]
+        self.assertEqual(new_home.members, ["c01"])
+        self.assertEqual(new_home.monthly_rent, 500_000)
+        self.assertEqual(new_home.monthly_utilities, 80_000)
+        self.assertTrue(person.life_state["independent_move_completed"])
+        self.assertTrue(any(e.kind == "housing_move" for e in sim.events))
+        self.assertTrue(any(line.account == "asset:deposit:c01" and line.amount == 10_000_000 for line in sim.ledger))
+        sim.assert_invariants()
     def test_no_hardship_means_no_replacement_goal(self):
         sim, person = self.build()
         person.goal_status, person.goal_wait_days, person.day_index = 'completed', 0, 20

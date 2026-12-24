@@ -409,12 +409,49 @@ class SocialSimulation:
         person.goal_history.append({"goal": person.desire, "target_amount": amount, "completed_on": day.isoformat(), "outcome": state_key, "retained_as_asset": retained_asset})
         person.goal_wait_days = person.day_index + 14
         self._event(day, person, "goal_completed", None, amount, description)
+        if person.citizen_id == "c01" and person.desire == "독립 이사 실행비 마련":
+            self._execute_independent_move(person, day)
 
+    def _execute_independent_move(self, person: Citizen, day: date) -> None:
+        """Move c01 into a separately billed studio after deposit and moving costs are funded."""
+        if person.citizen_id != "c01" or person.life_state.get("independent_move_completed"):
+            return
+        if not person.life_state.get("independent_housing_fund_ready"):
+            raise ValueError("independent move requires a funded deposit")
+        old_household = self.households[person.household_id]
+        if person.citizen_id not in old_household.members:
+            raise ValueError("citizen is not present in current household")
+        new_id = "home-c01-independent"
+        if new_id in self.households:
+            raise ValueError("independent household already exists")
+        deposit_event = self._id(day, person.citizen_id, "deposit_contract", len(self.events))
+        deposit_amount = person.goal_history[0]["target_amount"]
+        self.ledger.extend([
+            LedgerLine(deposit_event, day.isoformat(), "asset:goal:c01", -deposit_amount, "임대보증금 계약 자산 대체"),
+            LedgerLine(deposit_event, day.isoformat(), "asset:deposit:c01", deposit_amount, "임대보증금 계약 자산 대체"),
+        ])
+        old_household.members.remove(person.citizen_id)
+        old_household.contribution_weights.pop(person.citizen_id, None)
+        self.households[new_id] = Household(
+            household_id=new_id, members=[person.citizen_id], monthly_rent=500_000,
+            monthly_utilities=80_000, contribution_weights={person.citizen_id: max(1, person.daily_wage)},
+        )
+        person.household_id = new_id
+        person.life_state["independent_move_completed"] = True
+        person.life_state["independent_housing_fund_ready"] = False
+        self._event(day, person, "housing_move", None, deposit_amount,
+                    "보증금 계약을 마치고 독립 원룸으로 이사했다. 이제 월세 500,000원과 공과금 80,000원을 혼자 부담한다.")
+        self._event(day, person, "household_change", None, 0,
+                    "기존 가족 가구에서 분리됐다. 남은 가족의 월세 분담 구조도 달라졌다.")
     def _consider_follow_up_goal(self, person: Citizen, day: date) -> None:
         """Create a follow-up only when current hardship provides a concrete reason."""
         if person.goal_status != "completed" or person.day_index < person.goal_wait_days:
             return
-        if person.debt_balance > 0 and person.stress >= 35:
+        if person.citizen_id == "c01" and person.life_state.get("independent_housing_fund_ready") and not person.life_state.get("independent_move_completed"):
+            person.desire = "독립 이사 실행비 마련"
+            person.desire_cost = 300_000
+            reason = "보증금은 모았지만 이사비와 초기 생활비가 없어 이사 실행비를 마련하기로 했다."
+        elif person.debt_balance > 0 and person.stress >= 35:
             person.desire = "밀린 빚 상환 여력 마련"
             person.desire_cost = min(person.debt_balance, 300_000)
             reason = "부채와 스트레스가 계속돼 다음 목표가 생겼다."

@@ -16,6 +16,7 @@ class Citizen:
     household_id: str
     cash: int
     daily_wage: int
+    savings: int = 0
     desire: str
     desire_cost: int
     fear: str
@@ -100,8 +101,8 @@ class SocialSimulation:
         # Candidate scores depend on current state, not a fixed diary template.
         candidates: list[tuple[int, str, Citizen | None, int, str]] = []
         if person.progress < person.desire_cost:
-            candidates.append((min(100, 35 + person.stress // 2), "save", None, 0,
-                               f"{person.desire}을 위해 돈을 남겨 두기로 했다."))
+            candidates.append((min(100, 35 + person.stress // 2), "save", None, min(10_000, person.cash),
+                               f"{person.desire}을 위해 실제로 저축했다."))
         if person.relationships and person.cash >= 5_000:
             needy = min((self.citizens[r] for r in person.relationships),
                         key=lambda p: (p.cash, p.citizen_id))
@@ -129,7 +130,6 @@ class SocialSimulation:
             person.day_index += 1
             if day.weekday() < 5 and person.daily_wage:
                 person.cash += person.daily_wage
-                person.progress += person.daily_wage
                 self._event(day, person, "work", None, person.daily_wage,
                             f"{person.name}가 {person.occupation} 일을 하고 {person.daily_wage:,}원을 벌었다.")
             food = 4_000 + (int(hashlib.sha256(f"{self.seed}:{person.citizen_id}:{day}".encode()).hexdigest()[:4], 16) % 3_001)
@@ -143,6 +143,17 @@ class SocialSimulation:
             kind, target, amount, description = self._choose(person, day)
             if kind == "help" and target is not None and amount:
                 self._transfer(day, person, target, amount, "가족 생활비 이전")
+            elif kind == "save" and amount and person.cash >= amount:
+                event_id = self._id(day, person.citizen_id, "save", len(self.events))
+                self.ledger.extend([
+                    LedgerLine(event_id, day.isoformat(), f"cash:{person.citizen_id}", -amount, "목표 저축"),
+                    LedgerLine(event_id, day.isoformat(), f"savings:{person.citizen_id}", amount, "목표 저축"),
+                ])
+                person.cash -= amount
+                person.savings += amount
+                person.progress += amount
+                self._event(day, person, "save", None, amount,
+                            f"{person.name}가 {person.desire}을 위해 {amount:,}원을 저축했다.")
             elif kind == "rest" and person.cash >= amount:
                 person.cash -= amount
                 person.stress = max(0, person.stress - 18)

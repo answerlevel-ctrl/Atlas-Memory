@@ -211,7 +211,7 @@ class SQLiteHistoryStore:
         return list(self.iter_ledger(day, event_id))
 
     def iter_diaries(self, citizen_id: str | None = None,
-                        start_day: str | None = None, end_day: str | None = None) -> list[dict]:
+                        start_day: str | None = None, end_day: str | None = None) -> Iterable[dict]:
         clauses, params = [], []
         if citizen_id is not None:
             clauses.append("citizen_id = ?")

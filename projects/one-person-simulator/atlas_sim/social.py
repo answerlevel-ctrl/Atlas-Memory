@@ -388,6 +388,11 @@ class SocialSimulation:
         for person in ordered_people:
             if day.weekday() < 5:
                 if person.employment_status == "employed" and person.daily_wage:
+                    event_id = self._id(day, person.citizen_id, "wage_payment", len(self.events))
+                    self.ledger.extend([
+                        LedgerLine(event_id, day.isoformat(), f"cash:{person.citizen_id}", person.daily_wage, "일급 지급"),
+                        LedgerLine(event_id, day.isoformat(), f"income:wages:{person.citizen_id}", -person.daily_wage, "일급 지급"),
+                    ])
                     person.cash += person.daily_wage
                     self._event(day, person, "work", None, person.daily_wage,
                                 f"{_subject(person.name)} {person.occupation} 일을 하고 {person.daily_wage:,}원을 벌었다.")

@@ -364,6 +364,35 @@ class SocialSimulationTests(unittest.TestCase):
         self.assertIn("도윤은 상환 예정액 30,000원을 내지 못했다.", body)
         self.assertNotIn("도윤는", body)
 
+    def test_daily_wages_post_balanced_payroll_entries(self):
+        sim = self.build()
+        person = sim.citizens["c01"]
+        person.cash = 100_000
+        person.daily_wage = 50_000
+        person.relationships = []
+        person.progress = person.desire_cost
+        person.stress = 0
+        before = person.cash
+        sim.advance_day(date(2026, 12, 28))
+        wage_lines = [line for line in sim.ledger if line.memo == "일급 지급" and line.account in {"cash:c01", "income:wages:c01"}]
+        self.assertEqual(len(wage_lines), 2)
+        self.assertEqual(sum(line.amount for line in wage_lines), 0)
+        self.assertEqual(sum(line.amount for line in wage_lines if line.account == "cash:c01"), 50_000)
+        food = next(e.amount for e in sim.events if e.kind == "meal" and e.actor_id == "c01")
+        hobby = sum(e.amount for e in sim.events if e.kind == "hobby" and e.actor_id == "c01")
+        self.assertEqual(person.cash, before + 50_000 - food - hobby)
+        self.assertTrue(any(e.kind == "work" and e.amount == 50_000 for e in sim.events))
+        sim.assert_invariants()
+
+    def test_weekend_has_no_daily_wage_payment(self):
+        sim = self.build()
+        person = sim.citizens["c01"]
+        person.cash = 100_000
+        person.daily_wage = 50_000
+        sim.advance_day(date(2026, 12, 27))
+        self.assertFalse(any(line.memo == "일급 지급" for line in sim.ledger))
+        self.assertFalse(any(e.kind == "work" and e.actor_id == "c01" for e in sim.events))
+
     def test_layoff_stops_wages_and_records_stress_and_diary(self):
         sim = self.build()
         person = sim.citizens["c01"]

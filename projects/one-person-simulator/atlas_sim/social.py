@@ -24,6 +24,7 @@ class Citizen:
     stress: int = 0
     progress: int = 0
     day_index: int = 0
+    cash_floor: int = 15_000
 
 
 @dataclass
@@ -34,6 +35,7 @@ class Household:
     monthly_rent: int = 0
     monthly_utilities: int = 0
     arrears: int = 0
+    contribution_weights: dict[str, int] = field(default_factory=dict)
 
 
 @dataclass
@@ -68,6 +70,16 @@ class SocialSimulation:
                 raise ValueError(f"invalid household membership: {p.citizen_id}")
             if any(r not in self.citizens for r in p.relationships):
                 raise ValueError(f"unknown relationship for {p.citizen_id}")
+        for household in self.households.values():
+            if household.shared_cash < 0 or household.arrears < 0:
+                raise ValueError(f"negative household balance: {household.household_id}")
+            if any(pid not in household.members for pid in household.contribution_weights):
+                raise ValueError(f"contribution weight references non-member: {household.household_id}")
+            if any(weight < 0 for weight in household.contribution_weights.values()):
+                raise ValueError(f"negative contribution weight: {household.household_id}")
+        for p in self.citizens.values():
+            if p.cash < 0 or p.savings < 0 or p.cash_floor < 0:
+                raise ValueError(f"negative financial state for {p.citizen_id}")
         self.seed = seed
         self.events: list[SocialEvent] = []
         self.ledger: list[LedgerLine] = []
@@ -102,15 +114,39 @@ class SocialSimulation:
         self._event(day, receiver, "received_help", sender, amount,
                     f"{sender.name}에게서 생활비 {amount:,}원을 받았다.")
 
+    def _household_shares(self, household: Household, due: int,
+                          members: list[Citizen]) -> dict[str, int]:
+        """Allocate a bill by agreed weights; default weights track earned income."""
+        weights = {
+            member.citizen_id: household.contribution_weights.get(
+                member.citizen_id, max(0, member.daily_wage)
+            )
+            for member in members
+        }
+        total_weight = sum(weights.values())
+        if total_weight == 0:
+            return {member.citizen_id: 0 for member in members}
+        shares = {pid: (due * weight) // total_weight for pid, weight in weights.items()}
+        remainder = due - sum(shares.values())
+        ranked = sorted(
+            (pid for pid, weight in weights.items() if weight > 0),
+            key=lambda pid: (-weights[pid], pid),
+        )
+        for pid in ranked[:remainder]:
+            shares[pid] += 1
+        return shares
+
     def _settle_household(self, day: date, household: Household) -> None:
         due = household.monthly_rent + household.monthly_utilities + household.arrears
         if due <= 0:
             return
         members = [self.citizens[pid] for pid in sorted(household.members)]
-        share = (due + len(members) - 1) // len(members)
-        collected = 0
+        shares = self._household_shares(household, due, members)
+        paid = 0
         for member in members:
-            contribution = min(member.cash, share)
+            expected = shares[member.citizen_id]
+            available = max(0, member.cash - member.cash_floor)
+            contribution = min(expected, available)
             if contribution:
                 event_id = self._id(day, member.citizen_id, "household_contribution", len(self.events))
                 self.ledger.extend([
@@ -119,19 +155,28 @@ class SocialSimulation:
                 ])
                 member.cash -= contribution
                 household.shared_cash += contribution
-                collected += contribution
-            self._event(day, member, "household_contribution", None, contribution,
-                        f"{household.household_id} 가구의 월세·공과금 분담금 {contribution:,}원을 냈다.")
-        paid = min(due, household.shared_cash)
-        if paid:
+                paid += contribution
+            if contribution < expected:
+                shortage = expected - contribution
+                member.stress = min(100, member.stress + 8)
+                self._event(day, member, "household_shortfall", None, shortage,
+                    f"{member.name}는 가구 분담금 {expected:,}원 중 {contribution:,}원만 낼 수 있었다. 부족분 {shortage:,}원 때문에 미납금이 남았다.")
+            else:
+                self._event(day, member, "household_contribution", None, contribution,
+                    f"{member.name}는 소득 비중에 따른 가구 월세·공과금 {contribution:,}원을 부담했다.")
+        if household.shared_cash:
             event_id = self._id(day, household.household_id, "household_bills", len(self.events))
-            household.shared_cash -= paid
+            amount = household.shared_cash
             self.ledger.extend([
-                LedgerLine(event_id, day.isoformat(), f"household:{household.household_id}", -paid, "월세·공과금 납부"),
-                LedgerLine(event_id, day.isoformat(), f"expense:household:{household.household_id}", paid, "월세·공과금 납부"),
+                LedgerLine(event_id, day.isoformat(), f"household:{household.household_id}", -amount, "월세·공과금 납부"),
+                LedgerLine(event_id, day.isoformat(), f"expense:household:{household.household_id}", amount, "월세·공과금 납부"),
             ])
+            household.shared_cash = 0
         household.arrears = due - paid
-        household.shared_cash = 0
+        if household.arrears:
+            for member in members:
+                self._event(day, member, "household_arrears", None, household.arrears,
+                    f"{household.household_id} 가구에 월세·공과금 미납 {household.arrears:,}원이 남았다.")
 
     def _choose(self, person: Citizen, day: date) -> tuple[str, Citizen | None, int, str]:
         # Candidate scores depend on current state, not a fixed diary template.
@@ -249,9 +294,12 @@ def make_ten_citizens() -> tuple[list[Citizen], list[Household]]:
         ("기철", 67, "은퇴·간헐적 경비", 18000, "월세 연체 막기", 120000, 82),
     ]
     households = [
-        Household("home-01", ["c01", "c03", "c04"], monthly_rent=420_000, monthly_utilities=110_000),
-        Household("home-02", ["c02", "c05"], monthly_rent=360_000, monthly_utilities=90_000),
-        Household("home-03", ["c06", "c07", "c08", "c09", "c10"], monthly_rent=600_000, monthly_utilities=150_000),
+        Household("home-01", ["c01", "c03", "c04"], monthly_rent=420_000, monthly_utilities=110_000,
+                  contribution_weights={"c01": 58, "c03": 61, "c04": 0}),
+        Household("home-02", ["c02", "c05"], monthly_rent=360_000, monthly_utilities=90_000,
+                  contribution_weights={"c02": 72, "c05": 35}),
+        Household("home-03", ["c06", "c07", "c08", "c09", "c10"], monthly_rent=600_000, monthly_utilities=150_000,
+                  contribution_weights={"c06": 68, "c07": 64, "c08": 45, "c09": 59, "c10": 18}),
     ]
     links = {
         "c01": ["c03"], "c02": ["c05"], "c03": ["c01", "c04"],

@@ -16,10 +16,10 @@ class Citizen:
     household_id: str
     cash: int
     daily_wage: int
-    savings: int = 0
     desire: str
     desire_cost: int
     fear: str
+    savings: int = 0
     relationships: list[str] = field(default_factory=list)
     stress: int = 0
     progress: int = 0

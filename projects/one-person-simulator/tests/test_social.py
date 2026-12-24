@@ -166,6 +166,73 @@ class SocialSimulationTests(unittest.TestCase):
         self.assertEqual(sum(line.amount for line in sim.ledger), 0)
         self.assertTrue(all(sim.citizens[pid].cash >= 0 for pid in household.members))
 
+    def test_willing_household_member_covers_part_of_relative_shortfall(self):
+        sim = self.build()
+        household = sim.households["home-01"]
+        household.monthly_rent = 100_000
+        household.monthly_utilities = 0
+        household.contribution_weights = {"c01": 1, "c03": 3, "c04": 0}
+        donor, recipient, dependent = (sim.citizens[x] for x in ("c01", "c03", "c04"))
+        donor.cash, donor.cash_floor, donor.support_willingness = 100_000, 15_000, 50
+        recipient.cash, recipient.cash_floor, recipient.support_willingness = 40_000, 15_000, 0
+        dependent.cash = 0
+        for other in ("home-02", "home-03"):
+            sim.households[other].monthly_rent = 0
+            sim.households[other].monthly_utilities = 0
+        sim.run(date(2026, 12, 31), 1)
+        support = [e for e in sim.events if e.kind == "household_support"]
+        received = [e for e in sim.events if e.kind == "received_household_support"]
+        self.assertEqual(sum(e.amount for e in support), 30_000)
+        self.assertEqual(len(received), 1)
+        self.assertEqual(received[0].actor_id, "c03")
+        self.assertIn("민서가 내 분담 부족분 30,000원을 대신 냈다.", sim.diaries["c03"][0]["body"])
+        self.assertGreaterEqual(donor.cash, donor.cash_floor)
+        self.assertEqual(household.arrears, 20_000)
+        self.assertEqual(sum(line.amount for line in sim.ledger), 0)
+        self.assertTrue(all(sum(line.amount for line in sim.ledger if line.event_id == event_id) == 0
+                            for event_id in {line.event_id for line in sim.ledger}))
+
+    def test_unwilling_member_does_not_cover_relative_shortfall(self):
+        sim = self.build()
+        household = sim.households["home-01"]
+        household.monthly_rent = 100_000
+        household.monthly_utilities = 0
+        household.contribution_weights = {"c01": 1, "c03": 3, "c04": 0}
+        donor, recipient = sim.citizens["c01"], sim.citizens["c03"]
+        donor.cash, donor.cash_floor, donor.support_willingness = 100_000, 15_000, 0
+        recipient.cash, recipient.cash_floor = 40_000, 15_000
+        for other in ("home-02", "home-03"):
+            sim.households[other].monthly_rent = 0
+            sim.households[other].monthly_utilities = 0
+        sim.run(date(2026, 12, 31), 1)
+        self.assertFalse(any(e.kind == "household_support" for e in sim.events))
+        self.assertEqual(household.arrears, 50_000)
+        self.assertTrue(any(e.kind == "household_shortfall" and e.actor_id == "c03"
+                            for e in sim.events))
+
+    def test_support_never_spends_below_donor_cash_floor(self):
+        sim = self.build()
+        household = sim.households["home-01"]
+        household.monthly_rent = 100_000
+        household.monthly_utilities = 0
+        household.contribution_weights = {"c01": 1, "c03": 3, "c04": 0}
+        donor, recipient = sim.citizens["c01"], sim.citizens["c03"]
+        donor.cash, donor.cash_floor, donor.support_willingness = 45_000, 15_000, 100
+        recipient.cash, recipient.cash_floor = 0, 0
+        for other in ("home-02", "home-03"):
+            sim.households[other].monthly_rent = 0
+            sim.households[other].monthly_utilities = 0
+        sim.run(date(2026, 12, 31), 1)
+        self.assertGreaterEqual(donor.cash, donor.cash_floor)
+        self.assertEqual(donor.cash, donor.cash_floor)
+        self.assertEqual(sum(e.amount for e in sim.events if e.kind == "household_support"), 5_000)
+
+    def test_support_willingness_must_be_between_zero_and_one_hundred(self):
+        citizens, households = make_ten_citizens()
+        citizens[0].support_willingness = 101
+        with self.assertRaises(ValueError):
+            SocialSimulation(citizens, households)
+
     def test_unaffordable_transfer_is_atomic(self):
         sim = self.build()
         sender, receiver = sim.citizens["c01"], sim.citizens["c03"]

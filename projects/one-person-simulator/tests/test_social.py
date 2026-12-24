@@ -1,0 +1,59 @@
+import tempfile
+import unittest
+from datetime import date
+from pathlib import Path
+
+from atlas_sim.social import SocialSimulation, make_ten_citizens
+
+
+class SocialSimulationTests(unittest.TestCase):
+    def build(self):
+        citizens, households = make_ten_citizens()
+        return SocialSimulation(citizens, households, seed=23)
+
+    def test_ten_distinct_agents_advance_and_write_diaries(self):
+        sim = self.build()
+        sim.run(date(2026, 12, 28), 3)
+        self.assertEqual(sim.population, 10)
+        self.assertEqual(len({p.name for p in sim.citizens.values()}), 10)
+        self.assertTrue(all(p.day_index == 3 for p in sim.citizens.values()))
+        self.assertTrue(all(len(rows) == 3 for rows in sim.diaries.values()))
+        self.assertGreater(len({row["body"] for rows in sim.diaries.values() for row in rows}), 10)
+
+    def test_family_transfers_are_balanced_and_change_both_people(self):
+        sim = self.build()
+        sender, receiver = sim.citizens["c01"], sim.citizens["c03"]
+        before = sender.cash, receiver.cash
+        sim._transfer(date(2026, 12, 28), sender, receiver, 5_000, "test")
+        self.assertEqual(sender.cash, before[0] - 5_000)
+        self.assertEqual(receiver.cash, before[1] + 5_000)
+        self.assertEqual(sum(line.amount for line in sim.ledger), 0)
+        self.assertEqual(len(sim.ledger), 2)
+
+    def test_unaffordable_transfer_is_atomic(self):
+        sim = self.build()
+        sender, receiver = sim.citizens["c01"], sim.citizens["c03"]
+        before = sender.cash, receiver.cash, len(sim.ledger)
+        with self.assertRaises(ValueError):
+            sim._transfer(date(2026, 12, 28), sender, receiver, sender.cash + 1, "too much")
+        self.assertEqual((sender.cash, receiver.cash, len(sim.ledger)), before)
+
+    def test_replay_is_deterministic(self):
+        a, b = self.build(), self.build()
+        a.run(date(2026, 12, 28), 5)
+        b.run(date(2026, 12, 28), 5)
+        self.assertEqual(a.diaries, b.diaries)
+        self.assertEqual(a.ledger, b.ledger)
+
+    def test_jsonl_persists_population_events_and_diaries(self):
+        sim = self.build()
+        sim.run(date(2026, 12, 28), 2)
+        with tempfile.TemporaryDirectory() as tmp:
+            sim.save_jsonl(tmp)
+            self.assertEqual(len((Path(tmp) / "citizens.jsonl").read_text().splitlines()), 10)
+            self.assertGreater(len((Path(tmp) / "events.jsonl").read_text().splitlines()), 10)
+            self.assertEqual(len((Path(tmp) / "diaries.jsonl").read_text().splitlines()), 20)
+
+
+if __name__ == "__main__":
+    unittest.main()

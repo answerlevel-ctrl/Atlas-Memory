@@ -16,7 +16,7 @@ def main() -> None:
     report = [
         "# 10인 사회 시뮬레이션 실행 보고서",
         "",
-        f"- 기간: {start.isoformat()} ~ {(start.fromordinal(start.toordinal() + days - 1)).isoformat()}",
+        f"- 기간: {start.isoformat()} ~ {(date.fromordinal(start.toordinal() + days - 1)).isoformat()}",
         f"- 시민: {simulation.population}명",
         f"- 가구: {len(simulation.households)}개",
         f"- 사건: {len(simulation.events)}건",

@@ -222,10 +222,11 @@ class SocialSimulationTests(unittest.TestCase):
         for other in ("home-02", "home-03"):
             sim.households[other].monthly_rent = 0
             sim.households[other].monthly_utilities = 0
-        sim.run(date(2026, 12, 31), 1)
+        sim._settle_household(date(2026, 12, 31), household)
         self.assertGreaterEqual(donor.cash, donor.cash_floor)
         self.assertEqual(donor.cash, donor.cash_floor)
         self.assertEqual(sum(e.amount for e in sim.events if e.kind == "household_support"), 5_000)
+        sim.assert_invariants()
 
     def test_support_willingness_must_be_between_zero_and_one_hundred(self):
         citizens, households = make_ten_citizens()

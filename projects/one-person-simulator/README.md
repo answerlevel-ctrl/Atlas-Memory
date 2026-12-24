@@ -35,6 +35,22 @@ python run_one.py
 
 `.github/workflows/one-person-simulator.yml`이 프로젝트 변경 시 Python 3.12에서 단위 테스트와 1인 실행을 수행한다. 새 회계 원자성·JSONL 무결성 테스트를 추가했다. 최신 실행 결과는 [GitHub Actions](https://github.com/answerlevel-ctrl/Atlas-Memory/actions/workflows/one-person-simulator.yml)에서 확인한다. 실행이 완료되기 전에는 통과로 간주하지 않는다.
 
+
+## 10인 다중 시민 실행 엔진 (초기 실험)
+
+`atlas_sim.social`은 기존 1인 데모와 분리된 10인 실험 엔진이다.
+
+- 서로 다른 10명의 합성 시민과 3개 가구를 생성한다.
+- 시민별 직업·일급·현금·저축 목표·스트레스·가족 관계를 별도 상태로 유지한다.
+- 평일 노동 수입, 식비, 목표 저축, 가족 간 지원, 휴식 선택을 하루 단위로 처리한다.
+- 가족 간 송금과 목표 저축은 현금 계정과 상대 계정에 같은 event_id의 반대 부호 원장을 남긴다.
+- 일기는 고정 문장이 아니라 해당 시민이 그날 실제로 발생시킨 이벤트에서 조립한다.
+- 재현성, 송금 원자성, 원장 균형, JSONL 저장을 자동 테스트한다.
+
+실행 예시는 `python -c "from datetime import date; from atlas_sim.social import SocialSimulation, make_ten_citizens; p,h=make_ten_citizens(); s=SocialSimulation(p,h); s.run(date(2026,12,28),3); print(s.diaries['c01'])"` 이다.
+
+이것은 **10명의 독립 상태와 제한된 행동 선택을 실행하는 초기 실험**이다. 직업별 실제 근무일정·세금·임대료·가격시장·외부 뉴스·대화의 자연어 이해·장기 심리 변화·인구 통계적 보정은 아직 없다. 따라서 현실 사회의 축소판이나 1,000명 검증으로 간주하지 않는다.
+
 ## 의도적으로 아직 구현하지 않은 것
 
 - 가구 단위 수입·지출을 구성원 간 중복 없이 통합하는 회계

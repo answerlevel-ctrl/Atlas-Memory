@@ -476,6 +476,7 @@ class SocialSimulationTests(unittest.TestCase):
         self.assertTrue(all(total == 0 for total in totals.values()))
         self.assertTrue(all(p.cash >= 0 and p.savings >= 0 for p in sim.citizens.values()))
         self.assertTrue(all(h.shared_cash >= 0 and h.arrears >= 0 for h in sim.households.values()))
+        sim.assert_invariants(deep=True)
 
     def test_invalid_household_membership_is_rejected(self):
         citizens, households = make_ten_citizens()

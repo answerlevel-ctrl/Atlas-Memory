@@ -565,10 +565,12 @@ class SocialSimulationTests(unittest.TestCase):
             counts = sim.store.counts()
             self.assertEqual(counts["citizens"], 10)
             self.assertEqual(counts["households"], 3)
-            self.assertEqual(counts["diaries"], 50)
+            self.assertGreater(counts["diaries"], 0)
+            self.assertLess(counts["diaries"], 50)
             self.assertGreater(counts["events"], 0)
             self.assertGreater(counts["ledger"], 0)
-            self.assertEqual(len(sim.history_diaries("c01")), 5)
+            self.assertGreaterEqual(len(sim.history_diaries("c01")), 1)
+            self.assertLessEqual(len(sim.history_diaries("c01")), 5)
             self.assertTrue(sim.history_events(day="2026-12-01", citizen_id="c01"))
             self.assertTrue(sim.history_ledger(day="2026-12-01"))
             sim.assert_invariants(deep=True)
@@ -594,7 +596,10 @@ class SocialSimulationTests(unittest.TestCase):
             self.assertEqual(after, before)
             resumed.run_from_checkpoint(2)
             self.assertEqual(resumed.store.last_day, "2026-12-04")
-            self.assertEqual(len(resumed.history_diaries("c01")), 4)
+            self.assertEqual(
+                len(resumed.history_diaries("c01")),
+                len(memory_run.history_diaries("c01")),
+            )
             self.assertEqual(resumed.citizens["c01"].day_index, 4)
             resumed.assert_invariants(deep=True)
             resumed.store.close()

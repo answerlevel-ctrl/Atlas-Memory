@@ -320,7 +320,7 @@ class SocialSimulation:
             available = max(0, member.cash - member.cash_floor)
             contribution = min(expected, available)
             if contribution:
-                event_id = self._id(day, member.citizen_id, "household_contribution", len(self.events))
+                event_id = self._id(day, member.citizen_id, "household_contribution", self._event_ordinal)
                 self._post_ledger([
                     LedgerLine(event_id, day.isoformat(), f"cash:{member.citizen_id}", -contribution, "가구 공동생활비 분담"),
                     LedgerLine(event_id, day.isoformat(), f"household:{household.household_id}", contribution, "가구 공동생활비 분담"),
@@ -350,7 +350,7 @@ class SocialSimulation:
                 if recipient_id == donor.citizen_id or shortfalls[recipient_id] <= 0 or budget <= 0:
                     continue
                 amount = min(budget, shortfalls[recipient_id])
-                event_id = self._id(day, donor.citizen_id, "household_support", len(self.events))
+                event_id = self._id(day, donor.citizen_id, "household_support", self._event_ordinal)
                 recipient = self.citizens[recipient_id]
                 self._post_ledger([
                     LedgerLine(event_id, day.isoformat(), f"cash:{donor.citizen_id}", -amount, "가족 월세·공과금 대신 부담"),
@@ -374,7 +374,7 @@ class SocialSimulation:
                     f"{_topic(member.name)} 가구 분담 부족분 {shortage:,}원을 해결하지 못해 미납금이 남았다.")
 
         if household.shared_cash:
-            event_id = self._id(day, household.household_id, "household_bills", len(self.events))
+            event_id = self._id(day, household.household_id, "household_bills", self._event_ordinal)
             amount = household.shared_cash
             self._post_ledger([
                 LedgerLine(event_id, day.isoformat(), f"household:{household.household_id}", -amount, "월세·공과금 납부"),
@@ -394,7 +394,7 @@ class SocialSimulation:
             return
         interest = (person.debt_balance * person.debt_interest_bps + 9_999) // 10_000
         if interest:
-            event_id = self._id(day, person.citizen_id, "debt_interest", len(self.events))
+            event_id = self._id(day, person.citizen_id, "debt_interest", self._event_ordinal)
             self._post_ledger([
                 LedgerLine(event_id, day.isoformat(), f"expense:interest:{person.citizen_id}", interest, "월간 부채 이자"),
                 LedgerLine(event_id, day.isoformat(), f"debt:{person.citizen_id}", -interest, "월간 부채 이자"),
@@ -406,7 +406,7 @@ class SocialSimulation:
         available = max(0, person.cash - person.cash_floor)
         payment = min(scheduled, available)
         if payment:
-            event_id = self._id(day, person.citizen_id, "debt_payment", len(self.events))
+            event_id = self._id(day, person.citizen_id, "debt_payment", self._event_ordinal)
             self._post_ledger([
                 LedgerLine(event_id, day.isoformat(), f"cash:{person.citizen_id}", -payment, "월간 부채 상환"),
                 LedgerLine(event_id, day.isoformat(), f"debt:{person.citizen_id}", payment, "월간 부채 상환"),
@@ -444,7 +444,7 @@ class SocialSimulation:
                         f"{_topic(person.name)} 구직 교통·통신비 {cost:,}원을 마련하지 못해 오늘 지원을 미뤘다.")
             return
         if cost:
-            event_id = self._id(day, person.citizen_id, "job_search_cost", len(self.events))
+            event_id = self._id(day, person.citizen_id, "job_search_cost", self._event_ordinal)
             self._post_ledger([
                 LedgerLine(event_id, day.isoformat(), f"cash:{person.citizen_id}", -cost, "구직 비용"),
                 LedgerLine(event_id, day.isoformat(), f"expense:job_search:{person.citizen_id}", cost, "구직 비용"),
@@ -481,7 +481,7 @@ class SocialSimulation:
             "c10": ("rent_arrears_payment_ready", "월세 체납 일부를 갚을 돈을 마련했다.", False),
         }
         state_key, description, retained_asset = outcomes.get(person.citizen_id, ("personal_goal_funded", f"{person.desire} 목표액을 마련했다.", False))
-        event_id = self._id(day, person.citizen_id, "goal_completion", len(self.events))
+        event_id = self._id(day, person.citizen_id, "goal_completion", self._event_ordinal)
         debt_repayment_goal = person.desire == "밀린 빚 상환 여력 마련"
         emergency_fund_goal = person.desire == "생활비 비상금 마련"
         destination = (f"debt:{person.citizen_id}" if debt_repayment_goal else
@@ -532,7 +532,7 @@ class SocialSimulation:
         new_id = "home-c01-independent"
         if new_id in self.households:
             raise ValueError("independent household already exists")
-        deposit_event = self._id(day, person.citizen_id, "deposit_contract", len(self.events))
+        deposit_event = self._id(day, person.citizen_id, "deposit_contract", self._event_ordinal)
         deposit_amount = person.goal_history[0]["target_amount"]
         self._post_ledger([
             LedgerLine(deposit_event, day.isoformat(), "asset:goal:c01", -deposit_amount, "임대보증금 계약 자산 대체"),
@@ -609,7 +609,7 @@ class SocialSimulation:
             self._consider_follow_up_goal(person, day)
             if day.weekday() < 5:
                 if person.employment_status == "employed" and person.daily_wage:
-                    event_id = self._id(day, person.citizen_id, "wage_payment", len(self.events))
+                    event_id = self._id(day, person.citizen_id, "wage_payment", self._event_ordinal)
                     self._post_ledger([
                         LedgerLine(event_id, day.isoformat(), f"cash:{person.citizen_id}", person.daily_wage, "일급 지급"),
                         LedgerLine(event_id, day.isoformat(), f"income:wages:{person.citizen_id}", -person.daily_wage, "일급 지급"),
@@ -639,7 +639,7 @@ class SocialSimulation:
             if kind == "help" and target is not None and amount:
                 self._transfer(day, person, target, amount, "가족 생활비 이전")
             elif kind == "save" and amount and person.cash >= amount:
-                event_id = self._id(day, person.citizen_id, "save", len(self.events))
+                event_id = self._id(day, person.citizen_id, "save", self._event_ordinal)
                 self._post_ledger([
                     LedgerLine(event_id, day.isoformat(), f"cash:{person.citizen_id}", -amount, "목표 저축"),
                     LedgerLine(event_id, day.isoformat(), f"savings:{person.citizen_id}", amount, "목표 저축"),

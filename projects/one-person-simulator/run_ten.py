@@ -36,6 +36,7 @@ def main() -> None:
         diary = entries.get("2026-12-31") or next(reversed(list(entries.values())))
         report.extend([
             f"### {citizen.citizen_id} {citizen.name}",
+            f"- 고용: {citizen.employment_status} / 직업: {citizen.occupation} / 일급: {citizen.daily_wage:,}원",
             f"- 현금: {citizen.cash:,}원 / 저축: {citizen.savings:,}원 / 부채: {citizen.debt_balance:,}원 / 스트레스: {citizen.stress}",
             "",
             diary["body"],

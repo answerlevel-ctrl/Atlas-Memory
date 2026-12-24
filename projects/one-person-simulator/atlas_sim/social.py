@@ -1,0 +1,216 @@
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from datetime import date, timedelta
+import hashlib
+import json
+from pathlib import Path
+
+
+@dataclass
+class Citizen:
+    citizen_id: str
+    name: str
+    age: int
+    occupation: str
+    household_id: str
+    cash: int
+    daily_wage: int
+    desire: str
+    desire_cost: int
+    fear: str
+    relationships: list[str] = field(default_factory=list)
+    stress: int = 0
+    progress: int = 0
+    day_index: int = 0
+
+
+@dataclass
+class Household:
+    household_id: str
+    members: list[str]
+    shared_cash: int = 0
+
+
+@dataclass
+class LedgerLine:
+    event_id: str
+    day: str
+    account: str
+    amount: int
+    memo: str
+
+
+@dataclass
+class SocialEvent:
+    day: str
+    actor_id: str
+    kind: str
+    target_id: str | None
+    amount: int
+    description: str
+
+
+class SocialSimulation:
+    """Small multi-agent daily simulation with explicit decisions and auditable transfers."""
+
+    def __init__(self, citizens: list[Citizen], households: list[Household], seed: int = 19):
+        self.citizens = {p.citizen_id: p for p in citizens}
+        self.households = {h.household_id: h for h in households}
+        if len(self.citizens) != len(citizens) or len(self.households) != len(households):
+            raise ValueError("duplicate citizen or household id")
+        for p in self.citizens.values():
+            if p.household_id not in self.households or p.citizen_id not in self.households[p.household_id].members:
+                raise ValueError(f"invalid household membership: {p.citizen_id}")
+            if any(r not in self.citizens for r in p.relationships):
+                raise ValueError(f"unknown relationship for {p.citizen_id}")
+        self.seed = seed
+        self.events: list[SocialEvent] = []
+        self.ledger: list[LedgerLine] = []
+        self.diaries: dict[str, list[dict[str, str]]] = {pid: [] for pid in self.citizens}
+
+    @property
+    def population(self) -> int:
+        return len(self.citizens)
+
+    def _id(self, day: date, actor: str, kind: str, ordinal: int) -> str:
+        raw = f"{self.seed}|{day}|{actor}|{kind}|{ordinal}"
+        return hashlib.sha256(raw.encode()).hexdigest()[:20]
+
+    def _event(self, day: date, actor: Citizen, kind: str, target: Citizen | None,
+               amount: int, description: str) -> None:
+        self.events.append(SocialEvent(day.isoformat(), actor.citizen_id, kind,
+                                       target.citizen_id if target else None, amount, description))
+
+    def _transfer(self, day: date, sender: Citizen, receiver: Citizen, amount: int, reason: str) -> None:
+        if amount <= 0 or sender.cash < amount:
+            raise ValueError("invalid or unaffordable transfer")
+        event_id = self._id(day, sender.citizen_id, "transfer", len(self.events))
+        # Two-sided entries: sender credit and receiver debit sum to zero.
+        self.ledger.extend([
+            LedgerLine(event_id, day.isoformat(), f"cash:{sender.citizen_id}", -amount, reason),
+            LedgerLine(event_id, day.isoformat(), f"cash:{receiver.citizen_id}", amount, reason),
+        ])
+        sender.cash -= amount
+        receiver.cash += amount
+        self._event(day, sender, "help", receiver, amount,
+                    f"{sender.name}가 {receiver.name}에게 {amount:,}원을 보냈다.")
+
+    def _choose(self, person: Citizen, day: date) -> tuple[str, Citizen | None, int, str]:
+        # Candidate scores depend on current state, not a fixed diary template.
+        candidates: list[tuple[int, str, Citizen | None, int, str]] = []
+        if person.progress < person.desire_cost:
+            candidates.append((min(100, 35 + person.stress // 2), "save", None, 0,
+                               f"{person.desire}을 위해 돈을 남겨 두기로 했다."))
+        if person.relationships and person.cash >= 5_000:
+            needy = min((self.citizens[r] for r in person.relationships),
+                        key=lambda p: (p.cash, p.citizen_id))
+            if needy.cash < 80_000:
+                candidates.append((65 + min(20, (80_000 - needy.cash) // 4_000),
+                                   "help", needy, min(5_000, person.cash // 4),
+                                   f"{needy.name}의 잔액이 걱정돼 생활비를 보탰다."))
+        if person.cash >= 25_000 and person.stress >= 20:
+            candidates.append((min(90, 30 + person.stress), "rest", None, 8_000,
+                               "퇴근 뒤 작은 휴식을 택했다."))
+        if person.cash >= 40_000 and person.progress >= person.desire_cost:
+            candidates.append((45, "hobby", None, 12_000,
+                               "미뤄 둔 작은 취미 지출을 했다."))
+        # Deterministic tie-break makes replay reproducible.
+        candidates.sort(key=lambda x: (-x[0], x[1], x[2].citizen_id if x[2] else ""))
+        if not candidates:
+            return "defer", None, 0, "돈이 부족해 하고 싶은 일을 미뤘다."
+        _, kind, target, amount, description = candidates[0]
+        if kind == "help" and target is not None:
+            amount = min(amount, person.cash)
+        return kind, target, amount, description
+
+    def advance_day(self, day: date) -> None:
+        for person in sorted(self.citizens.values(), key=lambda p: p.citizen_id):
+            person.day_index += 1
+            if day.weekday() < 5 and person.daily_wage:
+                person.cash += person.daily_wage
+                person.progress += person.daily_wage
+                self._event(day, person, "work", None, person.daily_wage,
+                            f"{person.name}가 {person.occupation} 일을 하고 {person.daily_wage:,}원을 벌었다.")
+            food = 4_000 + (int(hashlib.sha256(f"{self.seed}:{person.citizen_id}:{day}".encode()).hexdigest()[:4], 16) % 3_001)
+            if person.cash >= food:
+                person.cash -= food
+                person.stress = min(100, person.stress + 2)
+                self._event(day, person, "meal", None, food, f"{person.name}가 식비 {food:,}원을 썼다.")
+            else:
+                person.stress = min(100, person.stress + 12)
+                self._event(day, person, "shortage", None, 0, f"{person.name}는 식비가 부족했다.")
+            kind, target, amount, description = self._choose(person, day)
+            if kind == "help" and target is not None and amount:
+                self._transfer(day, person, target, amount, "가족 생활비 이전")
+            elif kind == "rest" and person.cash >= amount:
+                person.cash -= amount
+                person.stress = max(0, person.stress - 18)
+                self._event(day, person, "rest", None, amount, description)
+            elif kind == "hobby" and person.cash >= amount:
+                person.cash -= amount
+                self._event(day, person, "hobby", None, amount, description)
+            else:
+                self._event(day, person, "decision", None, 0, description)
+            self.diaries[person.citizen_id].append({
+                "date": day.isoformat(),
+                "title": f"{day.month}월 {day.day}일",
+                "body": " ".join(e.description for e in self.events
+                                 if e.day == day.isoformat() and e.actor_id == person.citizen_id)
+            })
+
+    def run(self, start: date, days: int) -> None:
+        if days < 0:
+            raise ValueError("days must be non-negative")
+        for offset in range(days):
+            self.advance_day(start + timedelta(days=offset))
+
+    def save_jsonl(self, directory: str | Path) -> None:
+        root = Path(directory)
+        root.mkdir(parents=True, exist_ok=True)
+        datasets = {
+            "citizens.jsonl": (asdict(p) for p in sorted(self.citizens.values(), key=lambda x: x.citizen_id)),
+            "households.jsonl": (asdict(h) for h in sorted(self.households.values(), key=lambda x: x.household_id)),
+            "events.jsonl": (asdict(e) for e in self.events),
+            "ledger.jsonl": (asdict(e) for e in self.ledger),
+            "diaries.jsonl": ({"citizen_id": pid, **entry} for pid in sorted(self.diaries) for entry in self.diaries[pid]),
+        }
+        for filename, rows in datasets.items():
+            with (root / filename).open("w", encoding="utf-8") as stream:
+                for row in rows:
+                    stream.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def make_ten_citizens() -> tuple[list[Citizen], list[Household]]:
+    # Ten deliberately distinct synthetic agents in three linked households.
+    rows = [
+        ("민서", 24, "편의점 야간근무", 58000, "독립 보증금 마련", 900000, 48),
+        ("도윤", 27, "택배 상하차", 72000, "오토바이 수리", 320000, 63),
+        ("정희", 51, "반찬가게 조리", 61000, "딸 학자금 보태기", 500000, 55),
+        ("성호", 55, "대리운전", 0, "밀린 공과금 해결", 180000, 78),
+        ("유나", 19, "대학생·주말 서빙", 35000, "등록금 마련", 700000, 35),
+        ("태식", 43, "인쇄소 재단", 68000, "치과 치료비 마련", 260000, 71),
+        ("은주", 41, "요양보호사", 64000, "이사 비용 마련", 400000, 52),
+        ("준", 31, "프리랜서 번역", 45000, "노트북 교체", 220000, 44),
+        ("수빈", 29, "빵집 제빵", 59000, "자격증 학원비", 300000, 39),
+        ("기철", 67, "은퇴·간헐적 경비", 18000, "월세 연체 막기", 120000, 82),
+    ]
+    households = [
+        Household("home-01", ["c01", "c03", "c04"]),
+        Household("home-02", ["c02", "c05"]),
+        Household("home-03", ["c06", "c07", "c08", "c09", "c10"]),
+    ]
+    links = {
+        "c01": ["c03"], "c02": ["c05"], "c03": ["c01", "c04"],
+        "c04": ["c03"], "c05": ["c02"], "c06": ["c07"],
+        "c07": ["c06", "c08"], "c08": ["c07"], "c09": ["c10"], "c10": ["c09"],
+    }
+    citizens = []
+    for i, row in enumerate(rows, 1):
+        name, age, job, wage, desire, target, stress = row
+        home = "home-01" if i in (1, 3, 4) else "home-02" if i in (2, 5) else "home-03"
+        citizens.append(Citizen(f"c{i:02d}", name, age, job, home,
+                                18_000 + i * 7_300, wage, desire, target,
+                                "가족의 생활비와 자신의 계획이 충돌하는 것",
+                                links[f"c{i:02d}"], stress))
+    return citizens, households

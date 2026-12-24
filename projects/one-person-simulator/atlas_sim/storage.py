@@ -99,7 +99,7 @@ class SQLiteHistoryStore:
     def last_day(self) -> str | None:
         return self.get_metadata("last_day")
 
-    def commit_day(self, day: str, seed: int, citizens, households,
+    def commit_day(self, day: str, seed: int, event_ordinal: int, citizens, households,
                    events: Iterable, ledger: Iterable, diaries: Iterable) -> None:
         if self.last_day is not None and day <= self.last_day:
             raise ValueError(
@@ -153,10 +153,10 @@ class SQLiteHistoryStore:
             self.connection.executemany(
                 "INSERT INTO metadata(key, value) VALUES(?, ?) "
                 "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
-                [("seed", str(seed)), ("last_day", day)],
+                [("seed", str(seed)), ("event_ordinal", str(event_ordinal)), ("last_day", day)],
             )
 
-    def load_state(self) -> tuple[list[dict], list[dict], int, str | None]:
+    def load_state(self) -> tuple[list[dict], list[dict], int, str | None, int]:
         citizens = [
             json.loads(row["state_json"])
             for row in self.connection.execute(
@@ -170,7 +170,8 @@ class SQLiteHistoryStore:
             )
         ]
         seed = int(self.get_metadata("seed") or 19)
-        return citizens, households, seed, self.last_day
+        event_ordinal = int(self.get_metadata("event_ordinal") or 0)
+        return citizens, households, seed, self.last_day, event_ordinal
 
     def iter_events(self, day: str | None = None, citizen_id: str | None = None):
         clauses, params = [], []

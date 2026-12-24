@@ -581,6 +581,37 @@ class SocialSimulationTests(unittest.TestCase):
             resumed.assert_invariants(deep=True)
             resumed.store.close()
 
+    def test_resumed_run_matches_uninterrupted_run_and_event_ids(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "deterministic.sqlite3"
+            memory_citizens, memory_households = make_ten_citizens()
+            memory_run = SocialSimulation(memory_citizens, memory_households, seed=37)
+            memory_run.run(date(2026, 12, 1), 4)
+
+            stored_citizens, stored_households = make_ten_citizens()
+            stored_run = SocialSimulation(
+                stored_citizens, stored_households, seed=37, storage_path=database
+            )
+            stored_run.run(date(2026, 12, 1), 2)
+            stored_run.store.close()
+
+            resumed = SocialSimulation.resume(database)
+            resumed.run_from_checkpoint(2)
+            self.assertEqual(
+                resumed.history_events(), memory_run.history_events()
+            )
+            self.assertEqual(
+                resumed.history_ledger(), memory_run.history_ledger()
+            )
+            self.assertEqual(
+                resumed.history_diaries(), memory_run.history_diaries()
+            )
+            self.assertEqual(
+                {pid: vars(person) for pid, person in resumed.citizens.items()},
+                {pid: vars(person) for pid, person in memory_run.citizens.items()},
+            )
+            resumed.store.close()
+
     def test_sqlite_rejects_replayed_day_before_changing_state(self):
         with tempfile.TemporaryDirectory() as directory:
             database = Path(directory) / "replay.sqlite3"

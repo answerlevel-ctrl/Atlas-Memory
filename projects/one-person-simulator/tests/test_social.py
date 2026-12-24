@@ -47,11 +47,15 @@ class SocialSimulationTests(unittest.TestCase):
 
     def test_recipient_diary_records_received_family_support(self):
         sim = self.build()
-        sim.run(date(2026, 12, 28), 1)
+        transfer_day = date(2026, 12, 28)
+        sender, receiver = sim.citizens["c01"], sim.citizens["c04"]
+        sim._transfer(transfer_day, sender, receiver, 5_000, "test support")
+        sim.run(transfer_day, 1)
         recipient_diary = sim.diaries["c04"][0]["body"]
-        self.assertIn("받았다", recipient_diary)
+        self.assertIn("민서에게서 생활비 5,000원을 받았다.", recipient_diary)
         self.assertTrue(any(
             event.actor_id == "c04" and event.kind == "received_help"
+            and event.target_id == "c01"
             for event in sim.events
         ))
 

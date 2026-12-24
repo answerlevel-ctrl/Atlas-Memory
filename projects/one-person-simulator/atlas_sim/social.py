@@ -6,6 +6,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from .goals import GOALS
+
 
 def _has_final_consonant(value: str) -> bool:
     if not value:
@@ -510,7 +512,7 @@ def make_ten_citizens() -> tuple[list[Citizen], list[Household]]:
         citizens.append(Citizen(
             citizen_id=citizen_id, name=name, age=age, occupation=job,
             household_id=home, cash=18_000 + i * 7_300, daily_wage=wage,
-            desire=desire, desire_cost=target,
+            desire=desire, desire_cost=GOALS[citizen_id].target_amount,
             fear="가족의 생활비와 자신의 계획이 충돌하는 것",
             relationships=links[citizen_id], stress=stress,
             support_willingness={"c01": 70, "c03": 25, "c06": 15, "c07": 60, "c09": 0}.get(citizen_id, 10),

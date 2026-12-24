@@ -273,7 +273,7 @@ class SocialSimulation:
 
 
     def _settle_debt(self, day: date, person: Citizen) -> None:
-        """Accrue one month's simple interest, then pay from cash above the floor."""
+        """Accrue monthly interest on the current balance, then pay above the cash floor."""
         if person.debt_balance <= 0:
             return
         interest = (person.debt_balance * person.debt_interest_bps + 9_999) // 10_000

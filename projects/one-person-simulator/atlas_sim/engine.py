@@ -89,21 +89,20 @@ class Simulation:
         return hashlib.sha256(raw.encode()).hexdigest()[:20]
 
     def _record(self, day: date, person: Person, kind: str, amount: int, description: str) -> None:
-        entry = LedgerEntry(
-            self._event_id(day.isoformat(), person.person_id, kind, amount, len(self.ledger)),
-            day.isoformat(), person.person_id, kind, amount, description
-        )
+        if amount <= 0:
+            raise ValueError("ledger amount must be positive")
+        if kind == "expense" and person.cash < amount:
+            raise ValueError(f"insufficient cash for {person.person_id}: {amount} > {person.cash}")
+        if kind not in {"income", "expense"}:
+            raise ValueError(f"unsupported ledger kind: {kind}")
+        entry = LedgerEntry(self._event_id(day.isoformat(), person.person_id, kind, amount, len(self.ledger)), day.isoformat(), person.person_id, kind, amount, description)
         self.ledger.append(entry)
         if kind == "income":
             person.cash += amount
             person.cumulative_income += amount
-        elif kind == "expense":
-            if amount < 0 or person.cash < amount:
-                raise ValueError(f"insufficient cash for {person.person_id}: {amount} > {person.cash}")
+        else:
             person.cash -= amount
             person.cumulative_spending += amount
-        else:
-            raise ValueError(f"unsupported ledger kind: {kind}")
 
     def advance_day(self, day: date) -> None:
         for person in sorted(self.people.values(), key=lambda p: p.person_id):

@@ -418,15 +418,26 @@ def make_ten_citizens() -> tuple[list[Citizen], list[Household]]:
         "c07": ["c06", "c08"], "c08": ["c07"], "c09": ["c10"], "c10": ["c09"],
     }
     citizens = []
+    # Synthetic debt profiles make repayment pressure observable in the monthly run.
+    debt_profiles = {
+        "c02": (320_000, 20_000, 150),
+        "c04": (1_400_000, 35_000, 120),
+        "c06": (180_000, 15_000, 80),
+        "c10": (700_000, 18_000, 100),
+    }
     for i, row in enumerate(rows, 1):
         name, age, job, wage, desire, target, stress = row
+        citizen_id = f"c{i:02d}"
         home = "home-01" if i in (1, 3, 4) else "home-02" if i in (2, 5) else "home-03"
+        debt_balance, monthly_payment, interest_bps = debt_profiles.get(citizen_id, (0, 0, 0))
         citizens.append(Citizen(
-            citizen_id=f"c{i:02d}", name=name, age=age, occupation=job,
+            citizen_id=citizen_id, name=name, age=age, occupation=job,
             household_id=home, cash=18_000 + i * 7_300, daily_wage=wage,
             desire=desire, desire_cost=target,
             fear="가족의 생활비와 자신의 계획이 충돌하는 것",
-            relationships=links[f"c{i:02d}"], stress=stress,
-            support_willingness={"c01": 70, "c03": 25, "c06": 15, "c07": 60, "c09": 0}.get(f"c{i:02d}", 10),
+            relationships=links[citizen_id], stress=stress,
+            support_willingness={"c01": 70, "c03": 25, "c06": 15, "c07": 60, "c09": 0}.get(citizen_id, 10),
+            debt_balance=debt_balance, monthly_debt_payment=monthly_payment,
+            debt_interest_bps=interest_bps,
         ))
     return citizens, households

@@ -3,7 +3,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from atlas_sim.social import SocialSimulation, make_ten_citizens
+from atlas_sim.social import LedgerLine, SocialSimulation, make_ten_citizens
 
 
 class SocialSimulationTests(unittest.TestCase):
@@ -520,7 +520,7 @@ class SocialSimulationTests(unittest.TestCase):
         sim = self.build()
         sim._post_ledger([
             # A deliberately incomplete journal event must fail the fast invariant check.
-            __import__("atlas_sim.social", fromlist=["LedgerLine"]).LedgerLine(
+            LedgerLine(
                 "broken-event", "2026-12-28", "cash:c01", -1, "test"
             )
         ])

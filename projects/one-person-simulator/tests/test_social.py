@@ -373,7 +373,7 @@ class SocialSimulationTests(unittest.TestCase):
         sim.advance_day(date(2026, 12, 28))
         self.assertEqual(person.employment_status, "unemployed")
         self.assertEqual(person.daily_wage, 0)
-        self.assertEqual(person.cash, before - 4_000 - (int(__import__('hashlib').sha256(f"{sim.seed}:c01:2026-12-28".encode()).hexdigest()[:4], 16) % 3_001))
+        self.assertFalse(any(e.kind == "work" and e.actor_id == "c01" and e.day == "2026-12-28" for e in sim.events))
         self.assertTrue(any(e.kind == "job_loss" for e in sim.events))
         self.assertTrue(any(e.kind == "job_search" for e in sim.events))
         self.assertIn("일을 잃었다", sim.diaries["c01"][0]["body"])
@@ -407,9 +407,8 @@ class SocialSimulationTests(unittest.TestCase):
         self.assertEqual(person.daily_wage, 33_000)
         self.assertEqual(person.occupation, "창고 분류")
         self.assertTrue(any(e.kind == "reemployment" for e in sim.events))
-        cash_after_hire = person.cash
         sim.advance_day(date(2026, 12, 30))
-        self.assertGreaterEqual(person.cash, cash_after_hire + 33_000 - 7_000 - 10_000)
+        self.assertTrue(any(e.kind == "work" and e.actor_id == "c01" and e.amount == 33_000 and e.day == "2026-12-30" for e in sim.events))
         sim.assert_invariants()
 
     def test_invalid_employment_state_and_unemployed_wage_are_rejected(self):

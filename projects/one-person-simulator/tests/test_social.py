@@ -541,6 +541,20 @@ class GoalLifecycleTests(unittest.TestCase):
         self.assertEqual(person.desire_cost, 200_000)
         self.assertTrue(any(e.kind == 'goal_created' for e in sim.events))
 
+    def test_debt_follow_up_goal_reduces_debt_when_completed(self):
+        citizens, households = make_ten_citizens()
+        sim = SocialSimulation(citizens, households, seed=43)
+        person = sim.citizens["c04"]
+        person.desire = "밀린 빚 상환 여력 마련"
+        person.desire_cost = 100_000
+        person.progress = 100_000
+        person.savings = 100_000
+        before = person.debt_balance
+        sim._complete_goal(person, date(2026, 12, 25))
+        self.assertEqual(person.debt_balance, before - 100_000)
+        self.assertTrue(any(line.account == "debt:c04" and line.amount == 100_000 for line in sim.ledger))
+        sim.assert_invariants()
+
     def test_no_hardship_means_no_replacement_goal(self):
         sim, person = self.build()
         person.goal_status, person.goal_wait_days, person.day_index = 'completed', 0, 20

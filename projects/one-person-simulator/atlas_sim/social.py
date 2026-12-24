@@ -26,6 +26,9 @@ class Citizen:
     day_index: int = 0
     cash_floor: int = 15_000
     support_willingness: int = 0  # 0..100: share of post-bill cash reserve offered to household members
+    debt_balance: int = 0
+    monthly_debt_payment: int = 0
+    debt_interest_bps: int = 0  # monthly rate in basis points; synthetic input
 
 
 @dataclass
@@ -88,7 +91,7 @@ class SocialSimulation:
             if any(weight < 0 for weight in household.contribution_weights.values()):
                 raise ValueError(f"negative contribution weight: {household.household_id}")
         for p in self.citizens.values():
-            if p.cash < 0 or p.savings < 0 or p.cash_floor < 0:
+            if p.cash < 0 or p.savings < 0 or p.cash_floor < 0 or p.debt_balance < 0 or p.monthly_debt_payment < 0 or p.debt_interest_bps < 0:
                 raise ValueError(f"negative financial state for {p.citizen_id}")
             if not 0 <= p.support_willingness <= 100:
                 raise ValueError(f"invalid support willingness for {p.citizen_id}")
@@ -103,7 +106,7 @@ class SocialSimulation:
 
     def assert_invariants(self) -> None:
         for person in self.citizens.values():
-            if person.cash < 0 or person.savings < 0 or person.cash_floor < 0:
+            if person.cash < 0 or person.savings < 0 or person.cash_floor < 0 or person.debt_balance < 0:
                 raise AssertionError(f"negative citizen balance: {person.citizen_id}")
         for household in self.households.values():
             if household.shared_cash < 0 or household.arrears < 0:
@@ -249,6 +252,40 @@ class SocialSimulation:
                 self._event(day, member, "household_arrears", None, household.arrears,
                     f"{household.household_id} 가구에 월세·공과금 미납 {household.arrears:,}원이 남았다.")
 
+
+    def _settle_debt(self, day: date, person: Citizen) -> None:
+        """Accrue one month's simple interest, then pay from cash above the floor."""
+        if person.debt_balance <= 0:
+            return
+        interest = (person.debt_balance * person.debt_interest_bps + 9_999) // 10_000
+        if interest:
+            event_id = self._id(day, person.citizen_id, "debt_interest", len(self.events))
+            self.ledger.extend([
+                LedgerLine(event_id, day.isoformat(), f"expense:interest:{person.citizen_id}", interest, "월간 부채 이자"),
+                LedgerLine(event_id, day.isoformat(), f"debt:{person.citizen_id}", -interest, "월간 부채 이자"),
+            ])
+            person.debt_balance += interest
+            self._event(day, person, "debt_interest", None, interest,
+                        f"{person.name}의 빚에 이번 달 이자 {interest:,}원이 붙었다.")
+        scheduled = min(person.debt_balance, person.monthly_debt_payment)
+        available = max(0, person.cash - person.cash_floor)
+        payment = min(scheduled, available)
+        if payment:
+            event_id = self._id(day, person.citizen_id, "debt_payment", len(self.events))
+            self.ledger.extend([
+                LedgerLine(event_id, day.isoformat(), f"cash:{person.citizen_id}", -payment, "월간 부채 상환"),
+                LedgerLine(event_id, day.isoformat(), f"debt:{person.citizen_id}", payment, "월간 부채 상환"),
+            ])
+            person.cash -= payment
+            person.debt_balance -= payment
+            self._event(day, person, "debt_payment", None, payment,
+                        f"{person.name}는 빚을 갚는 데 {payment:,}원을 냈다.")
+        unpaid = scheduled - payment
+        if unpaid:
+            person.stress = min(100, person.stress + 6)
+            self._event(day, person, "debt_payment_shortfall", None, unpaid,
+                        f"{person.name}는 상환 예정액 {unpaid:,}원을 내지 못했다. 빚은 그대로 남았다.")
+
     def _choose(self, person: Citizen, day: date) -> tuple[str, Citizen | None, int, str]:
         # Candidate scores depend on current state, not a fixed diary template.
         candidates: list[tuple[int, str, Citizen | None, int, str]] = []
@@ -288,6 +325,8 @@ class SocialSimulation:
         if day.day == monthrange(day.year, day.month)[1]:
             for household in sorted(self.households.values(), key=lambda h: h.household_id):
                 self._settle_household(day, household)
+            for person in ordered_people:
+                self._settle_debt(day, person)
         for person in ordered_people:
             person.day_index += 1
             food = 4_000 + (int(hashlib.sha256(f"{self.seed}:{person.citizen_id}:{day}".encode()).hexdigest()[:4], 16) % 3_001)

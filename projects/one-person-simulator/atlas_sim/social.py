@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from .goals import GOALS
+from .storage import SQLiteHistoryStore
 
 
 def _has_final_consonant(value: str) -> bool:
@@ -95,7 +96,7 @@ class SocialEvent:
 class SocialSimulation:
     """Small multi-agent daily simulation with explicit decisions and auditable transfers."""
 
-    def __init__(self, citizens: list[Citizen], households: list[Household], seed: int = 19):
+    def __init__(self, citizens: list[Citizen], households: list[Household], seed: int = 19,\n                 storage_path: str | Path | None = None, _resume: bool = False):
         self.citizens = {p.citizen_id: p for p in citizens}
         self.households = {h.household_id: h for h in households}
         if len(self.citizens) != len(citizens) or len(self.households) != len(households):
@@ -143,6 +144,63 @@ class SocialSimulation:
         self._ledger_event_totals: dict[str, int] = {}
         self._unbalanced_ledger_events: set[str] = set()
         self._ordered_citizens = sorted(self.citizens.values(), key=lambda p: p.citizen_id)
+        self.store = SQLiteHistoryStore(storage_path) if storage_path is not None else None
+        if self.store is not None and self.store.last_day is not None and not _resume:
+            self.store.close()
+            raise ValueError("database already contains a run; use SocialSimulation.resume()")
+        if self.store is not None and _resume and self.store.last_day is None:
+            self.store.close()
+            raise ValueError("cannot resume a database without a completed day")
+
+    @classmethod
+    def resume(cls, storage_path: str | Path, seed: int | None = None) -> "SocialSimulation":
+        """Restore the latest committed citizen/household checkpoint from SQLite."""
+        with SQLiteHistoryStore(storage_path) as store:
+            citizens_data, households_data, saved_seed, last_day = store.load_state()
+        if last_day is None or not citizens_data or not households_data:
+            raise ValueError("database has no committed simulation checkpoint")
+        citizens = [Citizen(**row) for row in citizens_data]
+        households = [Household(**row) for row in households_data]
+        return cls(citizens, households, seed=saved_seed if seed is None else seed,
+                   storage_path=storage_path, _resume=True)
+
+    def run_from_checkpoint(self, days: int) -> None:
+        if self.store is None or self.store.last_day is None:
+            raise ValueError("run_from_checkpoint requires an existing SQLite checkpoint")
+        if days < 0:
+            raise ValueError("days must be non-negative")
+        next_day = date.fromisoformat(self.store.last_day) + timedelta(days=1)
+        self.run(next_day, days)
+
+    def history_events(self, day: str | None = None, citizen_id: str | None = None) -> list[dict]:
+        if self.store is None:
+            return [asdict(event) for event in self.events
+                    if (day is None or event.day == day)
+                    and (citizen_id is None or event.actor_id == citizen_id)]
+        return self.store.history_events(day=day, citizen_id=citizen_id)
+
+    def history_ledger(self, day: str | None = None, event_id: str | None = None) -> list[dict]:
+        if self.store is None:
+            return [asdict(line) for line in self.ledger
+                    if (day is None or line.day == day)
+                    and (event_id is None or line.event_id == event_id)]
+        return self.store.history_ledger(day=day, event_id=event_id)
+
+    def history_diaries(self, citizen_id: str | None = None,
+                        start_day: str | None = None, end_day: str | None = None) -> list[dict]:
+        if self.store is None:
+            rows = []
+            for pid, entries in self.diaries.items():
+                if citizen_id is not None and pid != citizen_id:
+                    continue
+                for entry in entries:
+                    if start_day is not None and entry["date"] < start_day:
+                        continue
+                    if end_day is not None and entry["date"] > end_day:
+                        continue
+                    rows.append({"citizen_id": pid, **entry})
+            return rows
+        return self.store.history_diaries(citizen_id, start_day, end_day)
 
     @property
     def population(self) -> int:
@@ -169,6 +227,8 @@ class SocialSimulation:
             unbalanced = {event_id: amount for event_id, amount in audited.items() if amount}
             if unbalanced:
                 raise AssertionError(f"unbalanced ledger events: {unbalanced}")
+            if self.store is not None:
+                self.store.audit_ledger()
 
 
     def _id(self, day: date, actor: str, kind: str, ordinal: int) -> str:
@@ -595,6 +655,19 @@ class SocialSimulation:
                     (day.isoformat(), person.citizen_id), ()))
             })
         self.assert_invariants()
+        if self.store is not None:
+            self.store.commit_day(
+                day.isoformat(), self.seed, self.citizens.values(), self.households.values(),
+                self.events, self.ledger,
+                ((pid, rows[-1]) for pid, rows in self.diaries.items() if rows),
+            )
+            # Durable history now lives in SQLite; keep only bounded working state in RAM.
+            self.events.clear()
+            self.ledger.clear()
+            self.diaries = {pid: rows[-1:] for pid, rows in self.diaries.items()}
+            self._events_by_day_actor.clear()
+            self._ledger_event_totals.clear()
+            self._unbalanced_ledger_events.clear()
 
     def run(self, start: date, days: int) -> None:
         if days < 0:
@@ -605,12 +678,22 @@ class SocialSimulation:
     def save_jsonl(self, directory: str | Path) -> None:
         root = Path(directory)
         root.mkdir(parents=True, exist_ok=True)
+        event_rows = (self.history_events() if self.store is not None
+                      else (asdict(event) for event in self.events))
+        ledger_rows = (self.history_ledger() if self.store is not None
+                       else (asdict(line) for line in self.ledger))
+        diary_rows = (self.history_diaries() if self.store is not None else
+                      ({"citizen_id": pid, **entry} for pid in sorted(self.diaries)
+                       for entry in self.diaries[pid]))
+        if self.store is not None:
+            diary_rows = ({"citizen_id": row["citizen_id"], "date": row["day"],
+                           "title": row["title"], "body": row["body"]} for row in diary_rows)
         datasets = {
             "citizens.jsonl": (asdict(p) for p in sorted(self.citizens.values(), key=lambda x: x.citizen_id)),
             "households.jsonl": (asdict(h) for h in sorted(self.households.values(), key=lambda x: x.household_id)),
-            "events.jsonl": (asdict(e) for e in self.events),
-            "ledger.jsonl": (asdict(e) for e in self.ledger),
-            "diaries.jsonl": ({"citizen_id": pid, **entry} for pid in sorted(self.diaries) for entry in self.diaries[pid]),
+            "events.jsonl": event_rows,
+            "ledger.jsonl": ledger_rows,
+            "diaries.jsonl": diary_rows,
         }
         for filename, rows in datasets.items():
             with (root / filename).open("w", encoding="utf-8") as stream:

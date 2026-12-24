@@ -125,7 +125,10 @@ class SocialSimulation:
         }
         total_weight = sum(weights.values())
         if total_weight == 0:
-            return {member.citizen_id: 0 for member in members}
+            # If nobody has earned income, split the attempted obligation equally
+            # rather than silently treating the household bill as zero.
+            weights = {member.citizen_id: 1 for member in members}
+            total_weight = len(members)
         shares = {pid: (due * weight) // total_weight for pid, weight in weights.items()}
         remainder = due - sum(shares.values())
         ranked = sorted(

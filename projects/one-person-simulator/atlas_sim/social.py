@@ -44,6 +44,10 @@ class Citizen:
     relationships: list[str] = field(default_factory=list)
     stress: int = 0
     progress: int = 0
+    goal_status: str = "active"  # active | completed
+    goal_history: list[dict] = field(default_factory=list)
+    life_state: dict[str, bool] = field(default_factory=dict)
+    goal_wait_days: int = 0
     day_index: int = 0
     cash_floor: int = 15_000
     support_willingness: int = 0  # 0..100: share of post-bill cash reserve offered to household members
@@ -120,6 +124,10 @@ class SocialSimulation:
         for p in self.citizens.values():
             if p.cash < 0 or p.savings < 0 or p.cash_floor < 0 or p.debt_balance < 0 or p.monthly_debt_payment < 0 or p.debt_interest_bps < 0 or p.job_search_progress < 0 or p.job_search_threshold <= 0 or p.job_search_daily_cost < 0 or p.reemployment_daily_wage < 0:
                 raise ValueError(f"negative financial or job-search state for {p.citizen_id}")
+            if p.goal_status not in {"active", "completed"} or p.goal_wait_days < 0:
+                raise ValueError(f"invalid goal lifecycle state for {p.citizen_id}")
+            if p.goal_status == "active" and p.progress > p.desire_cost:
+                raise ValueError(f"active goal progress exceeds target for {p.citizen_id}")
             if p.employment_status not in {"employed", "unemployed"}:
                 raise ValueError(f"invalid employment status for {p.citizen_id}")
             if p.employment_status == "unemployed" and p.daily_wage != 0:
@@ -357,10 +365,73 @@ class SocialSimulation:
             self._event(day, person, "reemployment", None, person.daily_wage,
                         f"{_subject(person.name)} 새 일자리를 구했다. {person.occupation} 일을 시작하며 일급은 {person.daily_wage:,}원이다.")
 
+    def _complete_goal(self, person: Citizen, day: date) -> None:
+        """Close a funded goal once, record its cost, and apply a durable life-state change."""
+        if person.goal_status != "active" or person.progress < person.desire_cost:
+            return
+        amount = person.desire_cost
+        if person.savings < amount:
+            raise ValueError(f"goal progress is not backed by savings: {person.citizen_id}")
+        outcomes = {
+            "c01": ("independent_housing_fund_ready", "독립 보증금 목표액을 마련했다. 실제 계약 전까지 보증금 자산으로 보관한다.", True),
+            "c02": ("motorcycle_repair_funded", "오토바이 수리비를 마련해 수리를 진행할 수 있게 됐다.", False),
+            "c03": ("daughter_tuition_contribution_ready", "딸의 등록금에 보탤 돈을 마련했다.", False),
+            "c04": ("utility_arrears_payment_ready", "밀린 공과금을 갚을 돈을 마련했다.", False),
+            "c05": ("tuition_fund_ready", "등록금에 보탤 돈을 마련했다.", False),
+            "c06": ("dental_treatment_funded", "치과 치료 예산을 마련했다.", False),
+            "c07": ("moving_fund_ready", "이사 실행비를 마련했다.", False),
+            "c08": ("work_laptop_funded", "업무용 노트북 교체 예산을 마련했다.", False),
+            "c09": ("baking_course_funded", "제빵 실기 과정 수강료를 마련했다.", False),
+            "c10": ("rent_arrears_payment_ready", "월세 체납 일부를 갚을 돈을 마련했다.", False),
+        }
+        state_key, description, retained_asset = outcomes.get(person.citizen_id, ("personal_goal_funded", f"{person.desire} 목표액을 마련했다.", False))
+        event_id = self._id(day, person.citizen_id, "goal_completion", len(self.events))
+        debt_repayment_goal = person.desire == "밀린 빚 상환 여력 마련"
+        emergency_fund_goal = person.desire == "생활비 비상금 마련"
+        destination = (f"debt:{person.citizen_id}" if debt_repayment_goal else
+                       f"asset:emergency_fund:{person.citizen_id}" if emergency_fund_goal else
+                       f"asset:goal:{person.citizen_id}" if retained_asset else
+                       f"expense:goal:{person.citizen_id}")
+        memo = ("부채 상환" if debt_repayment_goal else
+                "비상금 자산 적립" if emergency_fund_goal else
+                "독립 보증금 자산 전환" if retained_asset else "목표 실행 비용")
+        self.ledger.extend([
+            LedgerLine(event_id, day.isoformat(), f"savings:{person.citizen_id}", -amount, memo),
+            LedgerLine(event_id, day.isoformat(), destination, amount, memo),
+        ])
+        person.savings -= amount
+        if debt_repayment_goal:
+            person.debt_balance -= amount
+        if emergency_fund_goal:
+            person.life_state["emergency_fund_ready"] = True
+        person.goal_status = "completed"
+        person.life_state[state_key] = True
+        person.goal_history.append({"goal": person.desire, "target_amount": amount, "completed_on": day.isoformat(), "outcome": state_key, "retained_as_asset": retained_asset})
+        person.goal_wait_days = person.day_index + 14
+        self._event(day, person, "goal_completed", None, amount, description)
+
+    def _consider_follow_up_goal(self, person: Citizen, day: date) -> None:
+        """Create a follow-up only when current hardship provides a concrete reason."""
+        if person.goal_status != "completed" or person.day_index < person.goal_wait_days:
+            return
+        if person.debt_balance > 0 and person.stress >= 35:
+            person.desire = "밀린 빚 상환 여력 마련"
+            person.desire_cost = min(person.debt_balance, 300_000)
+            reason = "부채와 스트레스가 계속돼 다음 목표가 생겼다."
+        elif person.cash < max(50_000, person.cash_floor * 2) and person.stress >= 35:
+            person.desire = "생활비 비상금 마련"
+            person.desire_cost = 100_000
+            reason = "생활비 여유가 부족해 비상금을 마련하기로 했다."
+        else:
+            return
+        person.progress = 0
+        person.goal_status = "active"
+        person.goal_wait_days = person.day_index + 14
+        self._event(day, person, "goal_created", None, person.desire_cost, reason)
     def _choose(self, person: Citizen, day: date) -> tuple[str, Citizen | None, int, str]:
         # Candidate scores depend on current state, not a fixed diary template.
         candidates: list[tuple[int, str, Citizen | None, int, str]] = []
-        if person.progress < person.desire_cost:
+        if person.goal_status == "active" and person.progress < person.desire_cost:
             candidates.append((min(100, 35 + person.stress // 2), "save", None, min(10_000, person.cash),
                                f"{_object(person.desire)} 위해 실제로 저축했다."))
         if person.relationships and person.cash >= 5_000:
@@ -388,6 +459,7 @@ class SocialSimulation:
     def advance_day(self, day: date) -> None:
         ordered_people = sorted(self.citizens.values(), key=lambda p: p.citizen_id)
         for person in ordered_people:
+            self._consider_follow_up_goal(person, day)
             if day.weekday() < 5:
                 if person.employment_status == "employed" and person.daily_wage:
                     event_id = self._id(day, person.citizen_id, "wage_payment", len(self.events))
@@ -430,6 +502,8 @@ class SocialSimulation:
                 person.progress += amount
                 self._event(day, person, "save", None, amount,
                             f"{_subject(person.name)} {_object(person.desire)} 위해 {amount:,}원을 저축했다.")
+                if person.progress >= person.desire_cost:
+                    self._complete_goal(person, day)
             elif kind == "rest" and person.cash >= amount:
                 person.cash -= amount
                 person.stress = max(0, person.stress - 18)

@@ -493,5 +493,75 @@ class SocialSimulationTests(unittest.TestCase):
             self.assertEqual(len((Path(tmp) / "diaries.jsonl").read_text().splitlines()), 20)
 
 
+
+class GoalLifecycleTests(unittest.TestCase):
+    def build(self):
+        citizens, households = make_ten_citizens()
+        sim = SocialSimulation(citizens, households, seed=41)
+        person = sim.citizens['c01']
+        person.cash, person.cash_floor, person.daily_wage, person.relationships = 20_000, 0, 0, []
+        person.savings = person.desire_cost
+        person.progress = person.desire_cost
+        return sim, person
+
+    def test_completion_records_history_and_asset_once(self):
+        sim, person = self.build()
+        sim._complete_goal(person, date(2026, 12, 25))
+        self.assertEqual(person.goal_status, 'completed')
+        self.assertEqual(len(person.goal_history), 1)
+        self.assertTrue(person.life_state['independent_housing_fund_ready'])
+        self.assertEqual(person.savings, 0)
+        self.assertTrue(any(line.account == 'asset:goal:c01' and line.amount == person.desire_cost for line in sim.ledger))
+        sim._complete_goal(person, date(2026, 12, 26))
+        self.assertEqual(len(person.goal_history), 1)
+        sim.assert_invariants()
+
+    def test_non_deposit_goal_becomes_execution_expense(self):
+        citizens, households = make_ten_citizens()
+        sim = SocialSimulation(citizens, households, seed=42)
+        person = sim.citizens['c02']
+        person.savings = person.desire_cost
+        person.progress = person.desire_cost
+        sim._complete_goal(person, date(2026, 12, 25))
+        self.assertTrue(person.life_state['motorcycle_repair_funded'])
+        self.assertTrue(any(line.account == 'expense:goal:c02' for line in sim.ledger))
+        self.assertEqual(person.savings, 0)
+        sim.assert_invariants()
+
+    def test_follow_up_requires_wait_and_hardship(self):
+        sim, person = self.build()
+        person.goal_status, person.goal_wait_days = 'completed', 10
+        person.day_index, person.debt_balance, person.stress = 9, 200_000, 60
+        sim._consider_follow_up_goal(person, date(2026, 12, 25))
+        self.assertEqual(person.goal_status, 'completed')
+        person.day_index = 10
+        sim._consider_follow_up_goal(person, date(2026, 12, 26))
+        self.assertEqual(person.goal_status, 'active')
+        self.assertEqual(person.desire, '밀린 빚 상환 여력 마련')
+        self.assertEqual(person.desire_cost, 200_000)
+        self.assertTrue(any(e.kind == 'goal_created' for e in sim.events))
+
+    def test_debt_follow_up_goal_reduces_debt_when_completed(self):
+        citizens, households = make_ten_citizens()
+        sim = SocialSimulation(citizens, households, seed=43)
+        person = sim.citizens["c04"]
+        person.desire = "밀린 빚 상환 여력 마련"
+        person.desire_cost = 100_000
+        person.progress = 100_000
+        person.savings = 100_000
+        before = person.debt_balance
+        sim._complete_goal(person, date(2026, 12, 25))
+        self.assertEqual(person.debt_balance, before - 100_000)
+        self.assertTrue(any(line.account == "debt:c04" and line.amount == 100_000 for line in sim.ledger))
+        sim.assert_invariants()
+
+    def test_no_hardship_means_no_replacement_goal(self):
+        sim, person = self.build()
+        person.goal_status, person.goal_wait_days, person.day_index = 'completed', 0, 20
+        person.cash, person.stress, person.debt_balance = 500_000, 10, 0
+        sim._consider_follow_up_goal(person, date(2026, 12, 25))
+        self.assertEqual(person.goal_status, 'completed')
+        self.assertEqual(person.desire, '독립 보증금 마련')
+
 if __name__ == "__main__":
     unittest.main()

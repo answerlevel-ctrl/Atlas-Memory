@@ -25,6 +25,7 @@ class Citizen:
     progress: int = 0
     day_index: int = 0
     cash_floor: int = 15_000
+    support_willingness: int = 0  # 0..100: share of post-bill cash reserve offered to household members
 
 
 @dataclass
@@ -89,6 +90,8 @@ class SocialSimulation:
         for p in self.citizens.values():
             if p.cash < 0 or p.savings < 0 or p.cash_floor < 0:
                 raise ValueError(f"negative financial state for {p.citizen_id}")
+            if not 0 <= p.support_willingness <= 100:
+                raise ValueError(f"invalid support willingness for {p.citizen_id}")
         self.seed = seed
         self.events: list[SocialEvent] = []
         self.ledger: list[LedgerLine] = []
@@ -170,6 +173,10 @@ class SocialSimulation:
         members = [self.citizens[pid] for pid in sorted(household.members)]
         shares = self._household_shares(household, due, members)
         paid = household.shared_cash
+        shortfalls: dict[str, int] = {}
+
+        # First, each member meets their own agreed share. Support is considered
+        # only after this pass, so a donor cannot neglect their own obligation.
         for member in members:
             expected = shares[member.citizen_id]
             available = max(0, member.cash - member.cash_floor)
@@ -187,13 +194,47 @@ class SocialSimulation:
                 self._event(day, member, "household_exempt", None, 0,
                     f"{member.name}는 가구의 소득분담 합의에 따라 이번 월세·공과금 부담에서 제외됐다.")
             elif contribution < expected:
-                shortage = expected - contribution
-                member.stress = min(100, member.stress + 8)
-                self._event(day, member, "household_shortfall", None, shortage,
-                    f"{member.name}는 가구 분담금 {expected:,}원 중 {contribution:,}원만 낼 수 있었다. 부족분 {shortage:,}원 때문에 미납금이 남았다.")
+                shortfalls[member.citizen_id] = expected - contribution
             else:
                 self._event(day, member, "household_contribution", None, contribution,
                     f"{member.name}는 소득 비중에 따른 가구 월세·공과금 {contribution:,}원을 부담했다.")
+
+        # Household members may voluntarily cover another member's shortfall.
+        # Willingness is a personal trait, not an automatic redistribution rule.
+        for donor in sorted(members, key=lambda p: (-p.support_willingness, p.citizen_id)):
+            if donor.support_willingness <= 0 or donor.citizen_id in shortfalls:
+                continue
+            reserve = max(0, donor.cash - donor.cash_floor)
+            budget = reserve * donor.support_willingness // 100
+            if budget <= 0:
+                continue
+            for recipient_id in sorted(shortfalls):
+                if recipient_id == donor.citizen_id or shortfalls[recipient_id] <= 0 or budget <= 0:
+                    continue
+                amount = min(budget, shortfalls[recipient_id])
+                event_id = self._id(day, donor.citizen_id, "household_support", len(self.events))
+                recipient = self.citizens[recipient_id]
+                self.ledger.extend([
+                    LedgerLine(event_id, day.isoformat(), f"cash:{donor.citizen_id}", -amount, "가족 월세·공과금 대신 부담"),
+                    LedgerLine(event_id, day.isoformat(), f"household:{household.household_id}", amount, "가족 월세·공과금 대신 부담"),
+                ])
+                donor.cash -= amount
+                household.shared_cash += amount
+                paid += amount
+                budget -= amount
+                shortfalls[recipient_id] -= amount
+                self._event(day, donor, "household_support", recipient, amount,
+                    f"{donor.name}는 {recipient.name}의 가구 분담 부족분 중 {amount:,}원을 대신 부담했다.")
+                self._event(day, recipient, "received_household_support", donor, amount,
+                    f"{donor.name}가 내 분담 부족분 {amount:,}원을 대신 냈다.")
+
+        for member in members:
+            shortage = shortfalls.get(member.citizen_id, 0)
+            if shortage:
+                member.stress = min(100, member.stress + 8)
+                self._event(day, member, "household_shortfall", None, shortage,
+                    f"{member.name}는 가구 분담 부족분 {shortage:,}원을 해결하지 못해 미납금이 남았다.")
+
         if household.shared_cash:
             event_id = self._id(day, household.household_id, "household_bills", len(self.events))
             amount = household.shared_cash
@@ -347,5 +388,6 @@ def make_ten_citizens() -> tuple[list[Citizen], list[Household]]:
             desire=desire, desire_cost=target,
             fear="가족의 생활비와 자신의 계획이 충돌하는 것",
             relationships=links[f"c{i:02d}"], stress=stress,
+            support_willingness={"c01": 70, "c03": 25, "c06": 15, "c07": 60, "c09": 0}.get(f"c{i:02d}", 10),
         ))
     return citizens, households

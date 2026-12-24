@@ -364,6 +364,63 @@ class SocialSimulationTests(unittest.TestCase):
         self.assertIn("도윤은 상환 예정액 30,000원을 내지 못했다.", body)
         self.assertNotIn("도윤는", body)
 
+    def test_layoff_stops_wages_and_records_stress_and_diary(self):
+        sim = self.build()
+        person = sim.citizens["c01"]
+        person.daily_wage = 50_000
+        before = person.cash
+        sim.lay_off("c01", date(2026, 12, 28), "매장 폐점")
+        sim.advance_day(date(2026, 12, 28))
+        self.assertEqual(person.employment_status, "unemployed")
+        self.assertEqual(person.daily_wage, 0)
+        self.assertFalse(any(e.kind == "work" and e.actor_id == "c01" and e.day == "2026-12-28" for e in sim.events))
+        self.assertTrue(any(e.kind == "job_loss" for e in sim.events))
+        self.assertTrue(any(e.kind == "job_search" for e in sim.events))
+        self.assertIn("일을 잃었다", sim.diaries["c01"][0]["body"])
+        self.assertGreaterEqual(person.stress, 0)
+
+    def test_job_search_cost_blocks_progress_without_cash_above_floor(self):
+        sim = self.build()
+        person = sim.citizens["c01"]
+        person.employment_status, person.daily_wage = "unemployed", 0
+        person.cash, person.cash_floor = 15_000, 15_000
+        person.job_search_daily_cost = 2_000
+        sim._search_for_work(date(2026, 12, 28), person)
+        self.assertEqual(person.job_search_progress, 0)
+        self.assertTrue(any(e.kind == "job_search_blocked" for e in sim.events))
+        self.assertEqual(person.cash, 15_000)
+        sim.assert_invariants()
+
+    def test_successful_search_reemploys_on_threshold_and_wage_starts_next_workday(self):
+        sim = self.build()
+        person = sim.citizens["c01"]
+        person.employment_status, person.daily_wage = "unemployed", 0
+        person.cash, person.cash_floor = 100_000, 0
+        person.job_search_threshold = 2
+        person.job_search_daily_cost = 1_000
+        person.reemployment_daily_wage = 33_000
+        person.reemployment_occupation = "창고 분류"
+        sim.advance_day(date(2026, 12, 28))
+        self.assertEqual(person.employment_status, "unemployed")
+        sim.advance_day(date(2026, 12, 29))
+        self.assertEqual(person.employment_status, "employed")
+        self.assertEqual(person.daily_wage, 33_000)
+        self.assertEqual(person.occupation, "창고 분류")
+        self.assertTrue(any(e.kind == "reemployment" for e in sim.events))
+        sim.advance_day(date(2026, 12, 30))
+        self.assertTrue(any(e.kind == "work" and e.actor_id == "c01" and e.amount == 33_000 and e.day == "2026-12-30" for e in sim.events))
+        sim.assert_invariants()
+
+    def test_invalid_employment_state_and_unemployed_wage_are_rejected(self):
+        citizens, households = make_ten_citizens()
+        citizens[0].employment_status = "suspended"
+        with self.assertRaises(ValueError):
+            SocialSimulation(citizens, households)
+        citizens, households = make_ten_citizens()
+        citizens[0].employment_status, citizens[0].daily_wage = "unemployed", 1
+        with self.assertRaises(ValueError):
+            SocialSimulation(citizens, households)
+
     def test_unaffordable_transfer_is_atomic(self):
         sim = self.build()
         sender, receiver = sim.citizens["c01"], sim.citizens["c03"]

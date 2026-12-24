@@ -14,6 +14,14 @@ def main() -> None:
     print(f"days={len(next(iter(simulation.diaries.values())))}")
     print(f"events={len(simulation.events)}")
     print(f"ledger_lines={len(simulation.ledger)}")
+    print("households:")
+    for household in sorted(simulation.households.values(), key=lambda h: h.household_id):
+        print(
+            f"{household.household_id}: rent={household.monthly_rent} "
+            f"utilities={household.monthly_utilities} arrears={household.arrears} "
+            f"shared_cash={household.shared_cash}"
+        )
+    print("citizens:")
     for citizen in sorted(simulation.citizens.values(), key=lambda p: p.citizen_id):
         print(f"{citizen.citizen_id} {citizen.name}: cash={citizen.cash} savings={citizen.savings} stress={citizen.stress}")
         print(simulation.diaries[citizen.citizen_id][-1]["body"])

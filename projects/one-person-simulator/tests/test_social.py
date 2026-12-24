@@ -259,7 +259,7 @@ class SocialSimulationTests(unittest.TestCase):
         person.monthly_debt_payment, person.debt_interest_bps = 30_000, 0
         before = person.stress
         sim._settle_debt(date(2026, 12, 31), person)
-        self.assertFalse(any(line.memo == "구직 비용" for line in sim.ledger))
+        self.assertEqual(person.cash, 15_000)
         self.assertEqual(person.debt_balance, 70_000)
         self.assertGreater(person.stress, before)
         self.assertTrue(any(e.kind == "debt_payment_shortfall" and e.amount == 20_000 for e in sim.events))

@@ -172,7 +172,7 @@ class SQLiteHistoryStore:
         seed = int(self.get_metadata("seed") or 19)
         return citizens, households, seed, self.last_day
 
-    def history_events(self, day: str | None = None, citizen_id: str | None = None) -> list[dict]:
+    def iter_events(self, day: str | None = None, citizen_id: str | None = None):
         clauses, params = [], []
         if day is not None:
             clauses.append("day = ?")
@@ -185,9 +185,13 @@ class SQLiteHistoryStore:
             "SELECT day, actor_id, kind, target_id, amount, description "
             "FROM events" + where + " ORDER BY sequence", params
         )
-        return [dict(row) for row in rows]
+        for row in rows:
+            yield dict(row)
 
-    def history_ledger(self, day: str | None = None, event_id: str | None = None) -> list[dict]:
+    def history_events(self, day: str | None = None, citizen_id: str | None = None) -> list[dict]:
+        return list(self.iter_events(day, citizen_id))
+
+    def iter_ledger(self, day: str | None = None, event_id: str | None = None):
         clauses, params = [], []
         if day is not None:
             clauses.append("day = ?")
@@ -200,9 +204,13 @@ class SQLiteHistoryStore:
             "SELECT event_id, day, account, amount, memo FROM ledger" + where
             + " ORDER BY sequence", params
         )
-        return [dict(row) for row in rows]
+        for row in rows:
+            yield dict(row)
 
-    def history_diaries(self, citizen_id: str | None = None,
+    def history_ledger(self, day: str | None = None, event_id: str | None = None) -> list[dict]:
+        return list(self.iter_ledger(day, event_id))
+
+    def iter_diaries(self, citizen_id: str | None = None,
                         start_day: str | None = None, end_day: str | None = None) -> list[dict]:
         clauses, params = [], []
         if citizen_id is not None:
@@ -219,7 +227,12 @@ class SQLiteHistoryStore:
             "SELECT citizen_id, day, title, body FROM diaries" + where
             + " ORDER BY day, citizen_id", params
         )
-        return [dict(row) for row in rows]
+        for row in rows:
+            yield dict(row)
+
+    def history_diaries(self, citizen_id: str | None = None,
+                        start_day: str | None = None, end_day: str | None = None) -> list[dict]:
+        return list(self.iter_diaries(citizen_id, start_day, end_day))
 
     def counts(self) -> dict[str, int]:
         return {
@@ -239,7 +252,10 @@ class SQLiteHistoryStore:
             )
 
     def close(self) -> None:
-        self.connection.close()
+        if self.connection is not None:
+            self.connection.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            self.connection.close()
+            self.connection = None
 
     def __enter__(self):
         return self

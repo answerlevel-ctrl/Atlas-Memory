@@ -45,6 +45,16 @@ class SocialSimulationTests(unittest.TestCase):
         self.assertEqual(sum(line.amount for line in sim.ledger), 0)
         self.assertEqual(len(sim.ledger), 2)
 
+    def test_recipient_diary_records_received_family_support(self):
+        sim = self.build()
+        sim.run(date(2026, 12, 28), 1)
+        recipient_diary = sim.diaries["c04"][0]["body"]
+        self.assertIn("받았다", recipient_diary)
+        self.assertTrue(any(
+            event.actor_id == "c04" and event.kind == "received_help"
+            for event in sim.events
+        ))
+
     def test_unaffordable_transfer_is_atomic(self):
         sim = self.build()
         sender, receiver = sim.citizens["c01"], sim.citizens["c03"]

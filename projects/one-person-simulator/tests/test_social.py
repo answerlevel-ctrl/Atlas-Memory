@@ -24,8 +24,12 @@ class SocialSimulationTests(unittest.TestCase):
 
     def test_goal_saving_moves_cash_into_a_separate_balance(self):
         sim = self.build()
+        # Isolate one agent's saving choice: no dependent relative and no rest pressure.
+        saver = sim.citizens["c01"]
+        saver.relationships = []
+        saver.stress = 0
         sim.run(date(2026, 12, 28), 1)
-        self.assertGreater(sum(p.savings for p in sim.citizens.values()), 0)
+        self.assertGreater(saver.savings, 0)
         for citizen in sim.citizens.values():
             self.assertGreaterEqual(citizen.cash, 0)
             self.assertGreaterEqual(citizen.savings, 0)

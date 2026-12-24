@@ -59,6 +59,41 @@ class SocialSimulationTests(unittest.TestCase):
             for event in sim.events
         ))
 
+    def test_household_pays_rent_and_utilities_with_balanced_ledger(self):
+        sim = self.build()
+        household = sim.households["home-01"]
+        household.monthly_rent = 120_000
+        household.monthly_utilities = 30_000
+        for pid in household.members:
+            sim.citizens[pid].cash = 300_000
+        for other in ("home-02", "home-03"):
+            sim.households[other].monthly_rent = 0
+            sim.households[other].monthly_utilities = 0
+        sim.run(date(2026, 12, 31), 1)
+        self.assertEqual(household.arrears, 0)
+        self.assertEqual(household.shared_cash, 0)
+        self.assertEqual(sum(line.amount for line in sim.ledger), 0)
+        self.assertTrue(any(
+            event.kind == "household_contribution" and event.actor_id == "c01"
+            for event in sim.events
+        ))
+        self.assertIn("월세·공과금 분담금", sim.diaries["c01"][0]["body"])
+
+    def test_household_shortfall_becomes_arrears(self):
+        sim = self.build()
+        household = sim.households["home-01"]
+        household.monthly_rent = 300_000
+        household.monthly_utilities = 90_000
+        for pid in household.members:
+            sim.citizens[pid].cash = 0
+        for other in ("home-02", "home-03"):
+            sim.households[other].monthly_rent = 0
+            sim.households[other].monthly_utilities = 0
+        sim.run(date(2026, 12, 31), 1)
+        self.assertGreater(household.arrears, 0)
+        self.assertEqual(household.shared_cash, 0)
+        self.assertEqual(sum(line.amount for line in sim.ledger), 0)
+
     def test_unaffordable_transfer_is_atomic(self):
         sim = self.build()
         sender, receiver = sim.citizens["c01"], sim.citizens["c03"]

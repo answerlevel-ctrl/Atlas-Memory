@@ -105,27 +105,29 @@ class SQLiteHistoryStore:
             raise ValueError(
                 f"day {day} is not after persisted day {self.last_day}"
             )
-        citizen_rows = [
+        # Feed SQLite one row at a time: large daily batches must not be copied
+        # into a second set of Python lists before the transaction is written.
+        citizen_rows = (
             (person.citizen_id, json.dumps(asdict(person), ensure_ascii=False, sort_keys=True))
             for person in citizens
-        ]
-        household_rows = [
+        )
+        household_rows = (
             (household.household_id, json.dumps(asdict(household), ensure_ascii=False, sort_keys=True))
             for household in households
-        ]
-        event_rows = [
+        )
+        event_rows = (
             (event.day, event.actor_id, event.kind, event.target_id,
              event.amount, event.description)
             for event in events
-        ]
-        ledger_rows = [
+        )
+        ledger_rows = (
             (line.event_id, line.day, line.account, line.amount, line.memo)
             for line in ledger
-        ]
-        diary_rows = [
+        )
+        diary_rows = (
             (citizen_id, entry["date"], entry["title"], entry["body"])
             for citizen_id, entry in diaries
-        ]
+        )
 
         with self.connection:
             self.connection.executemany(

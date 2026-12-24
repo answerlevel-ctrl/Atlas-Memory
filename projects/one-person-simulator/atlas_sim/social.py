@@ -148,7 +148,7 @@ class SocialSimulation:
     def population(self) -> int:
         return len(self.citizens)
 
-    def assert_invariants(self) -> None:
+    def assert_invariants(self, deep: bool = False) -> None:
         for person in self.citizens.values():
             if person.cash < 0 or person.savings < 0 or person.cash_floor < 0 or person.debt_balance < 0:
                 raise AssertionError(f"negative citizen balance: {person.citizen_id}")
@@ -159,6 +159,16 @@ class SocialSimulation:
             details = {event_id: self._ledger_event_totals[event_id]
                        for event_id in sorted(self._unbalanced_ledger_events)}
             raise AssertionError(f"unbalanced ledger events: {details}")
+        if deep:
+            # Full historical audit is intentionally available for tests and checkpoints.
+            audited: dict[str, int] = {}
+            for line in self.ledger:
+                audited[line.event_id] = audited.get(line.event_id, 0) + line.amount
+            if audited != self._ledger_event_totals:
+                raise AssertionError("ledger balance index does not match the full ledger")
+            unbalanced = {event_id: amount for event_id, amount in audited.items() if amount}
+            if unbalanced:
+                raise AssertionError(f"unbalanced ledger events: {unbalanced}")
 
 
     def _id(self, day: date, actor: str, kind: str, ordinal: int) -> str:

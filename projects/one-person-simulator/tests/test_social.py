@@ -19,8 +19,26 @@ class SocialSimulationTests(unittest.TestCase):
         self.assertEqual(sim.population, 10)
         self.assertEqual(len({p.name for p in sim.citizens.values()}), 10)
         self.assertTrue(all(p.day_index == 3 for p in sim.citizens.values()))
-        self.assertTrue(all(len(rows) == 3 for rows in sim.diaries.values()))
-        self.assertGreater(len({row["body"] for rows in sim.diaries.values() for row in rows}), 10)
+        self.assertLess(sum(len(rows) for rows in sim.diaries.values()), 30)
+        self.assertGreater(len({row["body"] for rows in sim.diaries.values() for row in rows}), 0)
+
+    def test_diaries_focus_on_acceleration_not_every_stable_day(self):
+        sim = self.build()
+        for person in sim.citizens.values():
+            person.relationships = []
+            person.goal_status = "completed"
+            person.daily_wage = 0
+            person.stress = 0
+            person.cash = 1_000_000
+        sim.advance_day(date(2026, 12, 28))
+        self.assertEqual(sum(len(rows) for rows in sim.diaries.values()), 0)
+
+        # A sudden stress reversal is an acceleration in the person's life state.
+        sim.citizens["c01"].stress = 70
+        sim.advance_day(date(2026, 12, 29))
+        self.assertEqual(len(sim.diaries["c01"]), 1)
+        self.assertIn("퇴근 뒤 작은 휴식", sim.diaries["c01"][0]["body"])
+        self.assertTrue(all(len(rows) == 0 for pid, rows in sim.diaries.items() if pid != "c01"))
 
     def test_goal_saving_moves_cash_into_a_separate_balance(self):
         sim = self.build()
@@ -491,7 +509,10 @@ class SocialSimulationTests(unittest.TestCase):
             sim.save_jsonl(tmp)
             self.assertEqual(len((Path(tmp) / "citizens.jsonl").read_text().splitlines()), 10)
             self.assertGreater(len((Path(tmp) / "events.jsonl").read_text().splitlines()), 10)
-            self.assertEqual(len((Path(tmp) / "diaries.jsonl").read_text().splitlines()), 20)
+            expected_diaries = sum(len(rows) for rows in sim.diaries.values())
+            exported_diaries = len((Path(tmp) / "diaries.jsonl").read_text(encoding="utf-8").splitlines())
+            self.assertGreater(expected_diaries, 0)
+            self.assertEqual(exported_diaries, expected_diaries)
 
 
 
@@ -547,10 +568,12 @@ class SocialSimulationTests(unittest.TestCase):
             counts = sim.store.counts()
             self.assertEqual(counts["citizens"], 10)
             self.assertEqual(counts["households"], 3)
-            self.assertEqual(counts["diaries"], 50)
+            self.assertGreater(counts["diaries"], 0)
+            self.assertLess(counts["diaries"], 50)
             self.assertGreater(counts["events"], 0)
             self.assertGreater(counts["ledger"], 0)
-            self.assertEqual(len(sim.history_diaries("c01")), 5)
+            self.assertGreaterEqual(len(sim.history_diaries("c01")), 1)
+            self.assertLessEqual(len(sim.history_diaries("c01")), 5)
             self.assertTrue(sim.history_events(day="2026-12-01", citizen_id="c01"))
             self.assertTrue(sim.history_ledger(day="2026-12-01"))
             sim.assert_invariants(deep=True)
@@ -562,6 +585,10 @@ class SocialSimulationTests(unittest.TestCase):
             citizens, households = make_ten_citizens()
             first = SocialSimulation(citizens, households, seed=31, storage_path=database)
             first.run(date(2026, 12, 1), 2)
+
+            memory_citizens, memory_households = make_ten_citizens()
+            memory_run = SocialSimulation(memory_citizens, memory_households, seed=31)
+            memory_run.run(date(2026, 12, 1), 4)
             before = {
                 pid: (person.cash, person.savings, person.debt_balance, person.day_index)
                 for pid, person in first.citizens.items()
@@ -576,7 +603,10 @@ class SocialSimulationTests(unittest.TestCase):
             self.assertEqual(after, before)
             resumed.run_from_checkpoint(2)
             self.assertEqual(resumed.store.last_day, "2026-12-04")
-            self.assertEqual(len(resumed.history_diaries("c01")), 4)
+            self.assertEqual(
+                len(resumed.history_diaries("c01")),
+                len(memory_run.history_diaries("c01")),
+            )
             self.assertEqual(resumed.citizens["c01"].day_index, 4)
             resumed.assert_invariants(deep=True)
             resumed.store.close()
@@ -635,14 +665,12 @@ class SocialSimulationTests(unittest.TestCase):
             sim.run(date(2026, 12, 1), 3)
             output = Path(directory) / "jsonl"
             sim.save_jsonl(output)
-            self.assertEqual(
-                sum(1 for _ in (output / "diaries.jsonl").open(encoding="utf-8")),
-                30,
-            )
-            self.assertEqual(
-                sum(1 for _ in (output / "events.jsonl").open(encoding="utf-8")),
-                len(sim.history_events()),
-            )
+            with (output / "diaries.jsonl").open(encoding="utf-8") as stream:
+                exported_diaries = sum(1 for _ in stream)
+            self.assertEqual(exported_diaries, len(sim.history_diaries()))
+            with (output / "events.jsonl").open(encoding="utf-8") as stream:
+                exported_events = sum(1 for _ in stream)
+            self.assertEqual(exported_events, len(sim.history_events()))
             sim.store.close()
 
 

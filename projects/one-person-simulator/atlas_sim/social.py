@@ -61,6 +61,8 @@ class Citizen:
     job_search_daily_cost: int = 0
     reemployment_daily_wage: int = 0
     reemployment_occupation: str = ""
+    # Previous daily change rates; used to detect acceleration, not raw activity.
+    momentum_state: dict[str, int] = field(default_factory=dict)
 
 
 @dataclass
@@ -143,6 +145,7 @@ class SocialSimulation:
         self.diaries: dict[str, list[dict[str, str]]] = {pid: [] for pid in self.citizens}
         # Hot-path indexes avoid rescanning the complete event and ledger histories.
         self._events_by_day_actor: dict[tuple[str, str], list[str]] = {}
+        self._event_kinds_by_day_actor: dict[tuple[str, str], list[str]] = {}
         self._ledger_event_totals: dict[str, int] = {}
         self._unbalanced_ledger_events: set[str] = set()
         self._ordered_citizens = sorted(self.citizens.values(), key=lambda p: p.citizen_id)
@@ -260,7 +263,9 @@ class SocialSimulation:
         day_key = day.isoformat()
         self.events.append(SocialEvent(day_key, actor.citizen_id, kind,
                                        target.citizen_id if target else None, amount, description))
-        self._events_by_day_actor.setdefault((day_key, actor.citizen_id), []).append(description)
+        key = (day_key, actor.citizen_id)
+        self._events_by_day_actor.setdefault(key, []).append(description)
+        self._event_kinds_by_day_actor.setdefault(key, []).append(kind)
         self._event_ordinal += 1
 
     def _transfer(self, day: date, sender: Citizen, receiver: Citizen, amount: int, reason: str) -> None:
@@ -605,6 +610,13 @@ class SocialSimulation:
         if self.store is not None and self.store.last_day is not None and day.isoformat() <= self.store.last_day:
             raise ValueError(f"day {day.isoformat()} is not after persisted day {self.store.last_day}")
         ordered_people = self._ordered_citizens
+        day_start = {
+            person.citizen_id: {
+                "cash": person.cash, "stress": person.stress,
+                "debt": person.debt_balance, "progress": person.progress,
+            }
+            for person in ordered_people
+        }
         for person in ordered_people:
             self._consider_follow_up_goal(person, day)
             if day.weekday() < 5:
@@ -660,25 +672,64 @@ class SocialSimulation:
                 self._event(day, person, "hobby", None, amount, description)
             else:
                 self._event(day, person, "decision", None, 0, description)
-            self.diaries[person.citizen_id].append({
-                "date": day.isoformat(),
-                "title": f"{day.month}월 {day.day}일",
-                "body": " ".join(self._events_by_day_actor.get(
-                    (day.isoformat(), person.citizen_id), ()))
-            })
+        # Write narrative diaries only when the rate of life change accelerates,
+        # crosses a crisis threshold, or a consequential event occurs.
+        critical_events = {
+            "shortage", "household_shortfall", "household_exempt",
+            "household_contribution", "household_arrears", "debt_payment_shortfall",
+            "job_loss", "job_search", "job_search_blocked", "reemployment",
+            "goal_completed", "goal_created", "housing_move", "motorcycle_repair",
+            "help", "received_help", "household_support", "received_household_support",
+        }
+        for person in ordered_people:
+            pid = person.citizen_id
+            before = day_start[pid]
+            delta = {
+                "cash": person.cash - before["cash"],
+                "stress": person.stress - before["stress"],
+                "debt": person.debt_balance - before["debt"],
+                "progress": person.progress - before["progress"],
+            }
+            previous = person.momentum_state
+            acceleration = {
+                key: delta[key] - previous.get(f"velocity_{key}", 0)
+                for key in delta
+            }
+            event_kinds = self._event_kinds_by_day_actor.get((day.isoformat(), pid), ())
+            event_bonus = 60 if any(kind in critical_events for kind in event_kinds) else 0
+            score = (
+                min(30, abs(acceleration["cash"]) // 5_000)
+                + min(30, abs(acceleration["stress"]) * 3)
+                + min(20, abs(acceleration["debt"]) // 2_000)
+                + min(20, abs(acceleration["progress"]) // 5_000)
+                + event_bonus
+            )
+            person.momentum_state = {
+                f"velocity_{key}": value for key, value in delta.items()
+            }
+            person.momentum_state["acceleration_score"] = score
+            if score >= 12:
+                descriptions = self._events_by_day_actor.get((day.isoformat(), pid), ())
+                self.diaries[pid].append({
+                    "date": day.isoformat(),
+                    "title": f"{day.month}월 {day.day}일",
+                    "body": " ".join(descriptions),
+                })
         self.assert_invariants()
         if self.store is not None:
             self.store.commit_day(
                 day.isoformat(), self.seed, self._event_ordinal,
                 self.citizens.values(), self.households.values(),
                 self.events, self.ledger,
-                ((pid, rows[-1]) for pid, rows in self.diaries.items() if rows),
+                ((pid, entry) for pid, rows in self.diaries.items()
+                 for entry in rows if entry["date"] == day.isoformat()),
             )
             # Durable history now lives in SQLite; keep only bounded working state in RAM.
             self.events.clear()
             self.ledger.clear()
             self.diaries = {pid: rows[-1:] for pid, rows in self.diaries.items()}
             self._events_by_day_actor.clear()
+            self._event_kinds_by_day_actor.clear()
             self._ledger_event_totals.clear()
             self._unbalanced_ledger_events.clear()
 

@@ -668,10 +668,9 @@ class SocialSimulationTests(unittest.TestCase):
             with (output / "diaries.jsonl").open(encoding="utf-8") as stream:
                 exported_diaries = sum(1 for _ in stream)
             self.assertEqual(exported_diaries, len(sim.history_diaries()))
-            self.assertEqual(
-                sum(1 for _ in (output / "events.jsonl").open(encoding="utf-8")),
-                len(sim.history_events()),
-            )
+            with (output / "events.jsonl").open(encoding="utf-8") as stream:
+                exported_events = sum(1 for _ in stream)
+            self.assertEqual(exported_events, len(sim.history_events()))
             sim.store.close()
 
 

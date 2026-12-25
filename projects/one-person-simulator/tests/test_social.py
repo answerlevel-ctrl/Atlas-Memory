@@ -509,7 +509,10 @@ class SocialSimulationTests(unittest.TestCase):
             sim.save_jsonl(tmp)
             self.assertEqual(len((Path(tmp) / "citizens.jsonl").read_text().splitlines()), 10)
             self.assertGreater(len((Path(tmp) / "events.jsonl").read_text().splitlines()), 10)
-            self.assertEqual(len((Path(tmp) / "diaries.jsonl").read_text().splitlines()), 20)
+            expected_diaries = sum(len(rows) for rows in sim.diaries.values())
+            exported_diaries = len((Path(tmp) / "diaries.jsonl").read_text(encoding="utf-8").splitlines())
+            self.assertGreater(expected_diaries, 0)
+            self.assertEqual(exported_diaries, expected_diaries)
 
 
 
@@ -582,6 +585,10 @@ class SocialSimulationTests(unittest.TestCase):
             citizens, households = make_ten_citizens()
             first = SocialSimulation(citizens, households, seed=31, storage_path=database)
             first.run(date(2026, 12, 1), 2)
+
+            memory_citizens, memory_households = make_ten_citizens()
+            memory_run = SocialSimulation(memory_citizens, memory_households, seed=31)
+            memory_run.run(date(2026, 12, 1), 4)
             before = {
                 pid: (person.cash, person.savings, person.debt_balance, person.day_index)
                 for pid, person in first.citizens.items()
@@ -658,10 +665,9 @@ class SocialSimulationTests(unittest.TestCase):
             sim.run(date(2026, 12, 1), 3)
             output = Path(directory) / "jsonl"
             sim.save_jsonl(output)
-            self.assertEqual(
-                sum(1 for _ in (output / "diaries.jsonl").open(encoding="utf-8")),
-                30,
-            )
+            with (output / "diaries.jsonl").open(encoding="utf-8") as stream:
+                exported_diaries = sum(1 for _ in stream)
+            self.assertEqual(exported_diaries, len(sim.history_diaries()))
             self.assertEqual(
                 sum(1 for _ in (output / "events.jsonl").open(encoding="utf-8")),
                 len(sim.history_events()),

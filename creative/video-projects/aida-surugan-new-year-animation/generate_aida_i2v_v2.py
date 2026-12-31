@@ -65,7 +65,7 @@ def main() -> None:
     job = client.submit(
         input_image=handle_file(str(reference)),
         prompt=PROMPT,
-        steps=8,
+        steps=7,
         negative_prompt=NEGATIVE,
         duration_seconds=5,
         guidance_scale=1,
@@ -120,7 +120,7 @@ def main() -> None:
         "prompt": PROMPT,
         "negative_prompt": NEGATIVE,
         "seed": 271828,
-        "model_settings": {"steps": 8, "duration_seconds": 5, "guidance_scale": 1},
+        "model_settings": {"steps": 7, "duration_seconds": 5, "guidance_scale": 1},
         "video_probe": info,
         "gif_settings": {"fps": 16, "palette_colors": 256, "scale": "native model resolution"},
         "note": "V2 regeneration. Native model output retained; GIF uses full palette and native dimensions. Visual identity/anatomy still require human review.",

@@ -357,3 +357,12 @@ PR #42 feature branch의 `storage.py`는 시민 상태를 `asdict(person)` 전�
 - PR #43은 open/draft/non-merged, base `feature/acceleration-focused-diaries`, head `test/jsonl-history-regression` SHA `77cd1af7c52a33a695a0d6d35f683794d3bf0a60`, 3 commits/1 added test file다. raw API는 mergeable=true, clean이다. #43은 #42에 쌓인 stacked PR이므로 main 기준 독립 PR로 취급하지 않는다.
 - main 대비 PR #43은 11 commits ahead/59 behind이며, diff에는 #42의 4개 구현 파일과 #43의 테스트 파일이 함께 포함된다. #43만 main에 병합하면 #42 구현도 함께 들어오는 구조이므로, 두 PR의 순서와 의존성을 반드시 유지해야 한다.
 - 사용자 승인 없이 PR base를 바꾸거나 업데이트·병합하지 않았다. 시뮬레이터 구현 파일도 수정하지 않았다.
+
+
+## 18. 저장소 공개 범위 위험 확인 — 2027-01-01
+
+- GitHub repository metadata를 직접 조회한 결과 `answerlevel-ctrl/Atlas-Memory`의 `visibility`는 `public`, `private`는 `false`다. 즉 현재 저장소는 비공개가 아니라 공개 저장소다.
+- 사용자의 보존 원칙에는 공개 아카이브에 개인정보를 넣지 않는다는 제한이 있다. 현재 144개 Markdown 전체와 Issue #1~#44 첨부 파일 전체의 개인정보 노출 여부를 전수 검사하지 않았으므로, 공개 상태에서 모든 자료가 안전하다고 보증할 수 없다.
+- 특히 대화 요약, 일기형 창작 자료, 이슈 첨부 원본은 공개 상태에서 누구나 열람할 수 있는 범위가 될 수 있다. 창작 인물의 가상 정보와 실제 사용자 정보는 구분해야 한다.
+- 저장소를 비공개로 바꾸는 설정 변경은 하지 않았다. 공개/비공개 전환은 사용자 명시 승인 없이 수행하지 않는다.
+- 이 항목은 나머지 파일 감사와 별개인 우선 보안 점검 과제로 남긴다.

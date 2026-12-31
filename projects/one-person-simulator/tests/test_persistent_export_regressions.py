@@ -35,19 +35,14 @@ class PersistentExportRegressionTests(unittest.TestCase):
                     }
                     for row in sim.history_diaries()
                 ]
-                expected_citizens = [
-                    asdict(person)
-                    for person in sorted(
-                        sim.citizens.values(), key=lambda person: person.citizen_id
-                    )
-                ]
-                expected_households = [
-                    asdict(household)
-                    for household in sorted(
-                        sim.households.values(),
-                        key=lambda household: household.household_id,
-                    )
-                ]
+                persisted_citizens, persisted_households, _, _, _ = sim.store.load_state()
+                expected_citizens = sorted(
+                    persisted_citizens, key=lambda row: row["citizen_id"]
+                )
+                expected_households = sorted(
+                    persisted_households, key=lambda row: row["household_id"]
+                )
+                persisted_state_before_export = sim.store.load_state()
 
                 output = root / "jsonl"
                 sim.save_jsonl(output)
@@ -66,6 +61,7 @@ class PersistentExportRegressionTests(unittest.TestCase):
                 self.assertEqual(sim.history_events(), expected_events)
                 self.assertEqual(sim.history_ledger(), expected_ledger)
                 self.assertEqual(sim.history_diaries(), expected_diaries)
+                self.assertEqual(sim.store.load_state(), persisted_state_before_export)
             finally:
                 sim.store.close()
 

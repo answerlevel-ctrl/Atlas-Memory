@@ -1,0 +1,64 @@
+name: Generate cinematic Aida swimsuit video
+
+on:
+  push:
+    paths:
+      - 'creative/video-projects/aida-surugan-new-year-animation/generate_aida_i2v.py'
+      - '.github/workflows/aida-cinematic-i2v.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aida-cinematic-i2v
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    # This job calls a public Hugging Face ZeroGPU Space; GitHub runner does not fake-render frames.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install media tools and Gradio client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install "gradio_client>=1.3,<2" pillow requests
+      - name: Generate from photo27 using public ZeroGPU
+        run: python creative/video-projects/aida-surugan-new-year-animation/generate_aida_i2v.py
+      - name: Verify MP4, GIF and metadata
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import subprocess
+          root = Path("creative/video-projects/aida-surugan-new-year-animation/output")
+          mp4 = root / "aida-surugan-swimsuit-cinematic.mp4"
+          gif = root / "aida-surugan-swimsuit-cinematic-preview.gif"
+          meta = root / "aida-surugan-swimsuit-cinematic.json"
+          for p in (mp4, gif, meta):
+              assert p.is_file() and p.stat().st_size > 1000, f"Missing or too small: {p}"
+          probe = subprocess.run(
+              ["ffprobe", "-v", "error", "-show_entries", "format=duration,size",
+               "-of", "json", str(mp4)], check=True, capture_output=True, text=True)
+          info = json.loads(probe.stdout)
+          assert float(info["format"]["duration"]) >= 2, info
+          json.loads(meta.read_text(encoding="utf-8"))
+          print("Verified generated MP4:", info)
+          print("GIF bytes:", gif.stat().st_size)
+          PY
+      - name: Commit generated video and preview
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add creative/video-projects/aida-surugan-new-year-animation/output/aida-surugan-swimsuit-cinematic.mp4
+          git add creative/video-projects/aida-surugan-new-year-animation/output/aida-surugan-swimsuit-cinematic-preview.gif
+          git add creative/video-projects/aida-surugan-new-year-animation/output/aida-surugan-swimsuit-cinematic.json
+          git diff --cached --quiet || (git commit -m "Add AI-generated cinematic Aida swimsuit video" && git push)

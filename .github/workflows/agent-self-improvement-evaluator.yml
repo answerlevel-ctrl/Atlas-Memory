@@ -1,0 +1,27 @@
+name: Agent self-improvement benchmark evaluator
+
+on:
+  push:
+    paths:
+      - "research/agent-self-improvement/tools/**"
+      - "research/agent-self-improvement/tests/**"
+      - ".github/workflows/agent-self-improvement-evaluator.yml"
+  pull_request:
+    paths:
+      - "research/agent-self-improvement/tools/**"
+      - "research/agent-self-improvement/tests/**"
+      - ".github/workflows/agent-self-improvement-evaluator.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  evaluator-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run evaluator unit tests
+        run: python -m unittest discover -s research/agent-self-improvement/tests -v

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aida Surugan — Summer GIF</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bd8e5}body{display:grid;place-items:center}
+#stage{width:720px;height:720px;position:relative;overflow:hidden;background:linear-gradient(180deg,#83d4e9 0%,#c9eff0 55%,#f6dfb4 100%)}
+.sun{position:absolute;width:110px;height:110px;right:85px;top:70px;border-radius:50%;background:#fff1b8;box-shadow:0 0 65px #fff4bd}
+.sea{position:absolute;left:-8%;right:-8%;top:48%;height:31%;background:linear-gradient(#39b9c9,#178ca9);border-radius:48% 52% 0 0;animation:sea 4s ease-in-out infinite}
+@keyframes sea{50%{transform:translateY(9px) scaleX(1.04)}}
+.wave{position:absolute;left:-10%;width:120%;height:18px;border-top:4px solid #d8fbf4aa;border-radius:50%;animation:wave 3s ease-in-out infinite}
+.wave.w1{top:18%;}.wave.w2{top:48%;animation-delay:-1.3s}
+@keyframes wave{50%{transform:translateX(24px) scaleX(.9)}}
+.sand{position:absolute;bottom:-9%;left:-10%;width:120%;height:34%;background:linear-gradient(#f8dfb0,#e8bd8d);border-radius:50% 50% 0 0}
+.sparkle{position:absolute;color:#fff8d4;font-size:24px;animation:twinkle 2.5s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.25;transform:scale(.7)}}
+#girl{position:absolute;width:430px;height:650px;left:145px;bottom:-15px;transform-origin:50% 100%;animation:sway 3.2s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-7px) rotate(.7deg)}}
+.hair{fill:#d47742;stroke:#704536;stroke-width:3;stroke-linejoin:round}
+.hairline{fill:none;stroke:#f4b06c;stroke-width:3;stroke-linecap:round;opacity:.8}
+.skin{fill:#efc49e;stroke:#8b5c4a;stroke-width:2.2}
+.suit{fill:#e94f59;stroke:#7e3944;stroke-width:3;stroke-linejoin:round}
+.trim{fill:none;stroke:#fff0d7;stroke-width:5;stroke-linecap:round}
+.eye{fill:#36aaa7;stroke:#315d5a;stroke-width:1.5}
+.arm{fill:#efc49e;stroke:#8b5c4a;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.blink{transform-origin:center;animation:blink 5s infinite}
+@keyframes blink{0%,44%,49%,100%{transform:scaleY(1)}46%{transform:scaleY(.08)}}
+.breeze{animation:breeze 3.5s ease-in-out infinite;transform-origin:310px 210px}
+@keyframes breeze{50%{transform:rotate(2deg) translateX(4px)}}
+#caption{position:absolute;bottom:28px;left:0;right:0;text-align:center;font:600 22px sans-serif;color:#fff;text-shadow:0 2px 6px #24556a;letter-spacing:.08em}
+</style></head><body><main id="stage">
+<div class="sun"></div><div class="sea"><div class="wave w1"></div><div class="wave w2"></div></div><div class="sand"></div>
+<div class="sparkle" style="left:13%;top:24%">✦</div><div class="sparkle" style="right:16%;top:39%;animation-delay:-1s">✧</div>
+<svg id="girl" viewBox="0 0 430 650" role="img" aria-label="아이다 수루간의 여름 해변 일러스트">
+<g class="breeze">
+<path class="hair" d="M105 145 Q50 190 70 340 Q52 475 100 600 Q145 545 145 420 L190 625 Q235 580 230 440 L310 610 Q355 520 325 390 Q390 215 300 105Z"/>
+<path class="hairline" d="M95 205 Q80 365 125 530 M120 180 Q110 360 160 560 M300 170 Q350 320 310 500"/>
+</g>
+<!-- torso in a modest athletic one-piece swimsuit -->
+<path class="suit" d="M150 330 Q115 350 112 420 L125 565 Q160 590 215 585 Q270 590 305 565 L318 420 Q310 350 270 330 L245 365 Q215 390 180 365Z"/>
+<path class="trim" d="M166 350 Q172 405 215 425 Q258 405 264 350"/>
+<path d="M165 430 Q215 450 265 430" fill="none" stroke="#ffb5a7" stroke-width="3" opacity=".8"/>
+<!-- neck and face -->
+<path class="skin" d="M185 285 L185 350 Q215 375 245 350 L245 285Z"/>
+<path class="skin" d="M130 155 Q130 72 215 70 Q302 72 300 165 L285 275 Q265 330 215 335 Q165 330 145 275Z"/>
+<path class="hair" d="M125 180 Q105 65 200 48 Q300 30 320 145 Q285 125 270 98 Q250 155 220 165 Q190 140 175 115 Q160 165 125 180Z"/>
+<path class="hairline" d="M150 125 Q185 65 235 65 M255 70 Q300 95 306 145"/>
+<g class="blink">
+<path d="M155 205 Q180 185 202 205 Q180 225 155 205Z" fill="#fff8e9"/><ellipse class="eye" cx="180" cy="205" rx="9" ry="12"/><circle cx="183" cy="200" r="3" fill="white"/>
+<path d="M228 205 Q250 185 275 205 Q250 225 228 205Z" fill="#fff8e9"/><ellipse class="eye" cx="252" cy="205" rx="9" ry="12"/><circle cx="255" cy="200" r="3" fill="white"/>
+</g>
+<path d="M153 190 Q180 178 204 190 M226 190 Q252 178 277 190" fill="none" stroke="#704536" stroke-width="4" stroke-linecap="round"/>
+<path d="M210 225 Q202 241 215 244" fill="none" stroke="#ad7866" stroke-width="2"/>
+<path d="M190 275 Q215 289 240 274" fill="none" stroke="#a85d56" stroke-width="3" stroke-linecap="round"/>
+<path d="M145 250 Q160 260 176 254 M254 254 Q270 260 285 250" fill="none" stroke="#df9584" stroke-width="6" opacity=".4"/>
+<!-- silver hair ornament -->
+<path d="M278 95 l16 -16 15 15 -16 16Z" fill="#d9d8d0" stroke="#777b7c" stroke-width="2"/><circle cx="294" cy="95" r="4" fill="#8dc9c4"/>
+<!-- relaxed arms, hands kept simple and visible -->
+<path class="arm" d="M130 365 Q92 395 96 465 L112 510 Q126 520 132 505 L123 465 Q145 420 165 405Z"/>
+<path class="arm" d="M290 365 Q328 395 330 465 L318 510 Q304 520 298 505 L306 465 Q285 420 265 405Z"/>
+<!-- five fingers on each relaxed hand -->
+<g fill="#efc49e" stroke="#8b5c4a" stroke-width="2" stroke-linecap="round">
+<path d="M107 500 l-12 16 -2 17 M116 505 l-4 18 1 15 M125 505 l4 18 5 12 M132 501 l11 15 8 8"/>
+<path d="M321 500 l12 16 2 17 M312 505 l4 18 -1 15 M303 505 l-4 18 -5 12 M296 501 l-11 15 -8 8"/>
+</g>
+</svg>
+<div id="caption">AIDA SURUGAN · SUMMER DAY</div></main></body></html>

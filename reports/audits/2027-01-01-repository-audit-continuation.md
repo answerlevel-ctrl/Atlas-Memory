@@ -233,3 +233,35 @@ PR #42 feature branch의 `storage.py`는 시민 상태를 `asdict(person)` 전�
 ### 12.3 후속 문서 수정 확인
 - 노트 01 문맥 명확화 커밋: `44bf27a4243820af100d1d3b84fabcb5029d5b8c`.
 - 저장 후 파일을 다시 읽어 “두 번째 영상이 소개한 연구의 DOI 원문은…”이라는 구체적 표현을 확인했다. 노트의 최신 blob SHA는 `f0ae15798df3c5a587b1b4e23f6e96056760e7e9`이다.
+
+
+## 13. 재개 테스트·창작 자료 후속 검증 — 2027-01-01 04:00 KST
+
+### 13.1 가속도 상태의 SQLite 재개 보존 — 이전 우려 해소
+- PR #42의 현재 head b9e31ad0ffefcfb3923a5efe4765be8f0b5a0275에서 storage.py를 직접 읽었다. commit_day는 asdict(person) 전체를 JSON으로 저장하고, load_state는 JSON 전체를 복원하며, SocialSimulation.resume는 Citizen(**row)로 시민을 재구성한다. 따라서 momentum_state도 저장·복원된다.
+- tests/test_social.py의 test_resumed_run_matches_uninterrupted_run_and_event_ids 본문을 직접 확인했다. 10명·4일 테스트에서 2일 SQLite 실행 후 재개한 결과와 연속 메모리 실행 결과의 events, ledger, diaries, 그리고 vars(person) 전체를 비교한다. 시민 전체 상태 비교에 momentum_state가 포함된다.
+- 따라서 가속도 상태가 재개 시 유실되는지 확인 필요라는 이전 우려는 해소된 것으로 정정한다. 다만 장기 실행, 대규모 재개, 구버전 DB 마이그레이션, 손상 복구는 이 테스트로 입증되지 않는다.
+- PR #42 최신 head의 workflow run 51844452650은 성공으로 확인했다. PR #43 head의 run 52958217345도 성공이다. PR #42는 open/non-merged, PR #43은 open/draft/non-merged이며, #43은 #42를 base로 하는 stacked PR이다.
+
+### 13.2 PR #43 테스트의 실제 범위
+- PR #43 신규 테스트 파일을 feature branch에서 직접 읽었다.
+- SQLite의 events, ledger, diaries, citizens, households를 JSONL로 내보낸 결과가 원본 persisted history와 필드·순서까지 일치하는지 검사한다.
+- export 전후의 history 및 persisted state를 비교해 읽기/내보내기 작업이 원본을 변경하지 않는지 검사한다.
+- 10,000명 fixture의 시민·가구 ID 고유성과 household/relationship 참조 무결성을 검사한다.
+- 이 테스트는 10,000명 전체를 장기간 실행하는 현실성 검증이 아니다. 10개 합성 시작 프로필을 복제한 fixture의 링크 구조와 내보내기 경로를 검사한다.
+
+### 13.3 창작 원칙 및 기존 결과물 재검토
+이번 실행에서 다음 자료를 직접 다시 읽었다.
+- principles/creative-writing.md: 첫 연상에 안주하지 않고 멀리 떨어진 재료를 탐색하되, 인물의 개인사·몸·생계·관계에 용접해 인과로 작동시켜야 한다는 버려지는 1% 원칙을 확인했다. 희귀어 삽입이나 무작위 기괴함은 성공으로 보지 않는다.
+- docs/creative-output-review-archive.md: 초안·비평·자체 분석·수정본을 분리 보존하고, 기존 비평을 실제로 읽은 뒤 창작하며, 저장 후 재조회해야 한다는 절차를 확인했다.
+- creative/diary/2026-12-31.md 및 creative/diary/2026-12-25-purpose-of-diary.md: 23세 제과점 시간제 노동자의 급여 기록, 학원 등록 조건, 노트북 마련, 가족·동료 관계가 연속 조건으로 남아 있음을 확인했다. 일기 목적은 일기 분량 자체가 아니라 욕망·선택·비용·인과의 장기 축적이다.
+- creative/short-fiction/back-door-2026-12-23.md: 후면 동선과 주민의 이동 선택을 중심으로 한 단편 및 자체 비평을 읽었다. 주인공의 직업적 대가와 일부 사물의 출처가 약하다는 자체 비평이 기록돼 있다.
+- creative/short-fiction/button-jar-2026-12-23.md, creative/short-fiction/last-number-2026-12-23.md: 각각 단추·납 활자를 상징처럼 남기는 결말, 갈등 압력과 화자의 비용이 약하다는 자체 비평을 확인했다. 두 작품의 공통 실패는 작은 물건을 보관하는 행동을 인물 변화로 과대평가하고, 사건의 인과와 실제 대가를 충분히 만들지 못한 점이다.
+- archive/2026-12-23/creative-work/zero-point/revision-02.md: 저울 오차와 배 거래, 폐업을 앞둔 거래 관계의 개작본 및 자체 점검을 읽었다. 저울의 0.04 표시를 기술적 원인으로 확정하지 않고, 결말의 배 한 개 추가 제공이 죄책감인지 습관인지 아직 불명확하다는 미해결 비평을 확인했다.
+- 이번 실행에서 위 문서들을 읽었지만, 저장소의 모든 단편·모든 일기·모든 창작 아카이브를 전부 정독했다고 주장하지 않는다.
+
+### 13.4 현재 판단
+- 가속도 상태의 SQLite 저장·재개는 구현 코드와 10명 결정론 회귀 테스트로 확인됐다. 별도 구현 수정은 필요하다고 판단하지 않는다.
+- PR #42/#43의 CI는 성공했지만, 사용자 승인 없이 병합하지 않는다.
+- 창작 자료의 핵심 재발 방지 기준은 욕망을 설명하는 데 그치지 않고, 인물의 선택이 실제 시간·돈·관계·직업상 비용을 바꾸도록 설계하는 것이다.
+- 이 감사는 계속 진행 중이다. 전체 144개 Markdown, 모든 과거 커밋, 523개 Actions 개별 로그, 7개 바이너리의 시각 검수는 여전히 완료되지 않았다.

@@ -1,0 +1,38 @@
+name: Render Aida swimsuit GIF
+on:
+  push:
+    paths:
+      - 'creative/video-projects/aida-surugan-new-year-animation/aida-swimsuit.html'
+      - 'creative/video-projects/aida-surugan-new-year-animation/render_swimsuit_gif.py'
+      - '.github/workflows/aida-swimsuit-gif.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install GIF renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Render animated GIF
+        run: python creative/video-projects/aida-surugan-new-year-animation/render_swimsuit_gif.py
+      - name: Verify GIF
+        run: |
+          test -s creative/video-projects/aida-surugan-new-year-animation/output/aida-surugan-swimsuit.gif
+          file creative/video-projects/aida-surugan-new-year-animation/output/aida-surugan-swimsuit.gif
+          identify creative/video-projects/aida-surugan-new-year-animation/output/aida-surugan-swimsuit.gif
+      - name: Commit GIF
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add creative/video-projects/aida-surugan-new-year-animation/output/aida-surugan-swimsuit.gif
+          git diff --cached --quiet || (git commit -m "Add rendered Aida swimsuit animated GIF" && git push)

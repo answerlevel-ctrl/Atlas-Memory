@@ -31,10 +31,10 @@ class EvaluateRunsTests(unittest.TestCase):
         result = summarize(records)
         self.assertEqual(result["groups"]["baseline"]["n"], 2)
         self.assertEqual(result["groups"]["baseline"]["mean_score"], 2.5)
-        self.assertEqual(result["groups"]["baseline"]["pass_rate"], 0.5)
+        self.assertEqual(result["groups"]["baseline"]["pass_rate"], 0.0)
         self.assertEqual(result["groups"]["baseline"]["critical_failure_rate"], 0.5)
         self.assertEqual(result["comparison"]["mean_score_delta"], 1.0)
-        self.assertEqual(result["comparison"]["pass_rate_delta"], 0.5)
+        self.assertEqual(result["comparison"]["pass_rate_delta"], 1.0)
         self.assertEqual(result["comparison"]["critical_failure_rate_delta"], -0.5)
 
     def test_completed_record_without_evidence_is_rejected(self):

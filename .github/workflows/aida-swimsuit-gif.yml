@@ -36,7 +36,7 @@ jobs:
           assert data.count(b'\\x2c') >= 10, 'Too few image frames detected'
           print(f'Verified GIF: {len(data):,} bytes, {data[:6].decode()}')
           PY
-          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 creative/video-projects/aida-surugan-new-year-animation/output/aida-surugan-swimsuit.gif
+          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -show_entries format=duration,size -of default=noprint_wrappers=1 creative/video-projects/aida-surugan-new-year-animation/output/aida-surugan-swimsuit.gif
       - name: Commit GIF
         run: |
           git config user.name "github-actions[bot]"

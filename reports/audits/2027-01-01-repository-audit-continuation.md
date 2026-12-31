@@ -347,3 +347,13 @@ PR #42 feature branch의 `storage.py`는 시민 상태를 `asdict(person)` 전�
 - 창작 감상문·초고·비평은 원본과 수정본을 구분해 읽었다. 이번 작업에서 작품 본문이나 기존 파일을 수정하지 않았다.
 - Issue #5~#27의 원본 사진·과거 315장 스크린샷은 재개봉하지 않았다. 사용자의 현재 원본 파일 우선 및 과거 이미지 임의 추적 금지 원칙을 유지한다.
 - 나머지 오래된 대화 복원본, 일부 전사 문서, 이슈별 원본 색인 문서는 별도 감사 범위다. 원본 첨부를 Library로 중복 업로드하지 않는다.
+
+
+## 17. PR 상태 재검증 — main과의 분기 차이 — 2027-01-01
+
+- PR #42는 open/non-merged, base main, head `feature/acceleration-focused-diaries` SHA `b9e31ad0ffefcfb3923a5efe4765be8f0b5a0275`, 8 commits/4 files다. PR raw REST API는 `mergeable=true`, `mergeable_state=clean`을 반환했다. `get_pr_info` 래퍼는 `mergeable=false`를 반환해 응답이 서로 달랐으므로, 단정하지 않고 raw API 결과와 차이를 함께 기록한다.
+- 현재 main은 `93dad2e5d8197d154c71d449ff5efc9e5543e333`이다. 공통 조상 `398a1d724d053d4f7c755b5b64ed652ec050ab95` 대비 main 59 commits ahead, PR #42 head 8 commits ahead로 diverged 상태다. 즉 PR branch는 main의 최근 59 commits를 포함하지 않는다.
+- 공통 조상→main 변경 파일 목록과 공통 조상→PR #42 변경 파일 4개를 대조했다. PR #42가 수정한 `projects/one-person-simulator/README.md`, `atlas_sim/social.py`, `benchmark_persistent.py`, `tests/test_social.py`는 main 측 변경 파일 목록과 겹치지 않았다. 현재 비교에서 직접 파일 충돌을 일으킬 겹침은 보이지 않는다. 다만 GitHub의 mergeability 값 불일치와 분기 차이가 있으므로 병합 전 최신 재검증이 필요하다.
+- PR #43은 open/draft/non-merged, base `feature/acceleration-focused-diaries`, head `test/jsonl-history-regression` SHA `77cd1af7c52a33a695a0d6d35f683794d3bf0a60`, 3 commits/1 added test file다. raw API는 mergeable=true, clean이다. #43은 #42에 쌓인 stacked PR이므로 main 기준 독립 PR로 취급하지 않는다.
+- main 대비 PR #43은 11 commits ahead/59 behind이며, diff에는 #42의 4개 구현 파일과 #43의 테스트 파일이 함께 포함된다. #43만 main에 병합하면 #42 구현도 함께 들어오는 구조이므로, 두 PR의 순서와 의존성을 반드시 유지해야 한다.
+- 사용자 승인 없이 PR base를 바꾸거나 업데이트·병합하지 않았다. 시뮬레이터 구현 파일도 수정하지 않았다.

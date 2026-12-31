@@ -1,0 +1,30 @@
+{
+  "space": "zerogpu-aoti/wan2-2-fp8da-aoti-faster",
+  "source_issue": "https://github.com/answerlevel-ctrl/Atlas-Memory/issues/44",
+  "source_asset": "https://github.com/user-attachments/assets/6a9cc1a3-9b1b-408a-8450-cb062f7fcb4a",
+  "prompt": "High quality Japanese theatrical anime animation, preserve the exact same adult anime woman from the reference image: same face, turquoise-blue eyes, long flowing coral-orange hair, silver hair clips, and the exact red-and-white two-piece swimsuit. Keep her identity, body proportions, swimsuit design and colors consistent in every frame. On a sunny tropical beach, ocean waves and loose strands of hair move naturally in the sea breeze. The camera makes one smooth cinematic 360-degree orbit around her, ending behind her; she gently turns her head over her shoulder and looks back toward the camera with a warm smile. Fluid hand-drawn anime motion, polished feature-film key animation, clean line art, detailed cel shading, stable anatomy, stable face, coherent perspective, natural motion, no cuts.",
+  "negative_prompt": "different person, face change, hair color change, outfit change, extra limbs, extra fingers, missing fingers, malformed hands, distorted anatomy, flicker, jitter, duplicate body, photorealism, 3d render, text, watermark, logo, low resolution, blurry",
+  "seed": 271828,
+  "model_settings": {
+    "steps": 6,
+    "duration_seconds": 5,
+    "guidance_scale": 1
+  },
+  "video_probe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "width": 672,
+        "height": 832,
+        "avg_frame_rate": "16/1",
+        "nb_frames": "81"
+      }
+    ],
+    "format": {
+      "duration": "5.062500",
+      "size": "1238542"
+    }
+  },
+  "note": "AI-generated image-to-video output; inspect all frames for identity and anatomy before calling it final."
+}

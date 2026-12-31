@@ -1,0 +1,71 @@
+name: Regenerate Aida swimsuit cinematic video v2
+
+on:
+  push:
+    paths:
+      - 'creative/video-projects/aida-surugan-new-year-animation/generate_aida_i2v_v2.py'
+      - '.github/workflows/aida-cinematic-i2v-v2.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aida-cinematic-i2v-v2
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install media tools and Gradio client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install "gradio_client>=2.7,<3" pillow requests
+      - name: Regenerate from photo27 with higher inference steps
+        run: python creative/video-projects/aida-surugan-new-year-animation/generate_aida_i2v_v2.py
+      - name: Verify MP4, full-palette GIF and metadata
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import subprocess
+          root = Path("creative/video-projects/aida-surugan-new-year-animation/output")
+          mp4 = root / "aida-surugan-swimsuit-cinematic-v2.mp4"
+          gif = root / "aida-surugan-swimsuit-cinematic-v2.gif"
+          meta = root / "aida-surugan-swimsuit-cinematic-v2.json"
+          for p in (mp4, gif, meta):
+              assert p.is_file() and p.stat().st_size > 1000, f"Missing or too small: {p}"
+          probe = subprocess.run(
+              ["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
+               "-show_entries", "stream=width,height,nb_read_frames", "-show_entries",
+               "format=duration,size", "-of", "json", str(mp4)],
+              check=True, capture_output=True, text=True)
+          info = json.loads(probe.stdout)
+          stream = info["streams"][0]
+          assert int(stream["width"]) >= 480 and int(stream["height"]) >= 480, info
+          assert int(stream["nb_read_frames"]) >= 48, info
+          assert float(info["format"]["duration"]) >= 2, info
+          json.loads(meta.read_text(encoding="utf-8"))
+          gif_probe = subprocess.run(
+              ["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0",
+               "-show_entries", "stream=width,height,nb_read_frames", "-of", "json", str(gif)],
+              check=True, capture_output=True, text=True)
+          print("Verified MP4:", info)
+          print("Verified GIF:", json.loads(gif_probe.stdout))
+          PY
+      - name: Commit regenerated v2 video and GIF
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add creative/video-projects/aida-surugan-new-year-animation/output/aida-surugan-swimsuit-cinematic-v2.mp4
+          git add creative/video-projects/aida-surugan-new-year-animation/output/aida-surugan-swimsuit-cinematic-v2.gif
+          git add creative/video-projects/aida-surugan-new-year-animation/output/aida-surugan-swimsuit-cinematic-v2.json
+          git diff --cached --quiet || (git commit -m "Add regenerated Aida swimsuit cinematic v2" && git push)

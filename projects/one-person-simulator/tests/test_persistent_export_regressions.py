@@ -29,7 +29,7 @@ class PersistentExportRegressionTests(unittest.TestCase):
                 expected_diaries = [
                     {
                         "citizen_id": row["citizen_id"],
-                        "date": row["day"],
+                        "date": row["date"],
                         "title": row["title"],
                         "body": row["body"],
                     }
@@ -65,26 +65,7 @@ class PersistentExportRegressionTests(unittest.TestCase):
                 # A read/export operation must not alter persisted source rows.
                 self.assertEqual(sim.history_events(), expected_events)
                 self.assertEqual(sim.history_ledger(), expected_ledger)
-                self.assertEqual(
-                    [
-                        {
-                            "citizen_id": row["citizen_id"],
-                            "day": row["day"],
-                            "title": row["title"],
-                            "body": row["body"],
-                        }
-                        for row in sim.history_diaries()
-                    ],
-                    [
-                        {
-                            "citizen_id": row["citizen_id"],
-                            "day": row["date"],
-                            "title": row["title"],
-                            "body": row["body"],
-                        }
-                        for row in expected_diaries
-                    ],
-                )
+                self.assertEqual(sim.history_diaries(), expected_diaries)
             finally:
                 sim.store.close()
 

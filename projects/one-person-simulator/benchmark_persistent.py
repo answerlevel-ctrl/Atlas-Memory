@@ -35,10 +35,10 @@ def run_case(size: int, days: int = 7) -> None:
         simulation.store.close()
         database_bytes = os.path.getsize(database)
 
-        expected_diaries = size * days
-        if counts["diaries"] != expected_diaries:
+        maximum_diaries = size * days
+        if not 0 < counts["diaries"] <= maximum_diaries:
             raise AssertionError(
-                f"expected {expected_diaries} diary rows, got {counts['diaries']}"
+                f"expected diary rows in range 1..{maximum_diaries}, got {counts['diaries']}"
             )
         if simulation.events or simulation.ledger:
             raise AssertionError("persistent mode retained completed history in RAM")

@@ -265,3 +265,30 @@ PR #42 feature branch의 `storage.py`는 시민 상태를 `asdict(person)` 전�
 - PR #42/#43의 CI는 성공했지만, 사용자 승인 없이 병합하지 않는다.
 - 창작 자료의 핵심 재발 방지 기준은 욕망을 설명하는 데 그치지 않고, 인물의 선택이 실제 시간·돈·관계·직업상 비용을 바꾸도록 설계하는 것이다.
 - 이 감사는 계속 진행 중이다. 전체 144개 Markdown, 모든 과거 커밋, 523개 Actions 개별 로그, 7개 바이너리의 시각 검수는 여전히 완료되지 않았다.
+
+
+## 14. Actions 실패 로그 및 연구 자료 추가 조사 — 2027-01-01
+
+### 현재 Actions 상태와 대표 실패 원인
+- main의 활성 workflow 파일은 7개: evaluator, Aida cinematic v1/v2, Aida sheep MP4, swimsuit GIF, ChatGPT export import, one-person simulator.
+- 전체 523회 실행 중 대표 실패/후속 성공 로그를 개별 열람했다. 최신 조회 상태: evaluator 53020391994 성공, Aida v2 52990877226 성공, Aida v1 52989173268 성공, GIF 52988049904 성공, sheep MP4 52981620940 성공, simulator 52958217345 성공.
+- Aida v2 52990746394는 ZeroGPU가 190초 GPU 요청을 한도 초과로 거부했다. 다음 커밋에서 추론 시간을 공개 서비스 한도에 맞춰 조정한 뒤 52990877226 성공.
+- Aida v1 52989104488은 setup-python이 저장소에 없는 requirements.txt/pyproject.toml을 찾다가 실패했다. manifest 탐색 제거 후 52989173268 성공.
+- GIF 52988031772는 렌더링 성공 후 검증식이 프레임 구분자 바이트를 잘못 세어 실패했다. byte-count assertion 제거 후 52988049904 성공. 로그에서 GIF89a, 1,472,469 bytes, 48 frames, 4.0초 확인.
+- v1 성공 로그 ffprobe: MP4 672x832, 16fps, 81 frames, 5.0625초, 1,238,542 bytes. v2도 MP4 672x832, 16fps, 81 frames, 5.0625초이며 GIF도 672x832, 81 frames. metadata JSON을 읽고 파일을 main에 커밋했다.
+- 위 검증은 생성 파일의 존재·컨테이너·크기·프레임 수만 확인한다. 인물 유사도, 손·해부학, 프레임 일관성, 영화 수준 품질은 검증하지 않았다. 7개 바이너리는 시각적으로 보지 않았다.
+- PR #43 첫 실패 52957692458은 JSONL에 없는 day 필드를 읽은 KeyError. date 필드로 수정한 후 52958217345 성공.
+- PR #42 12월 25일 실패 51844385037은 기대 diary rows 70, 실제 41. 이벤트 기반 일기 생성 방식에 맞춰 벤치마크 기대치를 조정한 후 51844452650 성공.
+- evaluator 53018361606은 critical_failure가 있는 baseline 점수를 pass로 센 테스트 기대값 오류였고, 두 assertion만 수정 후 53020391994 성공. evaluator 구현은 변경하지 않았다.
+
+### 연구 자료 추가 열람
+- learning/youtube-channel-study/video-study-10-living-systems-as-batteries-bioelectrochemistry.md: 생물전기화학, 미생물 연료전지, 바이오하이브리드의 기술과 한계. 생명은 엄밀한 배터리가 아닌 열린 비평형 시스템이며, 실험실 전류를 산업 전력 생산으로 과장하지 않도록 한다.
+- video-study-11-ai-biological-hybrid-intelligence.md: 오가노이드, 생체하이브리드, 세균 리저버 컴퓨팅. AI 모델 가중치·학습 이력·정체성을 생물조직에 복사하는 기술은 확립되지 않았으며, 디지털 기준선과의 비교가 필요하다. 점자 오가노이드 실험을 장기 학습·가소성의 증거로 확대하지 않는다.
+- video-study-12-origin-of-life-self-replication-evolution.md: RNA 세계, 대사 우선, 자기촉매 네트워크, 원시세포, 복제 오류, 협력·기생·공생, 인공생명과 AI 자기수정의 차이. 생명의 기원을 단일 확정 경로로 단정하지 않는다.
+- research/everyday-life의 자동차 정비, 제과제빵, 주거 양극단, 소규모 음식점 자료 4편을 다시 열람했다. 공통 원칙은 공식 자료·표본 연구와 특정 현장 관찰을 구분하고, 제한된 표본이나 평균을 모든 개인·점포의 전형으로 일반화하지 않는 것이다.
+- learning/autonomous-resilience의 오프라인 지식·에너지 유지보수, 분산 AI 문명 연속성, Atlas 물리 지능, 36개월 로드맵 4편을 열람했다. 모두 계획·설계 문서이며 실제 하드웨어 실증으로 취급하지 않는다.
+
+### 남은 한계
+- 523개 Actions 개별 로그를 모두 읽은 것은 아니다. 대표 실패/후속 성공 로그와 현재 7개 workflow의 최신 상태만 확인했다.
+- 144개 Markdown 전체 본문 정독, 전체 커밋 이력, 7개 바이너리의 시각 검수는 미완료.
+- PR #42/#43은 사용자 승인 없이 병합하지 않으며 시뮬레이터 구현 파일을 임의 수정하지 않는다.

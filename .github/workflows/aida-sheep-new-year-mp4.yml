@@ -1,0 +1,37 @@
+name: Render Aida sheep New Year MP4
+on:
+  push:
+    paths:
+      - 'creative/video-projects/aida-surugan-new-year-animation/sheep-greeting.html'
+      - 'creative/video-projects/aida-surugan-new-year-animation/render_mp4.py'
+      - '.github/workflows/aida-sheep-new-year-mp4.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install rendering dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Render 12-second MP4
+        run: python creative/video-projects/aida-surugan-new-year-animation/render_mp4.py
+      - name: Save MP4 into repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p creative/video-projects/aida-surugan-new-year-animation/output
+          cp render/aida-sheep-new-year.mp4 creative/video-projects/aida-surugan-new-year-animation/output/aida-sheep-new-year.mp4
+          git add creative/video-projects/aida-surugan-new-year-animation/output/aida-sheep-new-year.mp4
+          git diff --cached --quiet || (git commit -m "Add rendered Aida sheep New Year MP4" && git push)
